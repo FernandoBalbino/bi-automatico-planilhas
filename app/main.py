@@ -4,6 +4,7 @@ from __future__ import annotations
 import base64
 import csv
 import io
+import json
 import os
 import secrets
 import tempfile
@@ -11,13 +12,13 @@ import traceback
 from pathlib import Path
 from urllib.parse import quote
 
-from fastapi import Body, FastAPI, File, HTTPException, Request, UploadFile
+from fastapi import Body, FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, JSONResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
 from . import pipeline
 from .engine.dashboard import render_demo, render_kpi, render_visual, slicer_values
-from .engine.reader import CSV_EXT, EXCEL_EXT, MAX_FILE_MB
+from .engine.reader import CSV_EXT, EXCEL_EXT, MAX_FILE_MB, sheet_choices
 
 ROOT = Path(__file__).resolve().parent.parent
 STATIC = ROOT / "static"
@@ -48,6 +49,14 @@ async def basic_auth(request: Request, call_next):
     return await call_next(request)
 
 
+@app.middleware("http")
+async def revalidate_front(request: Request, call_next):
+    resp = await call_next(request)
+    if request.url.path == "/" or request.url.path.startswith("/static/"):
+        resp.headers["Cache-Control"] = "no-cache"   # recarregar a página sempre traz o JS/CSS atual (304 se igual)
+    return resp
+
+
 @app.exception_handler(FileNotFoundError)
 async def not_found(_request: Request, _exc: FileNotFoundError):
     return JSONResponse({"detail": "Dataset não encontrado."}, status_code=404)
@@ -64,9 +73,19 @@ def datasets():
 
 
 @app.post("/api/upload")
-def upload(files: list[UploadFile] = File(...)):
+def upload(files: list[UploadFile] = File(...), sheets: str | None = Form(None)):
     """Um arquivo (xlsx, xlsm, xls, ods, csv, tsv) ou vários de uma vez — por exemplo, um CSV por aba
-    exportado do Google Sheets. Todos viram um único modelo e o motor relaciona as tabelas entre si."""
+    exportado do Google Sheets. Todos viram um único modelo e o motor relaciona as tabelas entre si.
+    Excel com várias abas: sem `sheets`, devolve {"choose": [...]} para o usuário escolher; o navegador
+    reenvia os arquivos com `sheets` = JSON [{"file": 0, "sheet": "CONVÊNIOS"}, ...] ("" = CSV inteiro)."""
+    only = None
+    if sheets:
+        try:
+            only = {(int(s["file"]), str(s.get("sheet") or "")) for s in json.loads(sheets)}
+        except (ValueError, TypeError, KeyError, AttributeError):
+            raise HTTPException(400, "Seleção de abas inválida.")
+        if not only:
+            raise HTTPException(400, "Escolha ao menos uma aba.")
     if not files:
         raise HTTPException(400, "Envie ao menos um arquivo.")
     if len(files) > 20:
@@ -86,8 +105,15 @@ def upload(files: list[UploadFile] = File(...)):
                     if total > MAX_FILE_MB * 1024 * 1024:
                         raise HTTPException(413, f"Arquivos somam mais que {MAX_FILE_MB} MB.")
                     out.write(chunk)
+        if only is None:
+            try:
+                choices = sheet_choices(tmps)
+            except Exception:
+                choices = None          # arquivo ilegível: o processamento abaixo dá o erro certo
+            if choices:
+                return {"choose": choices}
         try:
-            did = pipeline.process(tmps)
+            did = pipeline.process(tmps, only=only)
         except ValueError as e:
             raise HTTPException(422, str(e))
         except Exception as e:

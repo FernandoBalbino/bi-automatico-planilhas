@@ -8,12 +8,13 @@ from __future__ import annotations
 
 import datetime as dt
 import math
+import re
 
 import numpy as np
 
 from .planner import Planner, _close
 from .stats import gini, mann_kendall, skewness, spearman, unevenness
-from .vocab import COST_HINTS, GENERIC, MONTH_LABELS, ORDER_HINTS, REVENUE_HINTS, norm_text, tokens
+from .vocab import COST_HINTS, GENERIC, MONTH_LABELS, ORDER_HINTS, REVENUE_HINTS, norm_text, strip_accents, tokens
 
 MEASURE = ("medida_aditiva", "medida_semiaditiva", "medida_nao_aditiva")
 GRAIN_LABEL = {"day": "dia", "week": "semana", "month": "mês", "quarter": "trimestre", "year": "ano",
@@ -21,6 +22,13 @@ GRAIN_LABEL = {"day": "dia", "week": "semana", "month": "mês", "quarter": "trim
 MAX_MAIN_VISUALS = 10
 EMPTY = ("(vazio)", "(não encontrado)")
 STATUS_HINTS = {"status", "situacao", "fase", "etapa", "andamento"}
+# estados (radicais, sem acento) que anulam o valor ou ainda não o confirmam
+NEG_STATES = ["cancelad", "estornad", "estorno", "recusad", "negad", "reprovad", "rejeitad", "devolvid", "reembolsad",
+              "chargeback", "expirad", "invalid", "inadimpl", "desist"]
+PEND_STATES = ["pendent", "analise", "aguard", "processand", "processament", "agendad"]
+REFUND_HINTS = {"devolucao", "reembolso", "estorno", "estornado", "refund", "troca", "chargeback"}
+REFUND_OK = {"estornad", "estorno", "devolvid", "reembolsad", "chargeback"}   # em devoluções, é o valor efetivo
+AUTO_NAME = re.compile(r"^Coluna [A-Z]{1,3}$")   # coluna sem cabeçalho na planilha
 GENERIC_DATE = {"data", "dia", "mes", "ano", "periodo", "competencia", "emissao", "venda", "lancamento", "movimento"}
 
 
@@ -167,11 +175,29 @@ class Catalog:
         return facts
 
     def _primary(self):
-        def score(tid):
+        def score(tid):   # a tabela de eventos mais conectada (vendas ligadas a produto, cliente, canal…)
             t = self.tables[tid]
             has_rev = any(c["role"] == "medida_aditiva" for c in t["columns"])
-            return (t["type"] == "fato", has_rev, t["type"] != "metas", t["n_rows"])
+            links = sum(1 for r in self.p.active if r["from_table"] == tid)
+            return (t["type"] in ("fato", "cabecalho"), links, has_rev, t["type"] != "metas", t["n_rows"])
         return max(self.facts, key=score)
+
+    def _status(self, f):
+        """Coluna de status com estados que anulam o valor (cancelado, estornado, recusado) ou ainda não o
+        confirmam (pendente, em análise). Em tabela de devolução, estornado/reembolsado É o valor efetivo."""
+        t = self.tables[f]
+        refund = bool(set(tokens(t["name"])) & REFUND_HINTS) or any(
+            set(tokens(c["name"])) & REFUND_HINTS for c in t["columns"] if c["role"] in MEASURE)
+        neg = [s for s in NEG_STATES if not (refund and s in REFUND_OK)]
+        for c in t["columns"]:
+            if c["role"] not in ("atributo", "flag") or not set(tokens(c["name"])) & STATUS_HINTS:
+                continue
+            vals = [r[0] for r in self.p.run(f"SELECT DISTINCT {c['id']} FROM {f} WHERE {c['id']} IS NOT NULL LIMIT 60")]
+            words = {v: strip_accents(str(v).lower()).split() for v in vals}
+            excl = sorted(v for v in vals if any(w.startswith(s) for w in words[v] for s in neg + PEND_STATES))
+            if excl and len(excl) < len(vals):
+                return c["id"], excl
+        return None
 
     def _time(self, f):
         t = self.tables[f]
@@ -200,7 +226,20 @@ class Catalog:
         cols = t["columns"]
         add = [c for c in cols if c["role"] == "medida_aditiva"]
         out = []
-        rev = _first_match(add, REVENUE_HINTS) or next((c for c in add if _fmt_kind(c) == "currency"), None) or (add[0] if add else None)
+        rev = _first_match(add, REVENUE_HINTS)
+        derived = None
+        if not rev:   # vendas sem coluna de valor: Σ Qtd × Preço unitário (× (1 − Desconto)), nunca o frete
+            qty = _first_match(add, ["quantidade"])
+            price = next((c for c in cols if c["role"] == "medida_nao_aditiva" and set(tokens(c["name"])) & {"preco", "unitario"}), None)
+            if qty and price and not t.get("derivations"):
+                disc = next((c for c in cols if "desconto" in tokens(c["name"]) and c["dtype"] == "float"
+                             and (c.get("flags", {}).get("percent") or c["profile"].get("in_0_1"))), None)
+                derived = {"id": f"{f}:rev", "fact": f, "kind": "sum", "format": "currency", "additive": True, "weight": 1.0,
+                           "main": True, "short": "Valor vendido",
+                           "expr": f"f.{qty['id']} * f.{price['id']}" + (f" * (1 - COALESCE(f.{disc['id']}, 0))" if disc else ""),
+                           "label": f"Valor vendido (Σ {qty['name']} × {price['name']}" + (f" − {disc['name']})" if disc else ")")}
+        if not rev and not derived:
+            rev = next((c for c in add if _fmt_kind(c) == "currency"), None) or (add[0] if add else None)
         cost = _first_match([c for c in add if c is not rev], COST_HINTS)
         active_n = {(r["from_table"], r["from_col"]) for r in self.p.active}
         order_col = None
@@ -212,11 +251,13 @@ class Catalog:
         if rev:
             out.append({"id": f"{f}:sum:{rev['id']}", "fact": f, "kind": "sum", "col": rev["id"], "label": rev["name"],
                         "format": _fmt_kind(rev), "additive": True, "weight": 1.0, "main": True})
+        elif derived:
+            out.append(derived)
         if order_col:
             out.append({"id": f"{f}:cd:{order_col['id']}", "fact": f, "kind": "count_distinct", "col": order_col["id"],
                         "label": f"Qtd. de {order_col['name']}", "format": "int", "additive": False, "weight": 0.85})
         out.append({"id": f"{f}:count", "fact": f, "kind": "count", "label": f"Qtd. de registros ({tname})" if len(self.facts) > 1 else "Qtd. de registros",
-                    "format": "int", "additive": True, "weight": 0.6 if (order_col or rev) else 0.9, "main": not rev})
+                    "format": "int", "additive": True, "weight": 0.6 if (order_col or rev or derived) else 0.9, "main": not (rev or derived)})
         for c in add:
             if c is rev:
                 continue
@@ -249,9 +290,10 @@ class Catalog:
                 out.append({"id": f"{f}:xratio:{d['total']}:{d['qty']}", "fact": f, "kind": "ratio", "num": d["total"],
                             "den": d["qty"], "col": d["total"], "label": f"{d['label']} (Σ {numc['name']} ÷ Σ {denc['name']})",
                             "short": d["label"], "format": _fmt_kind(numc), "additive": False, "weight": 0.65})
-        if rev and order_col:
-            out.append({"id": f"{f}:ticket", "fact": f, "kind": "ticket", "num": rev["id"], "den": order_col["id"], "col": rev["id"],
-                        "label": "Ticket médio", "format": _fmt_kind(rev), "additive": False, "weight": 0.7})
+        if (rev or derived) and order_col:
+            out.append({"id": f"{f}:ticket", "fact": f, "kind": "ticket", "den": order_col["id"], "label": "Ticket médio",
+                        "col": rev["id"] if rev else None, "expr": None if rev else derived["expr"],
+                        "format": _fmt_kind(rev) if rev else "currency", "additive": False, "weight": 0.7})
         if rev and cost:
             out.append({"id": f"{f}:margin", "fact": f, "kind": "margin", "num": rev["id"], "den": cost["id"], "col": rev["id"],
                         "label": "Margem %", "format": "percent", "additive": False, "weight": 0.75})
@@ -262,6 +304,24 @@ class Catalog:
                             "label": f"{_entity_plural(c['name'], self.tables[r['to_table']]['name'])} distintos",
                             "format": "int", "additive": False, "weight": 0.55, "kpi_only": True,
                             "entity": self.tables[r["to_table"]]["name"]})
+        bycol = {c["id"]: c for c in cols}
+        for m in out:   # valor repetido em todas as linhas do grupo: soma uma vez por grupo
+            if m["kind"] == "sum" and m.get("col") and bycol[m["col"]].get("repeat_key"):
+                m["repeat_key"] = bycol[m["col"]]["repeat_key"]
+        st = self._status(f)
+        if st:
+            scol, excl = st
+            cut = {"col": scol, "mode": "exclude", "values": excl}
+            for m in [m for m in out if m["kind"] == "sum" and m["format"] == "currency"]:
+                name = m.get("short", m["label"])
+                eff = dict(m, id=m["id"] + ":eff", label=f"{name} efetivo", short=f"{name} efetivo", status=cut,
+                           status_note="sem " + ", ".join(excl))
+                m.update(main=False, all_status=True, by_status=scol, weight=m["weight"] * 0.6,
+                         label=f"{m['label']} (todos os status)", short=f"{name} (todos os status)")
+                out.insert(out.index(m), eff)
+            for m in out:
+                if m["kind"] == "ticket":
+                    m["status"] = cut
         # remove duplicados de id
         seen, uniq = set(), []
         for m in out:
@@ -370,7 +430,7 @@ def build_dashboard(model: dict, planner: Planner) -> dict:
         tc = cat.time_cols.get(f)
         if tc:
             tref = {"table": f, "col": tc["col"], "grain": tc["grain"]}
-            for m in metrics[:4]:
+            for m in [m for m in metrics if not m.get("all_status")][:4]:
                 rows, _ = planner.aggregate(m, [tref], order="key")
                 series = [r[1] for r in rows if r[0] is not None]
                 if len(series) < 3:
@@ -413,6 +473,10 @@ def build_dashboard(model: dict, planner: Planner) -> dict:
             if top_share > 0.95:
                 pen *= 0.2
             for m in metrics:
+                st_col = (m.get("status") or {}).get("col") or m.get("by_status")
+                on_status = d["ref"]["table"] == f and d["ref"]["col"] == st_col
+                if (m.get("all_status") and not on_status) or (m.get("status") and on_status):
+                    continue    # "todos os status" só no detalhe por status; o efetivo esconderia os excluídos
                 if m["kind"] == "count":
                     sep = unevenness(counts)
                 elif m.get("col") in mcols:
@@ -436,7 +500,7 @@ def build_dashboard(model: dict, planner: Planner) -> dict:
                     cands.append({"type": "donut", "fact": f, "metric": m["id"], "dim": d["ref"], "dim_key": dk,
                                   "title": f"{m.get('short', m['label'])} por {d['label']}", "score": base * 0.9, "k": k,
                                   "reasons": [f"{k} categorias: composição"]})
-                if k >= 20 and m.get("main") and m["kind"] in ("sum", "count"):
+                if k >= 20 and m.get("main") and m["kind"] in ("sum", "count") and (m["kind"] == "count" or m.get("col") in mcols):
                     idx = 2 + 3 * mcols.index(m["col"]) if m["kind"] == "sum" else None
                     vals = [float(r[idx + 1] or 0) for r in rows] if idx is not None else [float(c) for c in counts]
                     gi = gini(vals)
@@ -457,6 +521,8 @@ def build_dashboard(model: dict, planner: Planner) -> dict:
                         fd["from"] in (a["ref"]["col"], b["ref"]["col"]) and fd["to"] in (a["ref"]["col"], b["ref"]["col"])
                         for fd in planner.tables[a["ref"]["table"]].get("fds", [])):
                     continue  # hierarquia, não cruzamento
+                if (main_m.get("status") or {}).get("col") in (a["ref"]["col"], b["ref"]["col"]):
+                    continue  # efetivo cruzado pelo próprio status esconderia os excluídos
                 cands.append({"type": "heatmap", "fact": f, "metric": main_m["id"], "dim": a["ref"], "dim2": b["ref"],
                               "dim_key": f"{a['ref']['col']}x{b['ref']['col']}",
                               "title": f"{main_m.get('short', main_m['label'])} por {a['label']} e {b['label']}",
@@ -465,7 +531,7 @@ def build_dashboard(model: dict, planner: Planner) -> dict:
         # ---------- distribuição e dispersão
         tbl = planner.tables[f]
         add_cols = [c for c in tbl["columns"] if c["role"] == "medida_aditiva"]
-        if main_m["kind"] == "sum" and tbl["n_rows"] >= 30:
+        if main_m["kind"] == "sum" and main_m.get("col") and tbl["n_rows"] >= 30:
             c = next(c for c in tbl["columns"] if c["id"] == main_m["col"])
             if c["profile"]["distinct"] >= 10:
                 vals = np.array([float(r[0]) for r in planner.raw_values(f, [f"f.{c['id']}"], not_null=[c["id"]], limit=50000)])
@@ -492,27 +558,34 @@ def build_dashboard(model: dict, planner: Planner) -> dict:
 
     # ---------- meta × realizado (drill-across)
     targets = []
-    metas = [f for f in cat.facts if planner.tables[f]["type"] == "metas" and f != cat.primary]
-    if metas and cat.primary in cat.metrics:
-        real = next((m for m in cat.metrics[cat.primary] if m.get("main") and m["kind"] == "sum"), None)
-        for mf in metas:
-            goal = next((m for m in cat.metrics[mf] if m["kind"] == "sum"), None)
-            if not real or not goal:
-                continue
-            common = []
-            pd = {(d["ref"]["table"], d["ref"]["col"]): d for d in cat.dims[cat.primary]}
-            for d in cat.dims[mf]:
-                key = (d["ref"]["table"], d["ref"]["col"])
-                if key in pd and d["ref"]["table"] != mf and d["ref"]["table"] != cat.primary:
-                    common.append(pd[key])
-            for d in common[:2]:
-                targets.append({"type": "target", "fact": cat.primary, "metric": real["id"], "goal_fact": mf, "goal_metric": goal["id"],
-                                "dim": d["ref"], "dim_key": f"target:{d['ref']['col']}", "title": f"Realizado × Meta por {d['label']}",
-                                "score": 0.95, "reasons": ["drill-across: cada fato agregado separado, depois juntado"]})
-            if cat.primary in cat.time_cols and mf in cat.time_cols:
-                targets.append({"type": "target_time", "fact": cat.primary, "metric": real["id"], "goal_fact": mf,
-                                "goal_metric": goal["id"], "dim_key": "target:time", "title": "Realizado × Meta por mês",
-                                "score": 0.9, "reasons": ["comparação no nível comum: mês"]})
+    for mf in [f for f in cat.facts if planner.tables[f]["type"] == "metas" and f != cat.primary]:
+        mkeys = {(d["ref"]["table"], d["ref"]["col"]) for d in cat.dims.get(mf, [])}
+
+        def shared(fx):   # dimensões que o realizado e a meta alcançam (canal, filial, vendedor…)
+            return [d for d in cat.dims.get(fx, []) if (d["ref"]["table"], d["ref"]["col"]) in mkeys and d["ref"]["table"] not in (fx, mf)]
+        reals = sorted((fx for fx in cat.facts if fx != mf and planner.tables[fx]["type"] != "metas"),
+                       key=lambda fx: (-len(shared(fx)), fx != cat.primary))
+        if not reals:
+            continue
+        f = reals[0]                      # o fato ligado à meta, não necessariamente a tabela principal
+        real = next((m for m in cat.metrics.get(f, []) if m.get("main") and m["kind"] == "sum"), None)
+        # mesma unidade (R$ com R$); meta de faturamento nunca contra frete/custo
+        goal = next((g for g in cat.metrics[mf] if g["kind"] == "sum" and real and g["format"] == real["format"]), None)
+        if not real or not goal or (set(tokens(goal["label"])) & {"faturamento", "receita", "venda", "vendas"}
+                                    and set(tokens(real.get("short", real["label"]))) & {"frete", "custo", "despesa", "imposto"}):
+            continue
+        common = shared(f)
+        if not common and not (f in cat.time_cols and mf in cat.time_cols):
+            continue
+        scope = _target_scope(planner, f, mf, common)
+        base = {"fact": f, "metric": real["id"], "goal_fact": mf, "goal_metric": goal["id"], "scope": scope}
+        for d in common[:2]:
+            targets.append(dict(base, type="target", dim=d["ref"], dim_key=f"target:{d['ref']['col']}",
+                                title=f"Realizado × Meta por {d['label']}", score=0.95,
+                                reasons=["drill-across: cada fato agregado separado, depois juntado"]))
+        if f in cat.time_cols and mf in cat.time_cols:
+            targets.append(dict(base, type="target_time", dim_key="target:time", title="Realizado × Meta por mês",
+                                score=0.9, reasons=["comparação no nível comum: mês"]))
 
     # ---------- seleção com diversidade (MMR)
     target_dims = {(t["dim"]["table"], t["dim"]["col"]) for t in targets if t.get("dim")}
@@ -552,7 +625,7 @@ def build_dashboard(model: dict, planner: Planner) -> dict:
     pm = cat.metrics.get(cat.primary, [])
     main_k = next((m for m in pm if m.get("main")), None)
     pick = [main_k] if main_k else []
-    pick += [m for m in pm if m["kind"] == "sum" and not m.get("main")][:1]
+    pick += [m for m in pm if m["kind"] == "sum" and not m.get("main") and not m.get("all_status")][:1]
     cnt = next((m for m in pm if m["kind"] == "count_distinct" and not m.get("kpi_only")), None) or \
         next((m for m in pm if m["kind"] == "count"), None)
     if cnt and cnt not in pick:
@@ -626,23 +699,53 @@ def _build_demo(cat: Catalog, planner: Planner, visuals: list, main_visual) -> d
     count = next(m for m in pm if m["kind"] == "count")
     main = next((m for m in pm if m.get("main") and m["kind"] == "sum"), None)
     n = t["n_rows"]
-    # coluna-entidade: texto quase único por linha (ex.: ESCOLA) -> "Total de ESCOLAS"
-    ent = max((c for c in t["columns"] if c["dtype"] == "text" and c["role"] in ("atributo", "identificador")
-               and n >= 5 and c["profile"]["distinct"] >= 0.9 * n), key=lambda c: c["profile"]["distinct"], default=None)
+    # coluna-entidade: nomes quase únicos por linha (ex.: ESCOLA) -> "Total de ESCOLAS". Código de processo,
+    # coluna sem cabeçalho ou categoria que repete (MUNICIPIO com 2 convênios) não é a entidade da tabela.
+    ent = max((c for c in t["columns"] if c["dtype"] == "text" and c["role"] == "atributo" and not AUTO_NAME.match(c["name"])
+               and n >= 5 and c["profile"]["distinct"] >= 0.97 * n), key=lambda c: c["profile"]["distinct"], default=None)
+    # sem entidade, a linha é o registro: "Total de CONVÊNIOS" quando o nome da tabela é um plural simples
+    tname = t["name"].strip()
+    rows_label = f"Total de {tname}" if re.fullmatch(r"[^\W\d_]+(?: [^\W\d_]+){0,2}", tname) and tname[-1] in "sS" else "Total de registros"
     # com entidade, "quantidade" conta entidades distintas (escolas), não linhas (a mesma escola pode repetir)
     qty = {"id": f"{f}:demo:cd:{ent['id']}", "fact": f, "kind": "count_distinct", "col": ent["id"], "format": "int",
            "label": f"Qtd. de {_plural_name(ent['name'])}", "additive": False} if ent else count
-    kpis = [{"label": f"Total de {_plural_name(ent['name'])}" if ent else "Total de registros", "format": "int", "metric": qty}]
+    named_id = lambda c: (c["role"] == "identificador" and not AUTO_NAME.match(c["name"]) and not re.search(r"\(\d+\)$", c["name"])
+                          and any(len(w) > 2 and w.isalpha() for w in set(tokens(c["name"])) - GENERIC - {"id", "codigo", "numero", "referencia"}))
+    uid = next((c for c in t["columns"] if named_id(c) and n >= 5 and c["profile"]["distinct"] == n), None)
+    if not ent and uid and rows_label == "Total de registros":   # uma linha por item: "Total de Itens"
+        rows_label = f"Total de {_entity_plural(uid['name'], t['name'])}"
+    kpis = [{"label": f"Total de {_plural_name(ent['name'])}" if ent else rows_label, "format": "int", "metric": qty}]
     dims = [d for d in cat.dims.get(f, []) if d.get("k", 0) >= 2]
-    distinct = [{"label": "Total de " + m["label"].removesuffix(" distintos"), "format": "int", "metric": m}
-                for m in pm if m.get("kpi_only")]
+    dims = [d for d in dims if not AUTO_NAME.match(d["label"])] or dims      # "Coluna D" só se não houver outra
+    fk = {(r["from_table"], r["from_col"]) for r in planner.active}
+    # ids que se repetem (pedido com vários itens) contam à parte: itens ≠ pedidos ≠ transações
+    distinct = [{"label": f"Total de {_entity_plural(c['name'], t['name'])}", "format": "int",
+                 "metric": {"fact": f, "kind": "count_distinct", "col": c["id"]}}
+                for c in t["columns"] if named_id(c) and (f, c["id"]) not in fk and 2 <= c["profile"]["distinct"] < 0.98 * n]
+    distinct += [{"label": "Total de " + m["label"].removesuffix(" distintos"), "format": "int", "metric": m}
+                 for m in pm if m.get("kpi_only")]
     distinct += [{"label": f"Total de {_plural_name(d['label'])}", "format": "int",
                   "metric": {"fact": f, "kind": "count_distinct", "col": d["ref"]["col"]}}
-                 for d in sorted(dims, key=lambda d: -d["k"]) if d["ref"]["table"] == f and 3 <= d["k"] <= 500]
+                 for d in sorted(dims, key=lambda d: -d["k"])
+                 if d["ref"]["table"] == f and 5 <= d["k"] <= 500 and not set(tokens(d["label"])) & STATUS_HINTS
+                 and d["ref"]["col"] != (ent or {}).get("id")]       # a entidade já é o 1º KPI
+    distinct = [k for i, k in enumerate(distinct) if k["label"] not in {x["label"] for x in distinct[:i]}]
     # ordem: totais simples (entidades, cada medida somável, status) -> distintos -> taxa -> maior/menor/média
-    comp = [m for m in pm if m["kind"] == "sum" and main and m["format"] == main["format"]][:3]   # main vem primeiro
-    kpis += [{"label": m["label"], "sub": "Total", "format": m["format"], "metric": m}
-             for m in pm if m["kind"] == "sum" and m is not main][:2]
+    cost = lambda m: bool(set(tokens(m.get("short", m["label"]))) & {"frete", "custo", "despesa", "imposto", "juros", "multa", "desconto"})
+    # lado a lado só medidas da mesma família (previsto × executado), nunca venda × frete
+    comp = [m for m in pm if m["kind"] == "sum" and main and m["format"] == main["format"] and not m.get("all_status")
+            and (m is main or cost(m) == cost(main))][:3]
+    ids_first = [k for k in distinct if k["metric"].get("kind") == "count_distinct" and k["metric"].get("col") in
+                 {c["id"] for c in t["columns"] if named_id(c)} and not k["metric"].get("kpi_only")]
+    kpis += ids_first[:1]           # itens × pedidos: o 2º total simples
+    distinct = [k for k in distinct if k not in ids_first[:1]]
+    kpis += [{"label": m.get("short", m["label"]), "sub": "Total", "format": m["format"], "metric": m}
+             for m in pm if m["kind"] == "sum" and m is not main and not m.get("all_status")][:2]
+    plain = next((m for m in pm if m.get("all_status") and main and main.get("status") and m["id"] + ":eff" == main["id"]), None)
+    if plain:   # o que ficou fora do efetivo, visível: "Estornado: R$ 188 mil"
+        kpis.append({"label": " + ".join(main["status"]["values"]), "sub": plain.get("short", plain["label"]),
+                     "format": plain["format"], "metric": plain,
+                     "where": {"ref": {"table": f, "col": main["status"]["col"]}, "values": main["status"]["values"]}})
     for d in dims:
         if 2 <= d["k"] <= 8 and set(tokens(d["label"])) & STATUS_HINTS:
             top = planner.aggregate(qty, [d["ref"]], order="value", limit=1)[0]
@@ -650,13 +753,16 @@ def _build_demo(cat: Catalog, planner: Planner, visuals: list, main_visual) -> d
                 kpis.append({"label": str(top[0][0]), "sub": d["label"], "format": "int", "metric": qty,
                              "where": {"ref": d["ref"], "values": [top[0][0]]}})
             break
+    kpis += [{"label": m["label"], "format": "percent", "metric": m}       # "Execução média" (média simples)
+             for m in pm if m["kind"] == "avg" and m["format"] == "percent"][:1]
     kpis += distinct[:2]
     kpis += [{"label": m.get("short", m["label"]), "sub": m["label"].partition("(")[2].rstrip(")") or None,
               "format": m["format"], "metric": m} for m in pm if m["kind"] == "ratio"][:1]
     if main:
-        name = next(c["name"] for c in t["columns"] if c["id"] == main["col"])
+        name = next((c["name"] for c in t["columns"] if c["id"] == main.get("col")), main.get("short", main["label"]))
         for kind, label in (("max", "Maior valor"), ("min", "Menor valor"), ("avg", "Média por registro")):
-            kpis.append({"label": label, "sub": name, "format": main["format"], "metric": {"fact": f, "kind": kind, "col": main["col"]}})
+            kpis.append({"label": label, "sub": name, "format": main["format"],
+                         "metric": {"fact": f, "kind": kind, "col": main.get("col"), "expr": main.get("expr"), "status": main.get("status")}})
     kpis = kpis[:6]
 
     by_k = sorted(dims, key=lambda d: (d["k"], -d["weight"]))
@@ -673,7 +779,13 @@ def _build_demo(cat: Catalog, planner: Planner, visuals: list, main_visual) -> d
     def add(typ, m, d, top_n=None):
         if not m or not d or len([c for c in charts if not c.get("wide")]) >= 6:
             return
-        key = (typ, m["id"], d["ref"]["table"], d["ref"]["col"])
+        if typ == "bar" and m is main and charts and charts[0]["type"] == "multibar" and charts[0]["dim"] == d["ref"]:
+            return      # já é a 1ª série do gráfico de comparação
+        st_col = (m.get("status") or {}).get("col") or m.get("by_status")
+        on_status = d["ref"]["table"] == f and d["ref"]["col"] == st_col
+        if (m.get("all_status") and not on_status) or (m.get("status") and on_status):
+            return      # efetivo por status esconderia os excluídos; "todos os status" só no detalhe por status
+        key = (m["id"], d["ref"]["table"], d["ref"]["col"])    # mesma medida × dimensão não repete em barra e rosca
         if key in used:
             return
         used.add(key)
@@ -687,13 +799,17 @@ def _build_demo(cat: Catalog, planner: Planner, visuals: list, main_visual) -> d
     add("bar", qty, smalls[0] if smalls else None)
     add("bar", main or qty, bigs[0] if bigs else None, 10)
     add("donut", qty, smalls[1] if len(smalls) > 1 else None)
+    if plain:   # detalhe por status com todos os valores (Aprovado × Estornado)
+        add("bar", plain, next((d for d in dims if d["ref"] == {"table": f, "col": main["status"]["col"]}), None))
+    pct = next((m for m in pm if m["kind"] == "avg" and m["format"] == "percent"), None)
+    add("bar", pct, mids[0] if mids else (bigs[0] if bigs else None), 10)     # "% de execução por STATUS"
 
     tdims = sorted(sorted([d for d in dims if d["k"] <= 200], key=lambda d: -d["k"])[:3], key=lambda d: d["k"])
     pool = [v for v in visuals if v["type"] in ("heatmap", "pareto", "target", "target_time", "scatter", "hist")]
     firsts = [v for i, v in enumerate(pool) if v["type"] not in {w["type"] for w in pool[:i]}]   # um de cada tipo antes de repetir
     return {
         "title": t["name"],
-        "hero": {"label": f"Total {main['label']}" if main else "Total de registros", "format": (main or count)["format"],
+        "hero": {"label": f"Total {main.get('short', main['label'])}" if main else rows_label, "note": (main or {}).get("status_note"), "format": (main or count)["format"],
                  "metric": main or count},
         "kpis": kpis,
         "trend": dict(main_visual, id="demo_trend") if main_visual else None,
@@ -721,7 +837,7 @@ def render_demo(planner: Planner, spec: dict, filters: dict) -> dict:
 
     out = {
         "title": d["title"],
-        "hero": {"label": d["hero"]["label"], "format": d["hero"]["format"], "value": total(d["hero"])},
+        "hero": {"label": d["hero"]["label"], "format": d["hero"]["format"], "value": total(d["hero"]), "note": d["hero"].get("note")},
         "kpis": [{"label": k["label"], "sub": k.get("sub"), "format": k["format"], "value": total(k)} for k in d["kpis"]],
         "trend": render_visual(planner, spec, d["trend"], filters) if d.get("trend") else None,
         "charts": [dict(render_visual(planner, spec, v, filters), wide=v.get("wide")) for v in d["charts"]],
@@ -871,8 +987,9 @@ def render_visual(planner: Planner, spec: dict, v: dict, filters: dict) -> dict:
                 out["insight"] = f"Maior valor: {b[0]} × {b[1]} = {fmt_value(b[2], m['format'])}."
             out["ignored"] = ign
         elif v["type"] == "hist":
-            rows = planner.raw_values(v["fact"], [f"f.{v['col']}"], filters, not_null=[v["col"]], limit=200000)
-            x = np.array([float(r[0]) for r in rows])
+            expr = planner.value_sql(m) if m and m.get("col") == v["col"] else f"f.{v['col']}"   # mesmo recorte do efetivo
+            rows = planner.raw_values(v["fact"], [expr], filters, not_null=[v["col"]], limit=200000)
+            x = np.array([float(r[0]) for r in rows if r[0] is not None])
             if len(x) < 5:
                 return dict(out, error="Poucos registros com os filtros atuais")
             q1, q3 = np.percentile(x, [25, 75])
@@ -902,9 +1019,12 @@ def render_visual(planner: Planner, spec: dict, v: dict, filters: dict) -> dict:
                 return dict(out, error=f"o filtro em {', '.join(sorted(set(bad)))} não existe nos dois lados (realizado e meta); "
                                        f"comparar assim daria um número errado")
             window = common_window(planner, spec, v["fact"], v["goal_fact"])
+            if window.get("disjoint"):
+                return dict(out, error="realizado e meta não têm período em comum")
+            fl = _scoped(filters, v.get("scope"))      # só os recortes que têm meta (ex.: canais)
             if v["type"] == "target":
-                ra, _ = planner.aggregate(m, [v["dim"]], filters, exclude_ref=v["dim"], extra_where=window.get(v["fact"]))
-                rb, _ = planner.aggregate(gm, [v["dim"]], filters, exclude_ref=v["dim"], extra_where=window.get(v["goal_fact"]))
+                ra, _ = planner.aggregate(m, [v["dim"]], fl, exclude_ref=v["dim"], extra_where=window.get(v["fact"]))
+                rb, _ = planner.aggregate(gm, [v["dim"]], fl, exclude_ref=v["dim"], extra_where=window.get(v["goal_fact"]))
                 keys = []
                 da, db = {}, {}
                 for r in ra:
@@ -918,8 +1038,8 @@ def render_visual(planner: Planner, spec: dict, v: dict, filters: dict) -> dict:
             else:
                 ta = {"table": v["fact"], "col": spec["time_cols"][v["fact"]]["col"], "grain": "month"}
                 tb = {"table": v["goal_fact"], "col": spec["time_cols"][v["goal_fact"]]["col"], "grain": "month"}
-                ra, _ = planner.aggregate(m, [ta], filters, order="key", extra_where=window.get(v["fact"]))
-                rb, _ = planner.aggregate(gm, [tb], filters, order="key", extra_where=window.get(v["goal_fact"]))
+                ra, _ = planner.aggregate(m, [ta], fl, order="key", extra_where=window.get(v["fact"]))
+                rb, _ = planner.aggregate(gm, [tb], fl, order="key", extra_where=window.get(v["goal_fact"]))
                 da = {fmt_period(r[0], "month"): r[1] for r in ra if r[0] is not None}
                 db = {fmt_period(r[0], "month"): r[1] for r in rb if r[0] is not None}
                 allk = sorted({r[0] for r in ra if r[0] is not None} | {r[0] for r in rb if r[0] is not None})
@@ -929,15 +1049,46 @@ def render_visual(planner: Planner, spec: dict, v: dict, filters: dict) -> dict:
             out["format"] = m["format"]
             out["metric_label"] = m.get("short", m["label"])
             out["goal_label"] = gm["label"]
-            tr = sum(float(x or 0) for x in da.values())
+            tr = sum(float(da[k] or 0) for k in da if db.get(k) is not None)   # só o que tem meta entra no total
             tg = sum(float(x or 0) for x in db.values())
-            if window.get("label"):
-                out["note"] = f"Comparação no período comum: {window['label']}"
+            notes = [f"Comparação no período comum: {window['label']}"] if window.get("label") else []
+            notes += [_scope_note(v.get("scope"))] if v.get("scope") else []
+            sem = [str(k) for k in keys if db.get(k) is None and da.get(k) and k not in EMPTY]
+            notes += [f"Sem meta: {', '.join(sem[:6])}"] if sem else []
+            if notes:
+                out["note"] = " · ".join(notes)
             if tg:
                 hit = sum(1 for d in out["data"] if d["pct"] is not None and d["pct"] >= 1)
-                out["insight"] = f"Realizado {fmt_value(tr, m['format'])} de {fmt_value(tg, m['format'])} ({tr / tg:.0%} da meta); {hit} de {len(out['data'])} batem a meta."
+                n_goal = sum(1 for d in out["data"] if d["goal"] is not None)   # só quem tem meta conta
+                out["insight"] = f"Realizado {fmt_value(tr, m['format'])} de {fmt_value(tg, m['format'])} ({tr / tg:.0%} da meta); {hit} de {n_goal} batem a meta."
     except Exception as e:  # nunca derruba o dashboard inteiro
         return dict(out, error=f"Falha ao calcular: {e}")
+    return out
+
+
+def _scoped(filters: dict | None, scope: list | None) -> dict | None:
+    if not scope:
+        return filters
+    fl = dict(filters or {})
+    fl["dims"] = list(fl.get("dims") or []) + [{"ref": s["ref"], "values": s["values"]} for s in scope]
+    return fl
+
+
+def _scope_note(scope: list) -> str:
+    return "; ".join(f"só {s['label']} com meta ({', '.join(s['excluded'][:4])} sem meta)" for s in scope)
+
+
+def _target_scope(planner: Planner, f: str, mf: str, common: list) -> list:
+    """Recorte comparável: valores das dimensões em comum que existem nos dois lados. Ex.: a meta tem 3 canais
+    e as vendas têm 4 (Televendas sem meta) -> a comparação usa só os 3."""
+    out = []
+    for d in common:
+        cnt = lambda fx: {"fact": fx, "kind": "count"}
+        gv = {r[0] for r in planner.aggregate(cnt(mf), [d["ref"]])[0]} - set(EMPTY)
+        rv = {r[0] for r in planner.aggregate(cnt(f), [d["ref"]])[0]} - set(EMPTY)
+        extra = sorted(str(x) for x in rv - gv)
+        if gv and extra:
+            out.append({"ref": d["ref"], "values": sorted(str(x) for x in gv), "label": d["label"], "excluded": extra})
     return out
 
 
@@ -957,7 +1108,7 @@ def common_window(planner: Planner, spec: dict, fa: str, fb: str) -> dict:
     y, mo = int(hi_d[:4]), int(hi_d[5:7])
     nxt = dt.date(y + (mo == 12), 1 if mo == 12 else mo + 1, 1).isoformat()
     if lo >= nxt:
-        return {}
+        return {"disjoint": True}    # sem período em comum: comparar daria um número sem sentido
     out = {"label": f"{MONTH_LABELS[int(lo[5:7]) - 1]}/{lo[:4]} a {MONTH_LABELS[mo - 1]}/{y}"}
     for f in (fa, fb):
         c = tcs[f]["col"]
@@ -985,11 +1136,16 @@ def render_kpi(planner: Planner, spec: dict, k: dict, filters: dict) -> dict:
                 out.update(value=None, format="percent", sub=f"Meta não tem {', '.join(bad)}: comparação oculta")
                 return out
             window = common_window(planner, spec, v["fact"], v["goal_fact"])
-            r = planner.total(m, filters, extra_where=window.get(v["fact"]))
-            g = planner.total(gm, filters, extra_where=window.get(v["goal_fact"]))
+            if window.get("disjoint"):
+                out.update(value=None, format="percent", sub="Realizado e meta não têm período em comum")
+                return out
+            fl = _scoped(filters, v.get("scope"))
+            r = planner.total(m, fl, extra_where=window.get(v["fact"]))
+            g = planner.total(gm, fl, extra_where=window.get(v["goal_fact"]))
             out["value"] = (float(r) / float(g)) if r is not None and g else None
             out["format"] = "percent"
-            out["sub"] = f"{fmt_value(r, m['format'])} de {fmt_value(g, m['format'])}"
+            out["sub"] = f"{fmt_value(r, m['format'])} de {fmt_value(g, m['format'])}" + (
+                f" ({window['label']}" + (f"; {_scope_note(v['scope'])}" if v.get("scope") else "") + ")" if window.get("label") else "")
             return out
         m = spec["metrics"][k["metric"]]
         out["value"] = _f(planner.total(m, filters))

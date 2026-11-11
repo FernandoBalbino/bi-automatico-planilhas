@@ -34,6 +34,11 @@ ficam em `data/<id>/` (arquivo original, Parquet normalizado e o modelo em JSON)
 o motor relaciona as tabelas entre si (o prefixo "Planilha - " do nome é removido sozinho).
 CSV no formato brasileiro (`;`, `1.234,56`, `R$`, `dd/mm/aaaa`, Windows-1252) é detectado sozinho.
 
+Arquivo Excel com várias abas (o "Fazer download → xlsx" do Google Sheets traz todas): antes de processar, o
+sistema lista as abas com dados — com as colunas de cada uma — e o usuário escolhe qual vira o dashboard
+(a 1ª aba visível vem marcada; marque mais de uma só se as abas se relacionam). Abas vazias ficam de fora e
+abas ocultas aparecem sinalizadas.
+
 ## O que tem em cada aba
 
 - **Relatório** — KPIs com comparação ao período anterior, evolução, rankings, composição, Pareto,

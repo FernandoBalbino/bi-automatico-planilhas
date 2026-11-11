@@ -92,7 +92,7 @@ MEASURE_ADD = {
 MEASURE_NONADD = {
     "preco", "unitario", "percentual", "taxa", "media", "nota", "indice", "margem", "cotacao",
     "aliquota", "idade", "temperatura", "avaliacao", "score", "rating", "razao", "proporcao", "cambio",
-    "nps", "satisfacao", "markup", "rentabilidade", "variacao", "crescimento", "conversao", "frequencia",
+    "nps", "satisfacao", "markup", "rentabilidade", "variacao", "crescimento", "frequencia",   # "conversoes" é contagem
 }
 MEASURE_SEMI = {
     "saldo", "estoque", "efetivo", "headcount", "posicao", "inventario", "balanco", "patrimonio",

@@ -22,6 +22,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const palette = () => Array.from({ length: 14 }, (_, i) => css(`--s${i + 1}`)).filter(Boolean);   // --s9+ só existem na demonstração
 const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 const nf0 = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 });
 const nf2 = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -138,21 +139,25 @@ function viewUpload() {
   const input = h('input', { type: 'file', multiple: true, accept: '.xlsx,.xlsm,.xls,.xlsb,.ods,.csv,.tsv,.txt' });
   const prog = h('div', { class: 'progress' }, h('div', { class: 'spinner' }), h('span', {}, 'Analisando a planilha…'));
   const err = h('div', { class: 'error-box', role: 'alert' });
+  const picker = h('div', { class: 'sheet-picker-wrap' });
   const drop = h('label', { class: 'drop', tabindex: 0 },
     input,
     h('div', { class: 'big' }, 'Solte a planilha aqui ou clique para escolher'),
     h('div', { class: 'small' }, 'Pode enviar vários arquivos juntos (ex.: um CSV por aba exportado do Google Sheets) — o sistema relaciona as tabelas entre si.'),
     h('div', { class: 'formats' }, ['.xlsx', '.xlsm', '.xls', '.ods', '.csv', '.tsv'].map(f => h('span', { class: 'chip' }, f))),
   );
-  const go = async files => {
+  const go = async (files, sheets) => {
     if (!files.length) return;
     err.classList.remove('on');
+    picker.replaceChildren();
     prog.classList.add('on');
     prog.querySelector('span').textContent = files.length > 1 ? `Analisando ${files.length} arquivos…` : `Analisando ${files[0].name}…`;
     const fd = new FormData();
     for (const f of files) fd.append('files', f);
+    if (sheets) fd.append('sheets', JSON.stringify(sheets));
     try {
       const r = await api('/api/upload', { method: 'POST', body: fd });
+      if (r.choose) { sheetPicker(picker, r.choose, sel => go(files, sel)); return; }   // várias abas: o usuário escolhe
       resetFilters();
       location.hash = `#/d/${r.id}/relatorio`;
     } catch (e) {
@@ -172,7 +177,7 @@ function viewUpload() {
   app.replaceChildren(h('div', { class: 'upload-wrap' },
     h('h1', {}, 'Dashboard automático a partir de planilhas'),
     h('p', { class: 'lead' }, 'Sem configuração e sem IA: o motor lê as abas, entende cada coluna, descobre as relações pelos valores e monta o relatório.'),
-    drop, prog, err,
+    drop, prog, err, picker,
     h('div', { class: 'recent' }, h('h2', {}, 'Planilhas enviadas'), recent)));
   api('/api/datasets').then(list => {
     if (!list.length) { recent.append(h('div', { class: 'note' }, 'Nenhuma ainda.')); return; }
@@ -187,6 +192,40 @@ function viewUpload() {
       recent.append(row);
     }
   }).catch(() => {});
+}
+
+// Excel com várias abas (o Google Sheets baixa todas): o usuário escolhe quais viram o dashboard
+function sheetPicker(el, choices, onPick) {
+  const boxes = choices.map(c => {
+    const cb = h('input', { type: 'checkbox' });
+    cb.checked = c.default;
+    cb._c = c;
+    return cb;
+  });
+  const go = h('button', { class: 'btn btn-primary', type: 'button' }, 'Gerar dashboard');
+  const sync = () => {
+    const n = boxes.filter(b => b.checked).length;
+    go.disabled = !n;
+    go.textContent = n > 1 ? `Gerar dashboard com ${n} abas` : 'Gerar dashboard';
+  };
+  boxes.forEach(b => b.addEventListener('change', sync));
+  go.addEventListener('click', () => onPick(boxes.filter(b => b.checked).map(b => ({ file: b._c.file, sheet: b._c.sheet }))));
+  const files = new Set(choices.map(c => c.file_name));
+  const n = choices.filter(c => c.sheet).length;
+  el.replaceChildren(h('section', { class: 'sheet-picker', 'aria-labelledby': 'pickTitle' },
+    h('h2', { id: 'pickTitle' }, `${files.size > 1 ? 'Os arquivos têm' : 'Este arquivo tem'} ${n} abas com dados. Qual vai para o dashboard?`),
+    h('p', { class: 'small' }, 'Marque mais de uma só se as abas se completam (ex.: vendas + cadastro de produtos): o motor relaciona as tabelas entre si.'),
+    h('div', { class: 'sheet-list' }, choices.map((c, i) => h('label', { class: 'sheet-opt' }, boxes[i],
+      h('span', { class: 'sheet-body' },
+        h('strong', {}, c.label),
+        h('span', { class: 'meta' }, [c.rows != null ? `${nf0.format(c.rows)} linhas · ${c.cols} colunas` : 'arquivo CSV',
+          files.size > 1 ? c.file_name : null, c.hidden ? 'aba oculta' : null].filter(Boolean).join(' · ')),
+        c.columns.length ? h('span', { class: 'cols' }, c.columns.join(' · ')) : null)))),
+    h('div', { class: 'sheet-actions' }, go,
+      h('button', { class: 'btn btn-ghost', type: 'button', onclick: () => el.replaceChildren() }, 'Cancelar'))));
+  sync();
+  el.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'start' });
+  go.focus({ preventScroll: true });
 }
 
 function resetFilters() {
@@ -828,7 +867,6 @@ function viewData() {
 // ------------------------------------------------------------------ demonstração
 // KPIs simples primeiro (totais, distintos, maior/menor), depois composição, tabela agrupada e cruzamentos.
 const VIVID = ['#3b82f6', '#f97316', '#a855f7', '#10b981', '#ec4899', '#eab308'];
-const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 function countUp(el, to, format) {
   const from = el._v ?? 0;
@@ -852,7 +890,8 @@ function viewDemo() {
         h('p', { class: 'demo-eyebrow' }, 'Demonstração automática'),
         h('h1', { id: 'demoTitle' }, sp.primary_name),
         h('div', { class: 'demo-filters' }, sp.filters.slicers.map(slicer), h('div', { class: 'active-filters', id: 'activeFilters' }))),
-      h('div', { class: 'demo-total' }, h('div', { class: 'label', id: 'heroLabel' }, 'Total'), h('div', { class: 'value', id: 'heroValue' }, '—'))),
+      h('div', { class: 'demo-total' }, h('div', { class: 'label', id: 'heroLabel' }, 'Total'), h('div', { class: 'value', id: 'heroValue' }, '—'),
+        h('div', { class: 'note', id: 'heroNote' }))),
     h('div', { class: 'demo-kpis', id: 'demoKpis' }),
     h('div', { id: 'demoTrend', class: 'demo-trend' }),
     h('div', { class: 'demo-grid', id: 'demoCharts' }),
@@ -880,6 +919,7 @@ async function refreshDemo() {
   $('#demoTitle').textContent = d.title;
   $('#heroLabel').textContent = d.hero.label;
   countUp($('#heroValue'), d.hero.value, v => fmtFull(v, d.hero.format));
+  $('#heroNote').textContent = d.hero.note ? `Valor efetivo: ${d.hero.note}` : '';   // ex.: sem Estornado
 
   const box = $('#demoKpis');
   if (box.children.length !== d.kpis.length) {

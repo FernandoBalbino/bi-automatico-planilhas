@@ -61,24 +61,47 @@ class Planner:
             cur.close()
 
     # ------------------------------------------------------------- métricas
+    @staticmethod
+    def cond(m: dict) -> str | None:
+        """Linhas que entram na métrica: só a 1ª de cada grupo (valor repetido) e/ou recorte por status."""
+        conds = []
+        if m.get("repeat_key"):
+            conds.append(f"f._first_{m['repeat_key']}")
+        st = m.get("status")
+        if st:
+            vals = ", ".join("'" + str(v).replace("'", "''") + "'" for v in st["values"])
+            if st["mode"] == "exclude":
+                conds.append(f"(f.{st['col']} IS NULL OR f.{st['col']} NOT IN ({vals}))")
+            else:
+                conds.append(f"f.{st['col']} IN ({vals})")
+        return " AND ".join(conds) or None
+
+    def value_sql(self, m: dict) -> str:
+        """Valor por linha da métrica: coluna ou expressão derivada (Qtd × Preço), já com os recortes."""
+        base = m.get("expr") or f"f.{m['col']}"
+        c = self.cond(m)
+        return f"CASE WHEN {c} THEN {base} END" if c else base
+
     def metric_sql(self, m: dict) -> str:
         k = m["kind"]
         if k == "count":
             return "COUNT(*)"
         if k == "sum":
-            return f"SUM(f.{m['col']})"
+            return f"SUM({self.value_sql(m)})"
         if k == "avg":
-            return f"AVG(f.{m['col']})"
+            return f"AVG({self.value_sql(m)})"
         if k == "count_distinct":
             return f"COUNT(DISTINCT f.{m['col']})"
         if k in ("max", "min"):
-            return f"{k.upper()}(f.{m['col']})"
+            return f"{k.upper()}({self.value_sql(m)})"
         if k == "ratio":
             n, d = m["num"], m["den"]
             both = f"f.{n} IS NOT NULL AND f.{d} IS NOT NULL"
             return f"SUM(CASE WHEN {both} THEN f.{n} END) / NULLIF(SUM(CASE WHEN {both} THEN f.{d} END), 0)"
-        if k == "ticket":
-            return f"SUM(f.{m['num']}) / NULLIF(COUNT(DISTINCT f.{m['den']}), 0)"
+        if k == "ticket":   # valor ÷ pedidos, os dois no mesmo recorte (ex.: só pedidos não cancelados)
+            c = self.cond(m)
+            den = f"CASE WHEN {c} THEN f.{m['den']} END" if c else f"f.{m['den']}"
+            return f"SUM({self.value_sql(m)}) / NULLIF(COUNT(DISTINCT {den}), 0)"
         if k == "margin":
             return f"(SUM(f.{m['num']}) - SUM(f.{m['den']})) / NULLIF(SUM(f.{m['num']}), 0)"
         raise ValueError(k)
@@ -159,7 +182,7 @@ class Planner:
         if metric["kind"] == "count":
             exp = self.run(f"SELECT COUNT(*) FROM {metric['fact']}")[0][0]
         else:
-            exp = self.run(f"SELECT SUM({metric['col']}) FROM {metric['fact']}")[0][0]
+            exp = self.run(f"SELECT SUM({self.value_sql(metric)}) FROM {metric['fact']} f")[0][0]
         ok = _close(got, exp)
         return {"ok": ok, "got": got, "expected": exp}
 
