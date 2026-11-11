@@ -90,23 +90,31 @@ def _synthetic_sem():
 
 
 # ------------------------------------------------------------------ processamento
-def process(src_path, original_name: str | None = None) -> str:
-    """src_path: caminho de um arquivo, ou lista de (caminho, nome original) para vários arquivos."""
+def process(src_path, original_name: str | None = None, only: set[tuple[int, str]] | None = None) -> str:
+    """src_path: caminho de um arquivo, ou lista de (caminho, nome original) para vários arquivos.
+    only: abas escolhidas pelo usuário, como {(índice do arquivo, nome da aba)}; "" = o CSV inteiro."""
     t0 = time.time()
     did = uuid.uuid4().hex[:10]
     ddir = DATA_DIR / did
     ddir.mkdir(parents=True)
     items = src_path if isinstance(src_path, list) else [(src_path, original_name or Path(src_path).name)]
     stored_items = []
-    for i, (p, orig) in enumerate(items):
-        ext = Path(orig).suffix.lower() or Path(p).suffix.lower()
-        stored = ddir / f"original_{i}{ext}"
-        shutil.copyfile(p, stored)
-        stored_items.append((str(stored), orig))
+    try:
+        for i, (p, orig) in enumerate(items):
+            ext = Path(orig).suffix.lower() or Path(p).suffix.lower()
+            stored = ddir / f"original_{i}{ext}"
+            shutil.copyfile(p, stored)
+            stored_items.append((str(stored), orig))
+    except Exception:
+        shutil.rmtree(ddir, ignore_errors=True)   # cópia falhou: não deixa pasta vazia em data/
+        raise
     original_name = items[0][1] if len(items) == 1 else f"{items[0][1]} + {len(items) - 1} arquivo(s)"
+    picked = sorted(n for _, n in only or () if n)
+    if len(items) == 1 and len(picked) == 1:
+        original_name = f"{original_name} — {picked[0]}"   # "OBRAS 2026.xlsx — CONVÊNIOS"
     timings = {}
     try:
-        sheets, declared = read_files(stored_items)
+        sheets, declared = read_files(stored_items, only)
         timings["leitura"] = time.time() - t0
         tables, notes = normalize(sheets, original_name)
         if not tables:
@@ -174,6 +182,12 @@ def process(src_path, original_name: str | None = None) -> str:
         for t in tables:
             series = [_pl_series(c) for c in t.columns]
             series.append(pl.Series("_rid", list(range(t.n_rows)), dtype=pl.Int64))
+            for k in sorted({s["repeat_key"] for s in sems.get(t.id, {}).values() if s.get("repeat_key")}):
+                seen, first = set(), []          # 1ª linha de cada grupo: valor repetido soma uma vez
+                for v in t.col(k).values:
+                    first.append(v is None or v not in seen)
+                    seen.add(v)
+                series.append(pl.Series(f"_first_{k}", first, dtype=pl.Boolean))
             for c, r in keyed:
                 lvl = c["evidence"]["level"]
                 if c["from_table"] == t.id:
@@ -402,6 +416,14 @@ def build_quality(model: dict, dash: dict) -> dict:
                     "Padrões: " + ", ".join(f'"{k}" ({v})' for k, v in fl["disguised_nulls"].items()))
             if fl.get("invalid"):
                 add("aviso", tn, f"{c['name']}: {fl['invalid']} valor(es) fora do tipo da coluna viraram nulo", "")
+            if c.get("repeat_key"):
+                kn = next((x["name"] for x in t["columns"] if x["id"] == c["repeat_key"]), c["repeat_key"])
+                add("aviso", tn, f"{c['name']}: valor repetido em cada {kn} — somado uma vez por {kn}",
+                    f"O mesmo número aparece em todas as linhas de cada {kn}; somar linha a linha contaria em dobro.")
+            if fl.get("unified"):
+                add("aviso", tn, f"{c['name']}: {len(fl['unified'])} grafia(s) unificada(s)",
+                    "A mesma categoria estava escrita de formas diferentes; vale a grafia mais usada (ou a forma por extenso da sigla).",
+                    [f'"{v}" → "{k}" ({fmt_num(n)} linha(s))' for v, (k, n) in list(fl["unified"].items())[:6]])
             if p["null_pct"] > 0.2 and p["n"] >= 10:
                 add("aviso", tn, f"{c['name']}: {fmt_pct(p['null_pct'])} vazio", "")
             if fl.get("number_style") == "br":
@@ -418,6 +440,11 @@ def build_quality(model: dict, dash: dict) -> dict:
                 add("aviso", tn, f"Hierarquia {fd['from_name']} → {fd['to_name']} com exceções",
                     f"Vale em {fmt_pct(fd['share'])} dos casos.",
                     [f"{fd['from_name']} {e['a']} aparece com {', '.join(map(str, e['b']))}" for e in fd["exceptions"]])
+    tname = {t["id"]: t["name"] for t in model["tables"]}
+    for m in dash.get("metrics", {}).values():
+        if m.get("status") and m["kind"] == "sum":
+            add("aviso", tname.get(m["fact"]), f"{m['label']}: {m['status_note']}",
+                "Estados que anulam ou ainda não confirmam o valor ficam fora do total efetivo; o detalhe por status mostra todos.")
     for r in model["relationships"]:
         if r["status"] == "aceita":
             ev = r["evidence"]

@@ -17,7 +17,7 @@ import numpy as np
 from .reader import Sheet, col_letter
 from .values import (NULL_TOKENS_STRICT, canon, classify_date, classify_number, date_from, number_from,
                      parse_period_label)
-from .vocab import MONTH_LABELS, norm_text, strip_accents
+from .vocab import MONTH_LABELS, norm_text, strip_accents, tokens
 
 
 @dataclass
@@ -183,10 +183,12 @@ def _texty(v) -> bool:
 def _row_stats(row):
     filled = [v for v in row if v is not None]
     if not filled:
-        return 0, 0.0, 0.0
+        return 0, 0.0, 0.0, 0
     texty = sum(_texty(v) for v in filled) / len(filled)
-    uniq = len({str(v).strip().lower() for v in filled}) / len(filled)
-    return len(filled), texty, uniq
+    # célula mesclada repete o valor nas vizinhas ("OBJETO" em C:D): repetição colada conta uma vez
+    runs = [v for i, v in enumerate(filled) if i == 0 or str(v).strip().lower() != str(filled[i - 1]).strip().lower()]
+    uniq = len({str(v).strip().lower() for v in filled}) / len(runs)
+    return len(filled), texty, uniq, len(runs)
 
 
 def _header_name(v) -> str:
@@ -204,11 +206,11 @@ def _detect_header(block: list[list]):
     width = len(block[0]) if block else 0
     need = max(1, math.ceil(0.5 * width))
     for r in range(min(12, len(block) - 1)):
-        nf, texty, uniq = _row_stats(block[r])
-        if nf >= need and texty >= 0.8 and uniq >= 0.9:
+        nf, texty, uniq, runs = _row_stats(block[r])
+        if runs >= need and texty >= 0.8 and uniq >= 0.9:   # título mesclado é um trecho só: nunca cabeçalho
             upper = None
             if r >= 1:
-                pf, pt, pu = _row_stats(block[r - 1])
+                pf, pt, pu, _ = _row_stats(block[r - 1])
                 # um só valor repetido (título mesclado sobre a tabela) não distingue colunas: é preâmbulo
                 distinct = len({str(v).strip().lower() for v in block[r - 1] if v is not None})
                 if pf >= 2 and pt >= 0.8 and (pf < nf or pu < 0.9) and distinct >= 2:
@@ -274,6 +276,15 @@ def _extract(sheet: Sheet, grid, blk) -> tuple[RawTable | None, list[str], bool]
     return RawTable(sheet.name, r0, c0, r1, c1, list(header), names, data, list(range(c0, c1)), lin), [], False
 
 
+def _as_num(v):
+    if isinstance(v, bool):
+        return None
+    if isinstance(v, (int, float)):
+        return float(v)
+    c = classify_number(v) if isinstance(v, str) else None
+    return number_from(c, "br") if c else None
+
+
 def _clean_rows(t: RawTable):
     """Remove linhas vazias, cabeçalhos repetidos e linhas de total; remove colunas vazias."""
     hdr_norm = [norm_text(n) for n in t.names]
@@ -299,11 +310,12 @@ def _clean_rows(t: RawTable):
     if len(kept) >= 3:
         rown, last = kept[-1]
         if not any(isinstance(v, str) and not classify_number(v) for v in last):
-            nums_idx = [j for j, v in enumerate(last) if isinstance(v, (int, float)) and not isinstance(v, bool)]
+            # CSV traz "R$48.574.581,34" como texto: compara pelo número que o texto representa
+            nums_idx = [j for j, v in enumerate(last) if _as_num(v) is not None]
             ok = 0
             for j in nums_idx:
-                s = sum(r[j] for _, r in kept[:-1] if isinstance(r[j], (int, float)) and not isinstance(r[j], bool))
-                if s and abs(s - last[j]) <= 0.005 * abs(s):
+                s = sum(_as_num(r[j]) or 0.0 for _, r in kept[:-1])
+                if s and abs(s - _as_num(last[j])) <= 0.005 * abs(s):
                     ok += 1
             if nums_idx and ok == len(nums_idx):
                 removed.append({"row": rown, "reason": "linha igual à soma das anteriores", "preview": " | ".join(str(v) for v in last if v is not None)[:120]})
@@ -560,7 +572,51 @@ def type_column(cid: str, name: str, raw: list, src_col=None, grain_hint=None) -
             out.append(canon(v))
         else:
             out.append(re.sub(r"[ \t]+", " ", str(v)).strip())
+    out, unified = _unify(out, name)
+    if unified:
+        flags["unified"] = unified
     return Column(cid, name, "text", out, flags=flags, src_col=src_col)
+
+
+STATUSY = {"status", "situacao", "fase", "etapa", "andamento"}
+
+
+def _unify(vals: list, name: str) -> tuple[list, dict]:
+    """A mesma categoria escrita de jeitos diferentes vira uma só, na grafia mais usada: maiúsculas, acentos e
+    espaços ("aprovado" = "Aprovado", "Pix" = "PIX"); em colunas de status também o gênero ("Concluída" =
+    "Concluído"); e a sigla vira a forma por extenso quando ela existe na coluna ("PJ" = "Pessoa Jurídica").
+    Retorna (valores, {variante: [canônica, ocorrências]})."""
+    cnt = Counter(v for v in vals if v)
+    if len(cnt) < 2:
+        return vals, {}
+    statusy = bool(set(tokens(name)) & STATUSY)
+
+    def key(s):
+        words = re.sub(r"[^a-z0-9]+", " ", strip_accents(s).lower()).split()
+        if statusy:   # "concluido"/"concluida" -> "concluid"
+            words = [w[:-1] if len(w) >= 5 and w[-1] in "ao" else w for w in words]
+        return " ".join(words)
+
+    groups: dict[str, list] = {}
+    for s in cnt:
+        groups.setdefault(key(s), []).append(s)
+    mapping = {}
+    for g in groups.values():
+        if len(g) > 1:
+            best = max(g, key=lambda s: (cnt[s], s[:1].isupper(), s))
+            mapping.update({s: best for s in g if s != best})
+    initials: dict[str, list] = {}
+    for s in cnt:
+        words = [w for w in re.split(r"[\s\-/]+", strip_accents(s)) if len(w) > 2]
+        if len(words) >= 2 and s not in mapping:
+            initials.setdefault("".join(w[0] for w in words).upper(), []).append(s)
+    for s in cnt:
+        longs = initials.get(s)
+        if s not in mapping and 2 <= len(s) <= 4 and s.isalpha() and s.isupper() and longs and len(longs) == 1:
+            mapping[s] = longs[0]
+    if not mapping:
+        return vals, {}
+    return [mapping.get(v, v) if v else v for v in vals], {v: [c, cnt[v]] for v, c in mapping.items()}
 
 
 # ------------------------------------------------------------------ orquestração

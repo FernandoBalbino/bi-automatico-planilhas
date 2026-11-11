@@ -61,6 +61,8 @@ def classify_column(col: Column, prof: dict, table: Table) -> dict:
     sem, rate, srole = detect_semantic(strs, is_num)
     if sem and is_num and sem not in ("cpf", "cnpj", "cpf_cnpj", "nfe"):
         sem = None
+    if sem == "placa" and not tk & {"placa", "veiculo", "carro", "frota"}:
+        sem = None      # "SKU-1001" tem formato de placa, mas é código
 
     # flag
     if prof["distinct"] <= 2 and nn >= 2:
@@ -199,7 +201,35 @@ def find_derivations(table: Table, sems: dict) -> list[dict]:
     return found
 
 
+def find_repeated(table: Table, sems: dict, profiles: dict):
+    """Medida que se repete em todas as linhas de um mesmo identificador (ex.: "parcelas = 6" nas 6 linhas de
+    parcela do pedido) somaria em dobro: marca para somar uma vez por identificador. Exige constância em ~todos
+    os grupos E (valor = tamanho do grupo OU nome da medida citando o grupo), para não pegar coincidência."""
+    ids = [c for c in table.columns if sems[c.id]["role"] == "identificador"
+           and 3 <= profiles[c.id]["distinct"] and profiles[c.id]["uniqueness"] < 0.98]
+    for m in table.columns:
+        if sems[m.id]["role"] != "medida_aditiva" or m.dtype not in ("int", "float"):
+            continue
+        for idc in sorted(ids, key=lambda c: profiles[c.id]["distinct"]):
+            groups: dict = {}
+            for k, v in zip(idc.values, m.values):
+                if k is not None:
+                    groups.setdefault(k, []).append(v)
+            multi = [vs for vs in groups.values() if len(vs) > 1]
+            if len(multi) < 3:
+                continue
+            if sum(1 for vs in multi if len({v for v in vs if v is not None}) <= 1) < 0.98 * len(multi):
+                continue
+            size_match = sum(1 for vs in multi if vs[0] == len(vs)) >= 0.9 * len(multi)
+            named = (set(tokens(m.name)) & set(tokens(idc.name))) - {"id", "codigo", "numero"}
+            if size_match or named:
+                sems[m.id]["repeat_key"] = idc.id
+                sems[m.id]["evidence"].append(f"Repete o mesmo valor em todas as linhas de cada {idc.name}: soma uma vez por {idc.name}")
+                break
+
+
 def classify_table(table: Table, profiles: dict) -> tuple[dict, list]:
     sems = {c.id: classify_column(c, profiles[c.id], table) for c in table.columns}
     derivs = find_derivations(table, sems)
+    find_repeated(table, sems, profiles)
     return sems, derivs

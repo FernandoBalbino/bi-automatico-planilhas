@@ -66,12 +66,14 @@ def _clean(v):
     return v
 
 
-def read_excel(path: str) -> list[Sheet]:
+def read_excel(path: str, names: set[str] | None = None) -> list[Sheet]:
     from python_calamine import CalamineWorkbook
 
     wb = CalamineWorkbook.from_path(path)
     sheets = []
     for name in wb.sheet_names:
+        if names is not None and name not in names:
+            continue
         try:
             sh = wb.get_sheet_by_name(name)
         except Exception:
@@ -249,6 +251,8 @@ def read_declared(path: str, sheets: list[Sheet] | None = None) -> list[Declared
         for ws in wb.worksheets:
             scanned = 0
             sh = grids.get(ws.title)
+            if sheets is not None and sh is None:
+                continue        # aba que o usuário não escolheu
             fmts: dict[int, Counter] = {}
             for row in ws.iter_rows():
                 for cell in row:
@@ -313,7 +317,7 @@ def read_declared(path: str, sheets: list[Sheet] | None = None) -> list[Declared
     return list(found.values())
 
 
-def read_files(items: list[tuple[str, str]]) -> tuple[list[Sheet], list[Declared]]:
+def read_files(items: list[tuple[str, str]], only: set[tuple[int, str]] | None = None) -> tuple[list[Sheet], list[Declared]]:
     """Vários arquivos de uma vez (ex.: um CSV por aba exportado do Google Sheets).
     Cada CSV vira uma "aba" com o nome do arquivo; abas de Excel mantêm o próprio nome."""
     sheets, declared = [], []
@@ -326,15 +330,17 @@ def read_files(items: list[tuple[str, str]]) -> tuple[list[Sheet], list[Declared
         cut = common.rfind(" - ")
         if cut > 0 and all(len(b) > cut + 3 for b in bases):
             prefix = common[:cut + 3]
-    for path, original in items:
+    for idx, (path, original) in enumerate(items):
         ext = os.path.splitext(original)[1].lower()
         base = os.path.splitext(os.path.basename(original))[0]
         if prefix and base.startswith(prefix):
             base = base[len(prefix):]
         if ext in CSV_EXT:
+            if only is not None and (idx, "") not in only:
+                continue
             s, d = read_csv(path, name=base), []
         else:
-            s, d = read_file(path)
+            s, d = read_file(path, None if only is None else {n for i, n in only if i == idx})
         for sh in s:
             nm, k = sh.name, 2
             while nm in used:
@@ -350,14 +356,53 @@ def read_files(items: list[tuple[str, str]]) -> tuple[list[Sheet], list[Declared
     return sheets, declared
 
 
-def read_file(path: str) -> tuple[list[Sheet], list[Declared]]:
+def sheet_choices(items: list[tuple[str, str]]) -> list[dict] | None:
+    """Abas com dados de cada arquivo, para o usuário escolher antes de processar. None quando não há
+    o que escolher (nenhum Excel com 2+ abas com dados: CSVs enviados juntos já são uma escolha)."""
+    from python_calamine import CalamineWorkbook
+
+    out, ask = [], False
+    for idx, (path, original) in enumerate(items):
+        fname = os.path.basename(original)
+        if os.path.splitext(original)[1].lower() in CSV_EXT:
+            out.append({"file": idx, "file_name": fname, "sheet": "", "label": fname, "rows": None, "cols": None,
+                        "columns": [], "hidden": False, "default": True})
+            continue
+        wb = CalamineWorkbook.from_path(path)
+        found = []
+        try:
+            hidden = {m.name for m in getattr(wb, "sheets_metadata", []) if str(m.visible).rsplit(".", 1)[-1] != "Visible"}
+            for name in wb.sheet_names:
+                try:
+                    sh = wb.get_sheet_by_name(name)
+                    top = [[_clean(v) for v in r] for _, r in zip(range(12), sh.iter_rows())]
+                except Exception:
+                    continue
+                filled = [[v for v in r if v is not None] for r in top]
+                if sum(1 for r in filled if r) < 2:      # aba vazia ou só com um título
+                    continue
+                header = max(filled, key=len)            # a linha mais cheia do topo costuma ser o cabeçalho
+                found.append({"file": idx, "file_name": fname, "sheet": name, "label": name, "rows": sh.height,
+                              "cols": sh.width, "columns": [str(v).strip()[:40] for v in header[:8]],
+                              "hidden": name in hidden, "default": False})
+        finally:
+            wb.close()
+        visible = [c for c in found if not c["hidden"]] or found
+        if visible:   # a 1ª aba visível com cara de tabela vem marcada (não o "LEIA-ME" de 2 colunas)
+            next((c for c in visible if (c["cols"] or 0) >= 3 and (c["rows"] or 0) >= 5), visible[0])["default"] = True
+        ask |= len(found) >= 2
+        out.extend(found)
+    return out if ask else None
+
+
+def read_file(path: str, names: set[str] | None = None) -> tuple[list[Sheet], list[Declared]]:
     ext = os.path.splitext(path)[1].lower()
     if os.path.getsize(path) > MAX_FILE_MB * 1e6:
         raise ValueError(f"Arquivo maior que {MAX_FILE_MB} MB.")
     if ext in CSV_EXT:
         return read_csv(path), []
     if ext in EXCEL_EXT:
-        sheets = read_excel(path)
+        sheets = read_excel(path, names)
         try:
             declared = read_declared(path, sheets)
         except Exception:
