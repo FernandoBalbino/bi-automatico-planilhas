@@ -1,0 +1,15 @@
+# ambiente
+.venv/
+__pycache__/
+*.pyc
+
+# uploads e dados processados (podem conter dados reais: CPF, valores)
+data/
+
+# configuração local do editor/assistente
+.claude/
+
+# sistema
+.DS_Store
+Thumbs.db
+desktop.ini

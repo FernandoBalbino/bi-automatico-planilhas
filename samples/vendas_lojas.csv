@@ -1,0 +1,2501 @@
+Data da Venda;Loja;Produto;Categoria;Qtde;Valor Unitário;Valor Total;Pago;Obs
+02/10/2024;Quiosque Praia;Detergente;Limpeza;2;R$ 28,31;56,62;Sim;
+18/04/2024;Quiosque Praia;Amaciante;Limpeza;9;R$ 34,09;306,81;Não;
+27/07/2024;Loja Shopping;Detergente;Limpeza;10;R$ 21,04;210,40;Não;
+15/02/2025;Loja Shopping;Desodorante;Higiene;6;R$ 17,56;105,36;Não;
+15/04/2025;Loja Shopping;Creme Dental;Higiene;5;R$ 12,42;62,10;Sim;
+11/04/2024;Quiosque Praia;Biscoito;Padaria;3;R$ 19,81;59,43;Sim;
+02/08/2024;Loja Norte;Detergente;Limpeza;7;R$ 21,21;148,47;Não;
+06/01/2025;Loja Sul;Desodorante;Higiene;11;R$ 5,45;59,95;Sim;Cliente pediu nota
+04/11/2024;Loja Centro;Água Mineral;Bebidas;12;R$ 4,07;48,84;Não;
+07/03/2025;Quiosque Praia;Energético;Bebidas;3;R$ 6,28;18,84;Sim;
+30/08/2024;Loja Sul;Arroz;Mercearia;8;R$ 38,51;308,08;Sim;Cliente pediu nota
+09/06/2024;Loja Norte;Cerveja;Bebidas;5;R$ 19,80;99,00;Sim;
+26/03/2025;Loja Sul;Bolo;Padaria;8;R$ 3,18;25,44;Sim;-
+09/04/2024;Loja Sul;Arroz;Mercearia;6;R$ 25,58;153,48;Sim;
+19/05/2025;Loja Shopping;Lâmpada;Utilidades;3;R$ 117,30;351,90;Sim;
+07/03/2024;Loja Sul;Biscoito;Padaria;5;R$ 8,96;44,80;Sim;
+01/06/2024;Quiosque Praia;Pão Francês;Padaria;10;R$ 1,29;12,90;Sim;
+24/03/2024;Quiosque Praia;Sabonete;Higiene;12;R$ 30,77;369,24;Não;
+17/01/2024;Loja Shopping;Desinfetante;Limpeza;3;R$ 25,12;75,36;Sim;
+20/09/2024;Loja Sul;Suco;Bebidas;8;R$ 9,08;72,64;Não;
+25/05/2024;Loja Norte;Shampoo;Higiene;4;R$ 40,60;162,40;Não;
+14/10/2024;Loja Centro;Biscoito;Padaria;7;R$ 16,97;118,79;Sim;
+17/11/2024;Loja Norte;Torrada;Padaria;8;R$ 14,80;118,40;Sim;
+21/09/2024;Loja Centro;Sabão em Pó;Limpeza;9;R$ 12,40;111,60;Sim;N/A
+25/01/2024;Loja Shopping;Maçã;Hortifruti;6;R$ 6,56;39,36;Sim;
+18/01/2025;Loja Sul;Sabão em Pó;Limpeza;10;R$ 24,76;247,60;Sim;
+25/01/2025;Loja Sul;Shampoo;Higiene;1;R$ 21,54;21,54;Sim;
+29/07/2024;Loja Centro;Refrigerante;Bebidas;7;R$ 24,14;168,98;Não;-
+15/01/2024;Loja Sul;Torrada;Padaria;7;R$ 4,97;34,79;Não;
+18/04/2025;Loja Centro;Esponja;Utilidades;12;R$ 106,33;1.275,96;Não;
+01/05/2024;Loja Centro;Banana;Hortifruti;10;R$ 9,67;96,70;Sim;
+11/08/2024;Loja Sul;Iogurte;Frios;8;R$ 43,83;350,64;Não;
+23/01/2025;Loja Shopping;Energético;Bebidas;2;R$ 18,83;37,66;Não;
+16/08/2024;Loja Norte;Tomate;Hortifruti;6;R$ 3,54;21,24;Sim;
+11/11/2024;Loja Shopping;Lâmpada;Utilidades;2;R$ 25,68;51,36;Sim;
+04/06/2025;Loja Norte;Pilha;Utilidades;3;R$ 51,52;154,56;Não;
+04/04/2024;Loja Norte;Torrada;Padaria;12;R$ 14,25;171,00;Não;Cliente pediu nota
+31/12/2024;Loja Sul;Presunto;Frios;8;R$ 29,94;239,52;Sim;
+26/02/2025;Loja Sul;Refrigerante;Bebidas;4;R$ 4,37;17,48;Sim;
+10/08/2024;Loja Norte;Maçã;Hortifruti;4;R$ 7,79;31,16;Não;-
+31/12/2024;Loja Centro;Amaciante;Limpeza;3;R$ 13,00;39,00;Sim;
+05/01/2024;Loja Norte;Desinfetante;Limpeza;6;R$ 5,50;33,00;Não;N/A
+23/05/2025;Loja Sul;Bolo;Padaria;1;R$ 5,65;5,65;Sim;
+15/04/2025;Quiosque Praia;Cerveja;Bebidas;9;R$ 16,87;151,83;Sim;-
+20/10/2024;Loja Shopping;Refrigerante;Bebidas;8;R$ 7,60;60,80;Não;
+23/08/2024;Loja Centro;Banana;Hortifruti;4;R$ 11,44;45,76;Sim;
+26/04/2025;Loja Sul;Batata;Hortifruti;10;R$ 9,21;92,10;Não;
+08/02/2025;Quiosque Praia;Biscoito;Padaria;1;R$ 9,69;9,69;Sim;-
+29/05/2024;Quiosque Praia;Queijo;Frios;10;R$ 48,15;481,50;Sim;
+27/11/2024;Loja Centro;Amaciante;Limpeza;9;R$ 16,93;152,37;Sim;-
+15/02/2024;Loja Centro;Água Mineral;Bebidas;8;R$ 22,44;179,52;Sim;Cliente pediu nota
+31/07/2024;Loja Norte;Vassoura;Utilidades;3;R$ 108,54;325,62;Sim;
+28/06/2024;Loja Centro;Refrigerante;Bebidas;9;R$ 10,08;90,72;Não;N/A
+08/03/2024;Quiosque Praia;Energético;Bebidas;6;R$ 11,46;68,76;Sim;
+17/01/2025;Loja Sul;Lâmpada;Utilidades;8;R$ 63,26;506,08;Não;
+13/07/2024;Quiosque Praia;Energético;Bebidas;2;R$ 11,12;22,24;Sim;
+13/08/2024;Quiosque Praia;Bolo;Padaria;1;R$ 2,95;2,95;Sim;Cliente pediu nota
+02/07/2024;Quiosque Praia;Desinfetante;Limpeza;6;R$ 11,35;68,10;Sim;
+23/05/2025;Loja Centro;Amaciante;Limpeza;2;R$ 7,99;15,98;Não;
+26/05/2024;Loja Sul;Shampoo;Higiene;1;R$ 46,73;46,73;Sim;N/A
+04/01/2024;Loja Shopping;Lâmpada;Utilidades;9;R$ 117,24;1.055,16;Sim;
+06/07/2024;Quiosque Praia;Vassoura;Utilidades;10;R$ 70,90;709,00;Não;
+01/05/2025;Quiosque Praia;Tomate;Hortifruti;3;R$ 12,18;36,54;Sim;
+19/03/2025;Loja Norte;Tomate;Hortifruti;10;R$ 4,53;45,30;Sim;
+07/11/2024;Loja Sul;Bolo;Padaria;2;R$ 11,67;23,34;Sim;
+21/02/2025;Quiosque Praia;Tomate;Hortifruti;12;R$ 4,88;58,56;Sim;
+20/02/2025;Loja Norte;Feijão;Mercearia;1;R$ 37,45;37,45;Sim;
+31/08/2024;Quiosque Praia;Pão Francês;Padaria;11;R$ 8,99;98,89;Sim;-
+28/01/2024;Quiosque Praia;Feijão;Mercearia;5;R$ 26,66;133,30;Não;-
+28/07/2024;Loja Centro;Sabão em Pó;Limpeza;7;R$ 26,08;182,56;Sim;-
+04/02/2025;Quiosque Praia;Iogurte;Frios;10;R$ 16,53;165,30;Sim;
+09/10/2024;Loja Shopping;Creme Dental;Higiene;7;R$ 26,20;183,40;Não;
+30/04/2024;Loja Norte;Queijo;Frios;9;R$ 14,08;126,72;Sim;
+01/02/2024;Quiosque Praia;Café;Mercearia;1;R$ 17,62;17,62;Não;
+16/10/2024;Loja Norte;Refrigerante;Bebidas;4;R$ 18,04;72,16;Sim;
+22/08/2024;Loja Centro;Pão Francês;Padaria;8;R$ 1,54;12,32;Sim;N/A
+31/07/2024;Loja Centro;Açúcar;Mercearia;9;R$ 8,34;75,06;Sim;
+25/04/2025;Quiosque Praia;Pão Francês;Padaria;6;R$ 4,43;26,58;Não;
+22/09/2024;Loja Sul;Desinfetante;Limpeza;7;R$ 12,91;90,37;Sim;-
+05/02/2024;Loja Shopping;Queijo;Frios;10;R$ 26,72;267,20;Não;
+24/05/2024;Loja Sul;Batata;Hortifruti;5;R$ 12,61;63,05;Sim;N/A
+22/12/2024;Loja Sul;Água Mineral;Bebidas;7;R$ 24,58;172,06;Sim;
+23/06/2025;Quiosque Praia;Queijo;Frios;10;R$ 46,79;467,90;Sim;
+27/05/2024;Loja Norte;Iogurte;Frios;4;R$ 60,85;243,40;Sim;Cliente pediu nota
+04/02/2025;Loja Sul;Esponja;Utilidades;9;R$ 33,71;303,39;Sim;
+26/01/2025;Loja Sul;Bolo;Padaria;8;R$ 1,40;11,20;Sim;
+11/04/2025;Quiosque Praia;Shampoo;Higiene;4;R$ 30,70;122,80;Sim;Cliente pediu nota
+22/05/2024;Loja Sul;Shampoo;Higiene;4;R$ 26,74;106,96;Sim;
+23/07/2024;Quiosque Praia;Amaciante;Limpeza;5;R$ 11,95;59,75;Não;
+03/09/2024;Loja Sul;Bolo;Padaria;7;R$ 4,61;32,27;Não;N/A
+16/02/2024;Loja Sul;Manteiga;Frios;5;R$ 27,38;136,90;Sim;-
+10/06/2025;Quiosque Praia;Iogurte;Frios;5;R$ 59,05;295,25;Sim;
+10/02/2024;Quiosque Praia;Desodorante;Higiene;12;R$ 19,23;230,76;Sim;
+21/05/2024;Quiosque Praia;Shampoo;Higiene;3;R$ 19,56;58,68;Sim;
+12/03/2024;Loja Sul;Queijo;Frios;10;R$ 24,66;246,60;Não;
+19/10/2024;Quiosque Praia;Creme Dental;Higiene;5;R$ 14,19;70,95;Não;Cliente pediu nota
+27/01/2024;Loja Centro;Energético;Bebidas;7;R$ 16,22;113,54;Sim;
+25/08/2024;Quiosque Praia;Feijão;Mercearia;8;R$ 12,11;96,88;Sim;
+19/01/2024;Quiosque Praia;Óleo;Mercearia;5;R$ 8,93;44,65;Sim;
+05/04/2024;Quiosque Praia;Arroz;Mercearia;2;R$ 15,35;30,70;Sim;
+08/05/2024;Quiosque Praia;Vassoura;Utilidades;12;R$ 43,57;522,84;Sim;
+07/11/2024;Loja Sul;Pilha;Utilidades;5;R$ 37,36;186,80;Sim;
+22/10/2024;Quiosque Praia;Iogurte;Frios;11;R$ 25,25;277,75;Sim;
+05/01/2025;Loja Centro;Suco;Bebidas;3;R$ 14,04;42,12;Sim;
+05/12/2024;Loja Norte;Torrada;Padaria;3;R$ 7,48;22,44;Sim;
+07/02/2024;Loja Sul;Pilha;Utilidades;4;R$ 34,16;136,64;Não;
+29/12/2024;Quiosque Praia;Feijão;Mercearia;6;R$ 12,80;76,80;Sim;
+14/12/2024;Loja Sul;Açúcar;Mercearia;7;R$ 38,35;268,45;Sim;
+23/06/2024;Loja Norte;Macarrão;Mercearia;11;R$ 26,18;287,98;Não;
+12/10/2024;Loja Centro;Batata;Hortifruti;3;R$ 14,40;43,20;Sim;
+13/09/2024;Quiosque Praia;Desinfetante;Limpeza;5;R$ 6,40;32,00;Sim;N/A
+22/03/2024;Loja Sul;Vassoura;Utilidades;12;R$ 46,60;559,20;Sim;Cliente pediu nota
+30/05/2025;Quiosque Praia;Bolo;Padaria;9;R$ 4,20;37,80;Sim;Cliente pediu nota
+15/08/2024;Loja Centro;Macarrão;Mercearia;5;R$ 22,36;111,80;Sim;
+15/11/2024;Loja Centro;Shampoo;Higiene;1;R$ 34,27;34,27;Sim;Cliente pediu nota
+15/02/2024;Loja Sul;Queijo;Frios;1;R$ 47,53;47,53;Não;Cliente pediu nota
+17/06/2024;Loja Norte;Café;Mercearia;7;R$ 5,61;39,27;Sim;
+17/01/2025;Quiosque Praia;Pilha;Utilidades;11;R$ 31,08;341,88;Não;
+21/07/2024;Loja Sul;Sabonete;Higiene;11;R$ 6,37;70,07;Sim;
+14/05/2024;Quiosque Praia;Iogurte;Frios;12;R$ 11,79;141,48;Não;
+01/04/2025;Quiosque Praia;Batata;Hortifruti;5;R$ 11,22;56,10;Não;
+04/01/2024;Quiosque Praia;Açúcar;Mercearia;10;R$ 9,75;97,50;Sim;-
+28/05/2025;Loja Sul;Detergente;Limpeza;8;R$ 28,25;226,00;Sim;
+19/06/2025;Loja Shopping;Esponja;Utilidades;6;R$ 16,40;98,40;Não;
+26/02/2024;Quiosque Praia;Tomate;Hortifruti;7;R$ 5,58;39,06;Não;
+26/06/2024;Loja Shopping;Tomate;Hortifruti;6;R$ 4,51;27,06;Sim;
+21/06/2024;Quiosque Praia;Energético;Bebidas;9;R$ 8,22;73,98;Sim;
+06/03/2025;Loja Centro;Pão Francês;Padaria;5;R$ 19,41;97,05;Sim;
+01/01/2024;Loja Norte;Cerveja;Bebidas;8;R$ 8,28;66,24;Sim;
+22/08/2024;Loja Shopping;Suco;Bebidas;10;R$ 4,83;48,30;Não;
+20/10/2024;Loja Norte;Torrada;Padaria;4;R$ 19,01;76,04;Sim;
+03/03/2025;Loja Shopping;Desinfetante;Limpeza;12;R$ 26,62;319,44;Sim;
+29/05/2024;Loja Shopping;Tomate;Hortifruti;8;R$ 5,59;44,72;Sim;
+27/01/2025;Loja Shopping;Pão Francês;Padaria;5;R$ 11,99;59,95;Sim;Cliente pediu nota
+27/10/2024;Quiosque Praia;Sabonete;Higiene;10;R$ 12,54;125,40;Não;
+22/08/2024;Loja Centro;Cebola;Hortifruti;4;R$ 8,32;33,28;Sim;
+30/11/2024;Loja Norte;Cebola;Hortifruti;8;R$ 3,04;24,32;Sim;
+18/01/2024;Loja Shopping;Cerveja;Bebidas;2;R$ 20,49;40,98;Sim;
+22/09/2024;Quiosque Praia;Presunto;Frios;3;R$ 11,42;34,26;Sim;
+10/03/2024;Loja Centro;Torrada;Padaria;2;R$ 17,38;34,76;Sim;
+21/07/2024;Loja Norte;Amaciante;Limpeza;10;R$ 23,31;233,10;Sim;
+01/02/2025;Loja Shopping;Maçã;Hortifruti;1;R$ 3,81;3,81;Não;
+06/04/2025;Quiosque Praia;Feijão;Mercearia;1;R$ 23,13;23,13;Não;
+04/02/2025;Loja Norte;Vassoura;Utilidades;4;R$ 116,28;465,12;Sim;-
+06/01/2024;Loja Norte;Banana;Hortifruti;8;R$ 8,74;69,92;Não;
+21/02/2025;Loja Norte;Açúcar;Mercearia;4;R$ 27,35;109,40;Não;Cliente pediu nota
+15/01/2024;Loja Norte;Pilha;Utilidades;1;R$ 102,39;102,39;Sim;
+23/01/2025;Loja Sul;Desinfetante;Limpeza;2;R$ 9,14;18,28;Sim;
+20/11/2024;Loja Centro;Pão Francês;Padaria;10;R$ 6,99;69,90;Sim;
+20/09/2024;Quiosque Praia;Energético;Bebidas;9;R$ 9,85;88,65;Sim;
+18/03/2025;Quiosque Praia;Creme Dental;Higiene;7;R$ 10,91;76,37;Sim;
+03/04/2024;Quiosque Praia;Desodorante;Higiene;5;R$ 28,09;140,45;Sim;
+10/12/2024;Loja Sul;Óleo;Mercearia;9;R$ 21,36;192,24;Sim;
+11/09/2024;Loja Centro;Queijo;Frios;4;R$ 41,46;165,84;Sim;
+17/11/2024;Loja Shopping;Amaciante;Limpeza;10;R$ 27,10;271,00;Não;N/A
+06/10/2024;Loja Centro;Desodorante;Higiene;11;R$ 30,20;332,20;Sim;
+07/04/2024;Loja Shopping;Tomate;Hortifruti;2;R$ 6,84;13,68;Não;
+31/01/2025;Quiosque Praia;Refrigerante;Bebidas;6;R$ 10,03;60,18;Não;-
+18/02/2024;Loja Shopping;Desodorante;Higiene;3;R$ 38,94;116,82;Sim;N/A
+04/11/2024;Quiosque Praia;Esponja;Utilidades;5;R$ 117,03;585,15;Não;
+20/11/2024;Quiosque Praia;Biscoito;Padaria;6;R$ 9,24;55,44;Sim;
+17/04/2024;Loja Centro;Sabão em Pó;Limpeza;2;R$ 13,12;26,24;Sim;
+25/01/2025;Loja Sul;Suco;Bebidas;1;R$ 22,71;22,71;Sim;
+08/05/2025;Loja Norte;Pão Francês;Padaria;8;R$ 7,95;63,60;Não;
+27/02/2024;Loja Centro;Cerveja;Bebidas;6;R$ 7,58;45,48;Sim;
+22/02/2025;Loja Sul;Óleo;Mercearia;10;R$ 12,34;123,40;Sim;
+05/03/2025;Loja Centro;Refrigerante;Bebidas;10;R$ 12,29;122,90;Não;
+17/03/2024;Loja Shopping;Pão Francês;Padaria;3;R$ 5,97;17,91;Sim;
+16/04/2024;Loja Norte;Cerveja;Bebidas;5;R$ 12,80;64,00;Sim;Cliente pediu nota
+25/04/2025;Loja Norte;Creme Dental;Higiene;8;R$ 37,15;297,20;Sim;
+21/09/2024;Loja Sul;Shampoo;Higiene;6;R$ 5,11;30,66;Sim;
+07/02/2025;Loja Shopping;Sabão em Pó;Limpeza;6;R$ 21,09;126,54;Sim;
+29/06/2024;Loja Norte;Banana;Hortifruti;1;R$ 4,85;4,85;Não;Cliente pediu nota
+18/02/2024;Loja Sul;Açúcar;Mercearia;4;R$ 18,15;72,60;Sim;
+04/09/2024;Quiosque Praia;Sabonete;Higiene;4;R$ 28,82;115,28;Sim;-
+14/06/2025;Quiosque Praia;Tomate;Hortifruti;10;R$ 2,08;20,80;Não;
+18/07/2024;Loja Norte;Banana;Hortifruti;11;R$ 5,44;59,84;Não;
+14/04/2024;Quiosque Praia;Desinfetante;Limpeza;7;R$ 18,10;126,70;Sim;
+18/05/2024;Loja Norte;Esponja;Utilidades;2;R$ 47,91;95,82;Sim;
+04/01/2024;Loja Norte;Vassoura;Utilidades;7;R$ 18,67;130,69;Sim;
+09/02/2025;Loja Centro;Desodorante;Higiene;10;R$ 30,35;303,50;Sim;
+23/03/2025;Loja Norte;Feijão;Mercearia;6;R$ 14,43;86,58;Não;
+17/09/2024;Loja Shopping;Maçã;Hortifruti;6;R$ 7,31;43,86;Não;Cliente pediu nota
+17/09/2024;Quiosque Praia;Sabão em Pó;Limpeza;11;R$ 19,80;217,80;Não;
+06/02/2025;Loja Sul;Amaciante;Limpeza;10;R$ 33,54;335,40;Sim;-
+19/07/2024;Loja Norte;Biscoito;Padaria;3;R$ 19,95;59,85;Sim;
+10/08/2024;Loja Sul;Creme Dental;Higiene;10;R$ 30,22;302,20;Sim;
+09/12/2024;Quiosque Praia;Suco;Bebidas;2;R$ 12,01;24,02;Sim;Cliente pediu nota
+06/07/2024;Loja Norte;Shampoo;Higiene;9;R$ 43,48;391,32;Sim;Cliente pediu nota
+05/02/2024;Quiosque Praia;Desinfetante;Limpeza;6;R$ 11,86;71,16;Sim;
+10/10/2024;Loja Norte;Feijão;Mercearia;2;R$ 16,94;33,88;Sim;
+30/11/2024;Loja Sul;Torrada;Padaria;5;R$ 11,18;55,90;Sim;
+26/01/2024;Quiosque Praia;Shampoo;Higiene;12;R$ 24,06;288,72;Sim;
+11/06/2024;Loja Sul;Açúcar;Mercearia;7;R$ 16,07;112,49;Não;
+15/05/2024;Quiosque Praia;Tomate;Hortifruti;11;R$ 4,36;47,96;Não;
+08/05/2025;Loja Shopping;Maçã;Hortifruti;3;R$ 8,96;26,88;Sim;
+08/06/2024;Loja Sul;Queijo;Frios;12;R$ 18,94;227,28;Não;
+25/08/2024;Loja Shopping;Amaciante;Limpeza;7;R$ 16,15;113,05;Não;
+24/02/2025;Loja Centro;Cerveja;Bebidas;3;R$ 17,07;51,21;Sim;
+26/05/2024;Loja Shopping;Torrada;Padaria;1;R$ 2,26;2,26;Não;
+07/09/2024;Loja Centro;Biscoito;Padaria;9;R$ 16,86;151,74;Sim;
+23/12/2024;Loja Shopping;Lâmpada;Utilidades;12;R$ 86,68;1.040,16;Não;
+06/03/2024;Loja Shopping;Café;Mercearia;1;R$ 3,26;3,26;Sim;
+22/02/2025;Loja Sul;Cerveja;Bebidas;10;R$ 22,48;224,80;Sim;
+21/04/2024;Loja Centro;Vassoura;Utilidades;4;R$ 72,13;288,52;Sim;
+01/06/2024;Loja Norte;Shampoo;Higiene;12;R$ 19,18;230,16;Sim;-
+02/04/2025;Loja Shopping;Desodorante;Higiene;8;R$ 29,97;239,76;Não;
+09/10/2024;Loja Centro;Suco;Bebidas;5;R$ 4,08;20,40;Não;
+02/11/2024;Loja Norte;Suco;Bebidas;12;R$ 23,37;280,44;Sim;
+03/11/2024;Loja Norte;Suco;Bebidas;4;R$ 6,04;24,16;Sim;
+24/04/2024;Loja Centro;Cebola;Hortifruti;10;R$ 3,27;32,70;Sim;
+15/02/2025;Loja Sul;Óleo;Mercearia;1;R$ 22,38;22,38;Não;
+14/02/2024;Loja Norte;Iogurte;Frios;2;R$ 45,29;90,58;Não;
+27/01/2025;Loja Shopping;Cerveja;Bebidas;5;R$ 11,96;59,80;Não;
+02/09/2024;Loja Centro;Manteiga;Frios;6;R$ 54,45;326,70;Sim;
+19/04/2024;Quiosque Praia;Amaciante;Limpeza;10;R$ 30,28;302,80;Sim;
+01/04/2025;Loja Centro;Desinfetante;Limpeza;4;R$ 26,49;105,96;Não;
+03/01/2025;Quiosque Praia;Shampoo;Higiene;9;R$ 34,61;311,49;Sim;-
+03/09/2024;Loja Norte;Torrada;Padaria;9;R$ 4,05;36,45;Não;
+20/09/2024;Loja Centro;Tomate;Hortifruti;5;R$ 10,57;52,85;Sim;
+01/01/2025;Loja Sul;Bolo;Padaria;10;R$ 7,22;72,20;Sim;Cliente pediu nota
+01/07/2024;Loja Sul;Energético;Bebidas;4;R$ 4,88;19,52;Sim;
+24/04/2025;Quiosque Praia;Torrada;Padaria;7;R$ 19,37;135,59;Sim;Cliente pediu nota
+10/11/2024;Loja Centro;Banana;Hortifruti;12;R$ 3,75;45,00;Sim;
+12/12/2024;Loja Sul;Pilha;Utilidades;10;R$ 64,49;644,90;Sim;N/A
+01/05/2025;Loja Centro;Vassoura;Utilidades;10;R$ 69,60;696,00;Não;
+26/01/2024;Loja Sul;Creme Dental;Higiene;11;R$ 11,95;131,45;Não;
+16/11/2024;Quiosque Praia;Café;Mercearia;2;R$ 37,38;74,76;Sim;
+06/07/2024;Loja Sul;Suco;Bebidas;6;R$ 4,67;28,02;Não;
+03/04/2025;Loja Norte;Sabão em Pó;Limpeza;11;R$ 7,70;84,70;Não;
+29/12/2024;Loja Centro;Presunto;Frios;7;R$ 48,50;339,50;Não;
+13/11/2024;Quiosque Praia;Bolo;Padaria;2;R$ 6,52;13,04;Sim;
+12/01/2025;Quiosque Praia;Iogurte;Frios;4;R$ 34,63;138,52;Não;-
+09/06/2025;Loja Centro;Feijão;Mercearia;6;R$ 21,84;131,04;Não;
+19/07/2024;Quiosque Praia;Pão Francês;Padaria;4;R$ 9,35;37,40;Sim;
+30/09/2024;Loja Sul;Presunto;Frios;11;R$ 18,49;203,39;Sim;
+20/06/2025;Loja Centro;Refrigerante;Bebidas;1;R$ 21,87;21,87;Sim;
+01/05/2024;Quiosque Praia;Shampoo;Higiene;9;R$ 33,74;303,66;Sim;
+07/06/2025;Loja Shopping;Energético;Bebidas;3;R$ 11,47;34,41;Sim;
+17/01/2025;Loja Shopping;Creme Dental;Higiene;9;R$ 46,78;421,02;Sim;
+04/04/2024;Loja Norte;Queijo;Frios;4;R$ 34,68;138,72;Sim;
+13/01/2025;Loja Shopping;Sabão em Pó;Limpeza;6;R$ 20,64;123,84;Sim;
+18/02/2025;Quiosque Praia;Pilha;Utilidades;8;R$ 81,17;649,36;Sim;
+08/01/2024;Quiosque Praia;Amaciante;Limpeza;6;R$ 9,57;57,42;Sim;-
+21/03/2024;Quiosque Praia;Água Mineral;Bebidas;6;R$ 10,31;61,86;Sim;
+02/02/2025;Quiosque Praia;Cebola;Hortifruti;4;R$ 11,20;44,80;Sim;
+25/06/2024;Quiosque Praia;Banana;Hortifruti;5;R$ 6,69;33,45;Sim;
+21/02/2025;Loja Norte;Café;Mercearia;5;R$ 10,87;54,35;Não;
+10/05/2025;Loja Norte;Esponja;Utilidades;10;R$ 34,07;340,70;Sim;
+02/03/2024;Loja Sul;Vassoura;Utilidades;3;R$ 11,70;35,10;Sim;
+04/02/2024;Loja Shopping;Sabonete;Higiene;11;R$ 10,30;113,30;Não;
+20/06/2024;Quiosque Praia;Pão Francês;Padaria;5;R$ 14,03;70,15;Sim;
+24/06/2025;Loja Sul;Iogurte;Frios;2;R$ 47,00;94,00;Sim;Cliente pediu nota
+10/06/2024;Loja Shopping;Energético;Bebidas;8;R$ 24,56;196,48;Não;
+09/12/2024;Quiosque Praia;Sabão em Pó;Limpeza;1;R$ 16,96;16,96;Não;
+08/09/2024;Loja Norte;Sabonete;Higiene;10;R$ 21,79;217,90;Sim;
+26/04/2024;Quiosque Praia;Maçã;Hortifruti;7;R$ 5,62;39,34;Sim;Cliente pediu nota
+18/04/2024;Loja Sul;Manteiga;Frios;8;R$ 56,64;453,12;Não;
+17/06/2025;Loja Shopping;Vassoura;Utilidades;9;R$ 26,48;238,32;Sim;
+05/06/2025;Quiosque Praia;Energético;Bebidas;7;R$ 8,75;61,25;Sim;
+17/07/2024;Quiosque Praia;Creme Dental;Higiene;1;R$ 48,95;48,95;Sim;
+26/10/2024;Loja Sul;Shampoo;Higiene;5;R$ 14,85;74,25;Sim;
+27/01/2024;Loja Sul;Açúcar;Mercearia;10;R$ 30,15;301,50;Não;
+06/10/2024;Quiosque Praia;Creme Dental;Higiene;1;R$ 31,55;31,55;Não;Cliente pediu nota
+01/09/2024;Loja Norte;Açúcar;Mercearia;12;R$ 37,71;452,52;Não;
+25/07/2024;Quiosque Praia;Batata;Hortifruti;5;R$ 5,03;25,15;Não;
+21/05/2024;Loja Shopping;Presunto;Frios;8;R$ 58,58;468,64;Sim;N/A
+27/09/2024;Loja Shopping;Torrada;Padaria;1;R$ 8,77;8,77;Sim;
+08/09/2024;Loja Centro;Pilha;Utilidades;1;R$ 29,52;29,52;Sim;Cliente pediu nota
+25/03/2025;Loja Norte;Desinfetante;Limpeza;1;R$ 21,49;21,49;Sim;
+06/05/2024;Loja Shopping;Lâmpada;Utilidades;2;R$ 76,59;153,18;Não;-
+26/04/2025;Loja Centro;Pão Francês;Padaria;10;R$ 19,77;197,70;Sim;
+31/08/2024;Loja Centro;Desinfetante;Limpeza;7;R$ 17,63;123,41;Não;
+16/03/2025;Quiosque Praia;Iogurte;Frios;4;R$ 19,81;79,24;Não;
+28/09/2024;Loja Centro;Banana;Hortifruti;4;R$ 2,93;11,72;Sim;
+20/05/2024;Loja Sul;Bolo;Padaria;1;R$ 3,59;3,59;Não;
+08/03/2025;Quiosque Praia;Vassoura;Utilidades;4;R$ 105,83;423,32;Não;
+09/05/2024;Loja Norte;Sabão em Pó;Limpeza;8;R$ 32,85;262,80;Sim;
+21/05/2024;Loja Shopping;Queijo;Frios;12;R$ 69,02;828,24;Não;
+28/03/2024;Loja Sul;Vassoura;Utilidades;1;R$ 18,18;18,18;Sim;Cliente pediu nota
+21/02/2024;Loja Centro;Torrada;Padaria;12;R$ 2,01;24,12;Sim;Cliente pediu nota
+30/05/2025;Loja Sul;Detergente;Limpeza;1;R$ 10,58;10,58;Não;-
+19/09/2024;Loja Norte;Vassoura;Utilidades;2;R$ 29,76;59,52;Sim;-
+19/07/2024;Loja Shopping;Energético;Bebidas;11;R$ 24,11;265,21;Sim;-
+06/01/2024;Loja Sul;Suco;Bebidas;11;R$ 4,39;48,29;Sim;
+12/05/2024;Loja Centro;Biscoito;Padaria;3;R$ 12,49;37,47;Sim;
+13/01/2025;Loja Norte;Batata;Hortifruti;9;R$ 2,74;24,66;Sim;N/A
+28/02/2024;Loja Shopping;Feijão;Mercearia;12;R$ 36,17;434,04;Sim;
+02/04/2024;Quiosque Praia;Banana;Hortifruti;5;R$ 2,20;11,00;Sim;
+10/02/2024;Quiosque Praia;Banana;Hortifruti;10;R$ 14,58;145,80;Sim;
+04/08/2024;Loja Centro;Torrada;Padaria;4;R$ 13,45;53,80;Sim;
+10/03/2024;Loja Centro;Café;Mercearia;5;R$ 3,55;17,75;Sim;
+08/07/2024;Quiosque Praia;Bolo;Padaria;4;R$ 4,95;19,80;Sim;
+06/11/2024;Loja Sul;Suco;Bebidas;2;R$ 20,87;41,74;Sim;
+22/02/2025;Loja Norte;Batata;Hortifruti;9;R$ 6,21;55,89;Sim;Cliente pediu nota
+19/06/2024;Loja Shopping;Tomate;Hortifruti;1;R$ 8,59;8,59;Sim;
+01/01/2025;Loja Centro;Maçã;Hortifruti;8;R$ 8,42;67,36;Não;-
+31/05/2025;Loja Sul;Lâmpada;Utilidades;12;R$ 119,46;1.433,52;Sim;
+22/03/2025;Loja Norte;Shampoo;Higiene;12;R$ 21,18;254,16;Sim;
+01/05/2024;Loja Norte;Queijo;Frios;11;R$ 19,62;215,82;Sim;N/A
+10/08/2024;Loja Norte;Arroz;Mercearia;7;R$ 7,39;51,73;Sim;
+30/07/2024;Loja Shopping;Detergente;Limpeza;12;R$ 14,97;179,64;Sim;
+27/07/2024;Loja Sul;Óleo;Mercearia;3;R$ 7,11;21,33;Sim;
+26/02/2024;Loja Centro;Desodorante;Higiene;4;R$ 45,19;180,76;Sim;
+07/09/2024;Loja Norte;Vassoura;Utilidades;2;R$ 85,56;171,12;Sim;
+20/06/2024;Loja Sul;Shampoo;Higiene;3;R$ 24,87;74,61;Sim;
+15/05/2025;Loja Norte;Lâmpada;Utilidades;7;R$ 80,55;563,85;Sim;Cliente pediu nota
+12/05/2025;Loja Shopping;Pilha;Utilidades;5;R$ 63,77;318,85;Sim;
+11/06/2024;Loja Centro;Detergente;Limpeza;11;R$ 22,52;247,72;Sim;
+01/06/2025;Loja Centro;Refrigerante;Bebidas;5;R$ 4,93;24,65;Sim;
+04/09/2024;Loja Centro;Pilha;Utilidades;5;R$ 57,01;285,05;Sim;
+13/01/2024;Loja Shopping;Sabonete;Higiene;11;R$ 11,97;131,67;Sim;N/A
+18/07/2024;Loja Centro;Pão Francês;Padaria;1;R$ 18,23;18,23;Não;
+08/07/2024;Loja Norte;Refrigerante;Bebidas;4;R$ 23,25;93,00;Sim;
+27/02/2025;Quiosque Praia;Amaciante;Limpeza;12;R$ 22,64;271,68;Sim;
+22/02/2024;Loja Centro;Bolo;Padaria;9;R$ 4,56;41,04;Sim;
+02/06/2025;Loja Sul;Óleo;Mercearia;5;R$ 7,67;38,35;Sim;-
+15/06/2024;Loja Shopping;Amaciante;Limpeza;3;R$ 6,36;19,08;Não;
+21/03/2025;Loja Centro;Creme Dental;Higiene;3;R$ 43,91;131,73;Sim;
+21/09/2024;Quiosque Praia;Óleo;Mercearia;12;R$ 24,85;298,20;Não;
+17/04/2025;Quiosque Praia;Bolo;Padaria;9;R$ 16,88;151,92;Sim;N/A
+20/02/2025;Loja Shopping;Iogurte;Frios;7;R$ 42,44;297,08;Sim;N/A
+19/01/2025;Loja Norte;Batata;Hortifruti;10;R$ 6,95;69,50;Sim;-
+16/09/2024;Loja Shopping;Esponja;Utilidades;5;R$ 43,21;216,05;Sim;
+03/11/2024;Quiosque Praia;Esponja;Utilidades;6;R$ 49,81;298,86;Sim;
+11/04/2024;Quiosque Praia;Torrada;Padaria;5;R$ 14,05;70,25;Sim;
+23/04/2024;Loja Shopping;Desinfetante;Limpeza;6;R$ 31,55;189,30;Sim;
+11/12/2024;Loja Centro;Sabão em Pó;Limpeza;6;R$ 9,60;57,60;Sim;
+09/05/2025;Loja Centro;Suco;Bebidas;12;R$ 5,63;67,56;Sim;
+22/10/2024;Loja Shopping;Vassoura;Utilidades;1;R$ 44,82;44,82;Sim;
+21/11/2024;Loja Sul;Sabão em Pó;Limpeza;2;R$ 28,63;57,26;Sim;
+04/12/2024;Loja Sul;Bolo;Padaria;5;R$ 1,15;5,75;Sim;-
+28/09/2024;Quiosque Praia;Bolo;Padaria;7;R$ 13,76;96,32;Sim;
+13/02/2024;Loja Norte;Água Mineral;Bebidas;4;R$ 17,48;69,92;Sim;
+23/05/2024;Loja Centro;Creme Dental;Higiene;6;R$ 10,34;62,04;Sim;
+12/06/2025;Quiosque Praia;Lâmpada;Utilidades;2;R$ 56,70;113,40;Sim;
+12/07/2024;Loja Norte;Lâmpada;Utilidades;1;R$ 91,78;91,78;Sim;
+24/05/2025;Loja Sul;Desinfetante;Limpeza;4;R$ 10,00;40,00;Sim;
+29/03/2024;Loja Sul;Iogurte;Frios;1;R$ 11,58;11,58;Sim;N/A
+23/06/2025;Quiosque Praia;Detergente;Limpeza;8;R$ 12,67;101,36;Sim;
+08/03/2025;Loja Shopping;Açúcar;Mercearia;11;R$ 28,01;308,11;Não;
+18/08/2024;Loja Sul;Pão Francês;Padaria;12;R$ 8,59;103,08;Não;
+03/02/2025;Loja Norte;Açúcar;Mercearia;1;R$ 24,20;24,20;Sim;
+12/05/2024;Loja Centro;Manteiga;Frios;5;R$ 44,54;222,70;Sim;
+29/11/2024;Loja Norte;Esponja;Utilidades;7;R$ 12,83;89,81;Não;Cliente pediu nota
+27/12/2024;Loja Centro;Sabão em Pó;Limpeza;5;R$ 20,99;104,95;Sim;
+13/09/2024;Loja Centro;Creme Dental;Higiene;7;R$ 35,02;245,14;Sim;
+17/05/2025;Loja Norte;Torrada;Padaria;6;R$ 12,58;75,48;Não;N/A
+14/03/2024;Loja Norte;Feijão;Mercearia;5;R$ 24,16;120,80;Sim;
+13/02/2024;Loja Norte;Sabonete;Higiene;3;R$ 48,33;144,99;Sim;N/A
+08/03/2025;Loja Centro;Manteiga;Frios;3;R$ 48,93;146,79;Sim;Cliente pediu nota
+30/03/2024;Loja Norte;Iogurte;Frios;7;R$ 67,87;475,09;Sim;
+07/03/2024;Loja Shopping;Suco;Bebidas;11;R$ 8,61;94,71;Sim;
+24/06/2025;Loja Norte;Cebola;Hortifruti;8;R$ 5,22;41,76;Não;
+10/03/2024;Loja Sul;Esponja;Utilidades;5;R$ 61,53;307,65;Sim;-
+02/08/2024;Loja Centro;Desinfetante;Limpeza;10;R$ 33,26;332,60;Sim;Cliente pediu nota
+07/09/2024;Loja Norte;Sabonete;Higiene;2;R$ 46,99;93,98;Sim;
+10/06/2025;Quiosque Praia;Maçã;Hortifruti;8;R$ 6,00;48,00;Sim;
+20/09/2024;Quiosque Praia;Pilha;Utilidades;1;R$ 100,56;100,56;Sim;
+10/08/2024;Loja Shopping;Detergente;Limpeza;8;R$ 11,96;95,68;Sim;
+07/04/2024;Quiosque Praia;Cerveja;Bebidas;5;R$ 24,43;122,15;Não;
+18/02/2024;Quiosque Praia;Óleo;Mercearia;5;R$ 22,11;110,55;Não;
+14/09/2024;Loja Centro;Óleo;Mercearia;9;R$ 3,16;28,44;Não;Cliente pediu nota
+12/01/2024;Loja Centro;Batata;Hortifruti;3;R$ 13,01;39,03;Sim;N/A
+25/03/2024;Loja Norte;Batata;Hortifruti;7;R$ 7,28;50,96;Sim;Cliente pediu nota
+06/06/2025;Loja Norte;Queijo;Frios;2;R$ 36,82;73,64;Sim;
+01/09/2024;Loja Shopping;Açúcar;Mercearia;4;R$ 24,46;97,84;Não;
+08/06/2024;Loja Sul;Creme Dental;Higiene;6;R$ 11,42;68,52;Sim;
+04/04/2025;Loja Sul;Torrada;Padaria;2;R$ 18,56;37,12;Sim;
+06/06/2024;Loja Centro;Feijão;Mercearia;4;R$ 24,59;98,36;Não;
+06/02/2024;Loja Norte;Café;Mercearia;2;R$ 6,46;12,92;Sim;
+29/04/2025;Quiosque Praia;Torrada;Padaria;4;R$ 4,64;18,56;Não;
+08/11/2024;Loja Centro;Torrada;Padaria;8;R$ 14,54;116,32;Não;
+19/02/2025;Loja Sul;Batata;Hortifruti;7;R$ 14,80;103,60;Não;-
+01/01/2025;Loja Shopping;Cerveja;Bebidas;12;R$ 19,52;234,24;Sim;
+21/04/2024;Quiosque Praia;Batata;Hortifruti;12;R$ 10,41;124,92;Sim;
+22/06/2025;Quiosque Praia;Detergente;Limpeza;9;R$ 20,72;186,48;Não;
+30/05/2025;Loja Sul;Desinfetante;Limpeza;9;R$ 29,46;265,14;Sim;
+25/10/2024;Loja Centro;Pilha;Utilidades;12;R$ 71,70;860,40;Não;Cliente pediu nota
+02/02/2024;Loja Centro;Macarrão;Mercearia;6;R$ 15,08;90,48;Sim;
+17/09/2024;Loja Shopping;Água Mineral;Bebidas;7;R$ 17,07;119,49;Sim;
+24/01/2025;Loja Centro;Torrada;Padaria;7;R$ 3,92;27,44;Sim;
+17/09/2024;Loja Shopping;Cerveja;Bebidas;2;R$ 20,32;40,64;Sim;
+06/02/2024;Loja Centro;Pilha;Utilidades;10;R$ 61,83;618,30;Sim;N/A
+16/06/2025;Loja Sul;Presunto;Frios;2;R$ 55,43;110,86;Sim;-
+24/01/2024;Loja Sul;Energético;Bebidas;5;R$ 21,17;105,85;Não;
+16/03/2025;Loja Shopping;Iogurte;Frios;4;R$ 20,54;82,16;Não;
+03/02/2025;Loja Sul;Vassoura;Utilidades;9;R$ 75,80;682,20;Sim;
+03/05/2024;Loja Norte;Café;Mercearia;7;R$ 19,49;136,43;Sim;-
+27/03/2025;Loja Sul;Óleo;Mercearia;10;R$ 34,96;349,60;Sim;N/A
+13/05/2025;Loja Shopping;Café;Mercearia;10;R$ 6,76;67,60;Sim;
+19/01/2025;Loja Centro;Refrigerante;Bebidas;2;R$ 18,96;37,92;Sim;N/A
+10/07/2024;Loja Sul;Shampoo;Higiene;7;R$ 26,95;188,65;Sim;
+17/04/2024;Loja Centro;Banana;Hortifruti;7;R$ 7,85;54,95;Sim;
+14/03/2024;Loja Norte;Desodorante;Higiene;4;R$ 23,54;94,16;Sim;
+15/06/2025;Loja Centro;Desinfetante;Limpeza;8;R$ 18,68;149,44;Não;
+02/06/2025;Quiosque Praia;Biscoito;Padaria;3;R$ 17,73;53,19;Sim;
+15/02/2025;Loja Shopping;Vassoura;Utilidades;7;R$ 59,77;418,39;Sim;
+23/10/2024;Loja Centro;Desinfetante;Limpeza;12;R$ 23,72;284,64;Sim;
+09/01/2025;Loja Shopping;Tomate;Hortifruti;2;R$ 12,01;24,02;Não;
+20/02/2024;Loja Shopping;Banana;Hortifruti;11;R$ 4,11;45,21;Sim;
+28/01/2025;Loja Sul;Pão Francês;Padaria;2;R$ 2,73;5,46;Sim;
+22/01/2025;Loja Sul;Arroz;Mercearia;4;R$ 27,15;108,60;Não;
+16/11/2024;Loja Norte;Pão Francês;Padaria;5;R$ 6,46;32,30;Sim;N/A
+14/01/2024;Loja Centro;Macarrão;Mercearia;2;R$ 31,27;62,54;Sim;
+03/10/2024;Loja Norte;Lâmpada;Utilidades;6;R$ 99,95;599,70;Sim;
+04/01/2025;Loja Sul;Banana;Hortifruti;5;R$ 12,31;61,55;Sim;
+21/02/2024;Loja Shopping;Banana;Hortifruti;4;R$ 4,18;16,72;Sim;
+13/11/2024;Loja Norte;Amaciante;Limpeza;10;R$ 12,58;125,80;Sim;
+11/05/2025;Loja Centro;Esponja;Utilidades;8;R$ 38,13;305,04;Sim;
+08/01/2025;Quiosque Praia;Maçã;Hortifruti;10;R$ 13,00;130,00;Não;
+10/06/2025;Loja Norte;Sabonete;Higiene;8;R$ 31,60;252,80;Sim;
+11/10/2024;Loja Centro;Desodorante;Higiene;8;R$ 47,97;383,76;Sim;
+14/12/2024;Quiosque Praia;Vassoura;Utilidades;9;R$ 62,10;558,90;Sim;
+06/04/2024;Quiosque Praia;Pilha;Utilidades;6;R$ 84,43;506,58;Sim;
+26/05/2024;Loja Sul;Lâmpada;Utilidades;7;R$ 115,26;806,82;Sim;
+16/06/2025;Quiosque Praia;Cebola;Hortifruti;6;R$ 11,71;70,26;Sim;-
+19/01/2024;Loja Norte;Sabão em Pó;Limpeza;4;R$ 12,81;51,24;Sim;
+16/06/2025;Quiosque Praia;Shampoo;Higiene;9;R$ 27,85;250,65;Não;
+22/04/2025;Loja Centro;Pão Francês;Padaria;3;R$ 17,09;51,27;Sim;
+25/03/2024;Loja Centro;Macarrão;Mercearia;3;R$ 30,35;91,05;Sim;
+10/10/2024;Loja Norte;Creme Dental;Higiene;11;R$ 30,32;333,52;Não;
+09/04/2024;Loja Centro;Pão Francês;Padaria;8;R$ 14,51;116,08;Sim;
+16/08/2024;Quiosque Praia;Batata;Hortifruti;3;R$ 5,00;15,00;Sim;
+10/05/2025;Loja Shopping;Shampoo;Higiene;8;R$ 6,61;52,88;Não;-
+19/04/2025;Loja Norte;Óleo;Mercearia;1;R$ 32,84;32,84;Sim;-
+18/02/2025;Loja Centro;Shampoo;Higiene;1;R$ 43,02;43,02;Não;
+30/07/2024;Quiosque Praia;Feijão;Mercearia;12;R$ 8,26;99,12;Sim;
+11/03/2025;Loja Norte;Óleo;Mercearia;6;R$ 34,12;204,72;Sim;
+17/05/2025;Quiosque Praia;Shampoo;Higiene;6;R$ 39,92;239,52;Não;
+26/11/2024;Loja Norte;Sabonete;Higiene;7;R$ 29,65;207,55;Sim;
+22/02/2025;Quiosque Praia;Suco;Bebidas;10;R$ 19,65;196,50;Sim;
+23/05/2025;Loja Norte;Tomate;Hortifruti;10;R$ 13,16;131,60;Sim;
+11/02/2025;Loja Norte;Açúcar;Mercearia;8;R$ 28,90;231,20;Sim;N/A
+28/02/2024;Quiosque Praia;Bolo;Padaria;10;R$ 5,52;55,20;Sim;
+21/05/2024;Loja Shopping;Cerveja;Bebidas;9;R$ 23,13;208,17;Sim;
+18/11/2024;Loja Shopping;Açúcar;Mercearia;9;R$ 10,23;92,07;Não;
+19/06/2025;Quiosque Praia;Maçã;Hortifruti;11;R$ 11,57;127,27;Não;
+02/12/2024;Loja Sul;Desodorante;Higiene;12;R$ 14,36;172,32;Sim;-
+20/05/2024;Quiosque Praia;Maçã;Hortifruti;4;R$ 4,10;16,40;Não;
+04/05/2025;Loja Sul;Shampoo;Higiene;8;R$ 38,47;307,76;Não;
+05/04/2025;Loja Sul;Desinfetante;Limpeza;5;R$ 33,68;168,40;Não;
+03/09/2024;Quiosque Praia;Macarrão;Mercearia;9;R$ 3,39;30,51;Sim;
+22/01/2025;Loja Sul;Amaciante;Limpeza;6;R$ 19,65;117,90;Não;
+30/12/2024;Loja Shopping;Torrada;Padaria;12;R$ 14,44;173,28;Sim;
+25/02/2025;Loja Centro;Creme Dental;Higiene;7;R$ 14,92;104,44;Sim;
+02/05/2025;Loja Sul;Pão Francês;Padaria;8;R$ 17,90;143,20;Não;Cliente pediu nota
+05/06/2024;Quiosque Praia;Óleo;Mercearia;4;R$ 27,44;109,76;Sim;
+15/02/2024;Loja Sul;Bolo;Padaria;5;R$ 18,52;92,60;Não;N/A
+22/04/2024;Loja Sul;Queijo;Frios;6;R$ 38,66;231,96;Sim;
+25/07/2024;Quiosque Praia;Refrigerante;Bebidas;7;R$ 20,96;146,72;Sim;-
+19/09/2024;Loja Centro;Esponja;Utilidades;7;R$ 55,35;387,45;Sim;Cliente pediu nota
+17/06/2025;Loja Norte;Maçã;Hortifruti;4;R$ 4,89;19,56;Sim;
+02/06/2025;Loja Norte;Shampoo;Higiene;12;R$ 11,17;134,04;Não;-
+29/04/2025;Loja Norte;Água Mineral;Bebidas;3;R$ 4,55;13,65;Sim;
+11/06/2025;Loja Centro;Vassoura;Utilidades;10;R$ 72,55;725,50;Não;
+15/03/2024;Loja Shopping;Biscoito;Padaria;2;R$ 10,77;21,54;Sim;
+17/05/2025;Loja Sul;Presunto;Frios;12;R$ 50,72;608,64;Sim;-
+27/01/2024;Loja Shopping;Pão Francês;Padaria;4;R$ 10,85;43,40;Sim;
+15/09/2024;Loja Centro;Pilha;Utilidades;9;R$ 96,92;872,28;Sim;
+28/02/2024;Quiosque Praia;Bolo;Padaria;5;R$ 13,82;69,10;Não;-
+24/12/2024;Loja Norte;Torrada;Padaria;4;R$ 2,69;10,76;Não;
+27/04/2025;Loja Centro;Queijo;Frios;8;R$ 34,96;279,68;Sim;Cliente pediu nota
+19/08/2024;Loja Sul;Vassoura;Utilidades;2;R$ 110,60;221,20;Sim;
+22/12/2024;Loja Shopping;Pilha;Utilidades;7;R$ 67,54;472,78;Não;
+07/03/2025;Loja Centro;Maçã;Hortifruti;12;R$ 2,77;33,24;Não;
+12/11/2024;Loja Norte;Café;Mercearia;5;R$ 10,99;54,95;Sim;
+30/05/2024;Loja Shopping;Desinfetante;Limpeza;11;R$ 15,54;170,94;Sim;
+13/11/2024;Loja Centro;Esponja;Utilidades;2;R$ 10,79;21,58;Sim;
+25/06/2024;Loja Norte;Queijo;Frios;2;R$ 52,09;104,18;Sim;
+03/03/2024;Loja Centro;Desodorante;Higiene;11;R$ 12,48;137,28;Sim;
+14/02/2024;Loja Shopping;Sabonete;Higiene;6;R$ 25,10;150,60;Sim;
+28/02/2025;Loja Sul;Esponja;Utilidades;5;R$ 38,91;194,55;Sim;Cliente pediu nota
+23/03/2024;Loja Norte;Óleo;Mercearia;12;R$ 36,57;438,84;Não;Cliente pediu nota
+23/04/2025;Quiosque Praia;Óleo;Mercearia;1;R$ 32,42;32,42;Sim;Cliente pediu nota
+04/08/2024;Loja Sul;Detergente;Limpeza;12;R$ 14,31;171,72;Sim;-
+05/02/2024;Loja Centro;Amaciante;Limpeza;5;R$ 7,47;37,35;Sim;
+21/04/2024;Loja Norte;Sabão em Pó;Limpeza;7;R$ 10,69;74,83;Não;
+28/04/2024;Loja Centro;Maçã;Hortifruti;11;R$ 8,42;92,62;Não;
+03/07/2024;Loja Norte;Amaciante;Limpeza;11;R$ 20,51;225,61;Sim;
+23/03/2025;Loja Sul;Queijo;Frios;10;R$ 63,26;632,60;Sim;Cliente pediu nota
+03/05/2024;Quiosque Praia;Sabão em Pó;Limpeza;12;R$ 24,27;291,24;Sim;
+26/02/2024;Loja Shopping;Vassoura;Utilidades;6;R$ 37,75;226,50;Sim;
+08/06/2025;Loja Shopping;Iogurte;Frios;10;R$ 68,63;686,30;Sim;
+08/08/2024;Loja Sul;Energético;Bebidas;7;R$ 8,38;58,66;Sim;Cliente pediu nota
+26/08/2024;Loja Centro;Iogurte;Frios;6;R$ 60,76;364,56;Sim;
+10/01/2024;Loja Centro;Suco;Bebidas;2;R$ 12,57;25,14;Sim;
+13/10/2024;Loja Norte;Manteiga;Frios;10;R$ 11,43;114,30;Não;
+26/03/2025;Loja Shopping;Óleo;Mercearia;4;R$ 19,71;78,84;Sim;
+29/03/2025;Loja Sul;Sabão em Pó;Limpeza;8;R$ 32,26;258,08;Não;
+01/03/2024;Loja Norte;Sabão em Pó;Limpeza;12;R$ 24,68;296,16;Não;
+07/01/2024;Loja Sul;Pão Francês;Padaria;3;R$ 4,63;13,89;Sim;
+26/05/2025;Loja Centro;Desinfetante;Limpeza;6;R$ 25,60;153,60;Sim;
+18/01/2024;Loja Centro;Refrigerante;Bebidas;12;R$ 23,54;282,48;Sim;
+27/08/2024;Quiosque Praia;Vassoura;Utilidades;10;R$ 105,72;1.057,20;Não;
+03/01/2024;Loja Shopping;Queijo;Frios;12;R$ 67,24;806,88;Não;
+30/05/2025;Loja Sul;Banana;Hortifruti;1;R$ 2,86;2,86;Sim;
+23/10/2024;Loja Centro;Suco;Bebidas;5;R$ 22,82;114,10;Sim;
+05/02/2025;Loja Shopping;Café;Mercearia;4;R$ 35,84;143,36;Sim;
+08/01/2025;Loja Centro;Queijo;Frios;9;R$ 25,77;231,93;Sim;
+11/09/2024;Loja Shopping;Tomate;Hortifruti;10;R$ 14,97;149,70;Sim;
+06/04/2025;Loja Norte;Pilha;Utilidades;11;R$ 55,81;613,91;Não;N/A
+25/03/2024;Loja Sul;Presunto;Frios;2;R$ 64,26;128,52;Sim;
+08/12/2024;Loja Norte;Cebola;Hortifruti;6;R$ 14,88;89,28;Sim;Cliente pediu nota
+02/10/2024;Loja Shopping;Feijão;Mercearia;3;R$ 18,67;56,01;Sim;Cliente pediu nota
+11/01/2025;Loja Centro;Maçã;Hortifruti;6;R$ 14,02;84,12;Sim;-
+05/07/2024;Loja Norte;Desinfetante;Limpeza;1;R$ 18,81;18,81;Sim;
+21/05/2025;Loja Centro;Macarrão;Mercearia;4;R$ 13,81;55,24;Sim;
+04/06/2025;Quiosque Praia;Torrada;Padaria;5;R$ 7,68;38,40;Sim;Cliente pediu nota
+15/01/2024;Loja Shopping;Amaciante;Limpeza;3;R$ 20,64;61,92;Sim;
+20/05/2025;Loja Shopping;Maçã;Hortifruti;10;R$ 3,50;35,00;Sim;
+08/03/2025;Quiosque Praia;Torrada;Padaria;5;R$ 14,05;70,25;Sim;
+11/03/2025;Loja Shopping;Desodorante;Higiene;1;R$ 4,08;4,08;Sim;
+22/02/2024;Loja Norte;Macarrão;Mercearia;9;R$ 12,27;110,43;Não;
+06/01/2025;Loja Shopping;Pão Francês;Padaria;2;R$ 11,31;22,62;Sim;
+09/06/2024;Quiosque Praia;Manteiga;Frios;2;R$ 19,42;38,84;Sim;
+26/12/2024;Quiosque Praia;Tomate;Hortifruti;5;R$ 10,32;51,60;Sim;-
+02/03/2024;Loja Shopping;Vassoura;Utilidades;12;R$ 49,31;591,72;Sim;
+21/10/2024;Quiosque Praia;Queijo;Frios;8;R$ 26,02;208,16;Não;
+23/08/2024;Quiosque Praia;Bolo;Padaria;2;R$ 2,60;5,20;Sim;
+23/06/2025;Loja Centro;Shampoo;Higiene;4;R$ 48,74;194,96;Não;-
+29/07/2024;Loja Sul;Esponja;Utilidades;4;R$ 44,95;179,80;Sim;
+08/06/2025;Loja Shopping;Presunto;Frios;10;R$ 17,73;177,30;Sim;
+01/08/2024;Loja Sul;Açúcar;Mercearia;3;R$ 28,39;85,17;Sim;
+16/08/2024;Loja Shopping;Manteiga;Frios;10;R$ 8,12;81,20;Sim;
+16/02/2024;Loja Shopping;Óleo;Mercearia;10;R$ 33,25;332,50;Sim;
+15/03/2024;Loja Sul;Bolo;Padaria;9;R$ 2,06;18,54;Sim;Cliente pediu nota
+29/06/2024;Loja Norte;Feijão;Mercearia;9;R$ 34,64;311,76;Sim;
+04/03/2025;Quiosque Praia;Água Mineral;Bebidas;5;R$ 9,96;49,80;Sim;-
+19/05/2024;Quiosque Praia;Arroz;Mercearia;9;R$ 20,11;180,99;Sim;
+07/08/2024;Quiosque Praia;Café;Mercearia;9;R$ 17,21;154,89;Sim;
+17/09/2024;Loja Centro;Torrada;Padaria;2;R$ 16,29;32,58;Não;-
+22/07/2024;Quiosque Praia;Energético;Bebidas;5;R$ 16,31;81,55;Sim;Cliente pediu nota
+20/03/2024;Loja Norte;Maçã;Hortifruti;10;R$ 13,08;130,80;Sim;
+02/02/2024;Quiosque Praia;Torrada;Padaria;8;R$ 8,27;66,16;Sim;
+25/02/2025;Quiosque Praia;Energético;Bebidas;4;R$ 10,64;42,56;Sim;-
+18/04/2024;Loja Centro;Sabão em Pó;Limpeza;8;R$ 7,08;56,64;Sim;
+15/03/2024;Quiosque Praia;Macarrão;Mercearia;9;R$ 10,62;95,58;Sim;
+03/05/2024;Quiosque Praia;Torrada;Padaria;4;R$ 3,10;12,40;Sim;N/A
+06/01/2025;Loja Centro;Biscoito;Padaria;9;R$ 19,77;177,93;Sim;-
+15/09/2024;Loja Norte;Detergente;Limpeza;6;R$ 6,28;37,68;Sim;
+17/02/2025;Loja Shopping;Detergente;Limpeza;8;R$ 8,31;66,48;Não;Cliente pediu nota
+04/03/2025;Loja Centro;Maçã;Hortifruti;1;R$ 2,44;2,44;Não;
+20/02/2024;Loja Centro;Desinfetante;Limpeza;5;R$ 26,17;130,85;Sim;
+11/01/2025;Loja Centro;Detergente;Limpeza;8;R$ 33,40;267,20;Não;
+31/07/2024;Loja Shopping;Pão Francês;Padaria;12;R$ 9,30;111,60;Sim;
+24/09/2024;Loja Norte;Sabão em Pó;Limpeza;2;R$ 32,95;65,90;Sim;
+12/11/2024;Loja Centro;Detergente;Limpeza;5;R$ 12,64;63,20;Sim;Cliente pediu nota
+09/02/2024;Loja Norte;Suco;Bebidas;11;R$ 14,97;164,67;Sim;N/A
+20/10/2024;Loja Centro;Vassoura;Utilidades;9;R$ 14,20;127,80;Sim;
+01/11/2024;Loja Shopping;Vassoura;Utilidades;1;R$ 70,13;70,13;Sim;
+08/02/2025;Quiosque Praia;Óleo;Mercearia;4;R$ 7,46;29,84;Não;
+10/08/2024;Loja Sul;Maçã;Hortifruti;8;R$ 7,25;58,00;Sim;Cliente pediu nota
+31/01/2024;Loja Centro;Presunto;Frios;9;R$ 13,79;124,11;Sim;
+17/05/2025;Loja Centro;Desodorante;Higiene;8;R$ 38,68;309,44;Não;
+25/03/2025;Quiosque Praia;Shampoo;Higiene;7;R$ 15,04;105,28;Sim;
+07/01/2024;Loja Sul;Bolo;Padaria;11;R$ 10,37;114,07;Sim;
+11/03/2025;Loja Norte;Vassoura;Utilidades;1;R$ 20,16;20,16;Sim;
+11/01/2024;Loja Norte;Detergente;Limpeza;5;R$ 12,01;60,05;Sim;
+11/07/2024;Loja Sul;Arroz;Mercearia;7;R$ 11,24;78,68;Sim;
+30/11/2024;Loja Centro;Refrigerante;Bebidas;7;R$ 8,60;60,20;Não;
+19/01/2024;Loja Norte;Sabão em Pó;Limpeza;7;R$ 6,75;47,25;Sim;
+21/09/2024;Quiosque Praia;Sabonete;Higiene;5;R$ 20,79;103,95;Sim;
+21/03/2024;Quiosque Praia;Maçã;Hortifruti;8;R$ 9,68;77,44;Sim;
+27/03/2024;Loja Sul;Água Mineral;Bebidas;11;R$ 5,68;62,48;Sim;
+12/12/2024;Loja Norte;Lâmpada;Utilidades;5;R$ 88,90;444,50;Sim;Cliente pediu nota
+02/01/2025;Loja Centro;Óleo;Mercearia;7;R$ 22,32;156,24;Não;
+27/12/2024;Loja Centro;Arroz;Mercearia;5;R$ 11,68;58,40;Não;
+03/03/2024;Loja Centro;Suco;Bebidas;9;R$ 5,52;49,68;Não;
+03/04/2024;Loja Shopping;Iogurte;Frios;5;R$ 63,73;318,65;Sim;
+11/11/2024;Quiosque Praia;Esponja;Utilidades;9;R$ 30,53;274,77;Sim;
+13/05/2024;Loja Centro;Creme Dental;Higiene;5;R$ 31,56;157,80;Sim;N/A
+11/02/2024;Loja Shopping;Desodorante;Higiene;11;R$ 20,88;229,68;Não;Cliente pediu nota
+02/03/2024;Loja Sul;Sabonete;Higiene;4;R$ 23,54;94,16;Sim;
+22/03/2025;Loja Sul;Suco;Bebidas;9;R$ 16,36;147,24;Não;
+12/06/2024;Loja Norte;Vassoura;Utilidades;11;R$ 115,39;1.269,29;Sim;
+25/01/2024;Loja Norte;Iogurte;Frios;8;R$ 60,54;484,32;Sim;
+29/07/2024;Loja Norte;Torrada;Padaria;6;R$ 8,86;53,16;Sim;
+06/07/2024;Loja Sul;Vassoura;Utilidades;3;R$ 54,21;162,63;Sim;Cliente pediu nota
+05/11/2024;Quiosque Praia;Água Mineral;Bebidas;8;R$ 8,87;70,96;Sim;Cliente pediu nota
+01/03/2025;Loja Centro;Sabonete;Higiene;8;R$ 44,43;355,44;Sim;
+21/03/2024;Loja Sul;Refrigerante;Bebidas;12;R$ 10,33;123,96;Não;
+11/02/2025;Quiosque Praia;Maçã;Hortifruti;10;R$ 9,48;94,80;Não;
+24/09/2024;Loja Sul;Refrigerante;Bebidas;8;R$ 16,50;132,00;Não;
+23/04/2024;Loja Norte;Feijão;Mercearia;1;R$ 27,31;27,31;Não;Cliente pediu nota
+11/04/2025;Quiosque Praia;Café;Mercearia;6;R$ 38,03;228,18;Não;
+26/10/2024;Loja Centro;Vassoura;Utilidades;7;R$ 27,18;190,26;Sim;
+12/10/2024;Loja Centro;Óleo;Mercearia;9;R$ 11,27;101,43;Sim;
+02/04/2024;Loja Norte;Pão Francês;Padaria;12;R$ 19,96;239,52;Não;
+17/01/2025;Loja Norte;Lâmpada;Utilidades;4;R$ 10,82;43,28;Não;
+22/02/2024;Loja Norte;Sabão em Pó;Limpeza;5;R$ 14,92;74,60;Não;
+21/11/2024;Loja Shopping;Biscoito;Padaria;11;R$ 19,42;213,62;Sim;N/A
+05/01/2024;Loja Sul;Desinfetante;Limpeza;3;R$ 9,45;28,35;Sim;
+26/09/2024;Quiosque Praia;Cebola;Hortifruti;12;R$ 4,25;51,00;Sim;
+22/07/2024;Quiosque Praia;Manteiga;Frios;11;R$ 31,79;349,69;Sim;
+24/08/2024;Loja Centro;Bolo;Padaria;3;R$ 8,84;26,52;Não;
+03/04/2024;Loja Centro;Torrada;Padaria;12;R$ 11,89;142,68;Sim;
+03/01/2024;Loja Shopping;Shampoo;Higiene;7;R$ 45,11;315,77;Sim;
+05/02/2025;Loja Norte;Tomate;Hortifruti;3;R$ 5,83;17,49;Sim;
+24/01/2024;Loja Sul;Banana;Hortifruti;11;R$ 11,18;122,98;Sim;
+06/02/2025;Loja Sul;Manteiga;Frios;8;R$ 31,62;252,96;Sim;
+31/01/2024;Loja Norte;Café;Mercearia;11;R$ 27,22;299,42;Sim;
+12/01/2025;Loja Centro;Água Mineral;Bebidas;11;R$ 17,23;189,53;Sim;Cliente pediu nota
+23/03/2024;Loja Sul;Energético;Bebidas;12;R$ 12,27;147,24;Sim;
+28/02/2024;Quiosque Praia;Lâmpada;Utilidades;5;R$ 111,64;558,20;Sim;Cliente pediu nota
+24/06/2024;Loja Centro;Açúcar;Mercearia;6;R$ 11,79;70,74;Sim;
+19/08/2024;Loja Sul;Queijo;Frios;11;R$ 61,62;677,82;Sim;
+15/12/2024;Loja Centro;Desodorante;Higiene;11;R$ 4,18;45,98;Não;-
+19/10/2024;Loja Shopping;Desodorante;Higiene;3;R$ 17,20;51,60;Sim;
+11/08/2024;Loja Sul;Cerveja;Bebidas;6;R$ 23,47;140,82;Não;Cliente pediu nota
+19/04/2024;Loja Centro;Sabão em Pó;Limpeza;10;R$ 32,84;328,40;Sim;
+24/02/2025;Quiosque Praia;Suco;Bebidas;7;R$ 12,07;84,49;Sim;
+21/06/2024;Loja Sul;Óleo;Mercearia;1;R$ 24,77;24,77;Não;-
+22/10/2024;Loja Centro;Feijão;Mercearia;4;R$ 9,17;36,68;Sim;
+03/02/2024;Loja Centro;Torrada;Padaria;2;R$ 14,11;28,22;Sim;Cliente pediu nota
+13/01/2025;Loja Norte;Cebola;Hortifruti;12;R$ 6,05;72,60;Não;-
+26/04/2024;Quiosque Praia;Queijo;Frios;9;R$ 32,01;288,09;Sim;
+29/12/2024;Loja Norte;Energético;Bebidas;10;R$ 17,50;175,00;Sim;
+18/02/2024;Loja Centro;Feijão;Mercearia;7;R$ 10,91;76,37;Sim;
+06/02/2024;Loja Sul;Água Mineral;Bebidas;8;R$ 24,60;196,80;Sim;
+03/02/2024;Loja Norte;Pilha;Utilidades;8;R$ 95,52;764,16;Sim;
+20/05/2024;Loja Norte;Maçã;Hortifruti;9;R$ 9,08;81,72;Não;
+31/10/2024;Loja Sul;Creme Dental;Higiene;6;R$ 17,09;102,54;Sim;Cliente pediu nota
+09/05/2024;Quiosque Praia;Açúcar;Mercearia;10;R$ 38,21;382,10;Sim;N/A
+11/12/2024;Loja Shopping;Esponja;Utilidades;9;R$ 53,25;479,25;Sim;
+15/10/2024;Loja Centro;Óleo;Mercearia;5;R$ 37,49;187,45;Sim;
+27/05/2025;Quiosque Praia;Creme Dental;Higiene;6;R$ 17,55;105,30;Sim;
+18/04/2024;Loja Shopping;Biscoito;Padaria;12;R$ 6,73;80,76;Sim;
+28/04/2025;Quiosque Praia;Esponja;Utilidades;10;R$ 59,74;597,40;Sim;-
+14/02/2024;Loja Sul;Feijão;Mercearia;8;R$ 7,73;61,84;Sim;
+17/07/2024;Loja Shopping;Pão Francês;Padaria;4;R$ 10,25;41,00;Sim;
+19/11/2024;Loja Norte;Pão Francês;Padaria;7;R$ 4,81;33,67;Sim;
+10/04/2025;Loja Centro;Maçã;Hortifruti;6;R$ 3,70;22,20;Sim;
+04/02/2024;Loja Centro;Bolo;Padaria;11;R$ 13,68;150,48;Sim;
+02/05/2025;Loja Shopping;Tomate;Hortifruti;5;R$ 7,88;39,40;Sim;
+29/09/2024;Loja Shopping;Pão Francês;Padaria;9;R$ 18,73;168,57;Não;-
+13/02/2025;Loja Shopping;Pilha;Utilidades;1;R$ 72,02;72,02;Sim;
+12/04/2025;Quiosque Praia;Café;Mercearia;1;R$ 27,32;27,32;Sim;
+17/06/2025;Loja Sul;Macarrão;Mercearia;6;R$ 4,10;24,60;Sim;N/A
+29/03/2025;Loja Norte;Refrigerante;Bebidas;10;R$ 17,85;178,50;Sim;-
+10/10/2024;Quiosque Praia;Iogurte;Frios;1;R$ 41,45;41,45;Não;
+02/03/2025;Loja Norte;Creme Dental;Higiene;12;R$ 19,66;235,92;Não;
+21/02/2024;Loja Centro;Refrigerante;Bebidas;3;R$ 16,80;50,40;Sim;
+02/12/2024;Loja Norte;Lâmpada;Utilidades;11;R$ 56,19;618,09;Não;
+18/02/2025;Loja Norte;Queijo;Frios;10;R$ 30,07;300,70;Sim;
+04/12/2024;Loja Shopping;Café;Mercearia;1;R$ 22,43;22,43;Não;-
+31/08/2024;Loja Sul;Batata;Hortifruti;1;R$ 9,75;9,75;Sim;
+12/06/2025;Loja Norte;Presunto;Frios;5;R$ 43,65;218,25;Não;N/A
+16/04/2025;Loja Centro;Torrada;Padaria;12;R$ 10,10;121,20;Sim;-
+23/10/2024;Loja Shopping;Óleo;Mercearia;9;R$ 14,53;130,77;Sim;Cliente pediu nota
+10/04/2024;Loja Norte;Lâmpada;Utilidades;5;R$ 91,65;458,25;Não;N/A
+30/01/2025;Loja Norte;Sabão em Pó;Limpeza;11;R$ 12,07;132,77;Sim;
+07/06/2024;Loja Sul;Cerveja;Bebidas;1;R$ 6,07;6,07;Sim;
+01/05/2024;Loja Shopping;Biscoito;Padaria;10;R$ 13,25;132,50;Sim;
+24/03/2025;Loja Shopping;Vassoura;Utilidades;5;R$ 30,87;154,35;Sim;
+13/06/2024;Quiosque Praia;Maçã;Hortifruti;3;R$ 6,83;20,49;Sim;
+28/11/2024;Quiosque Praia;Óleo;Mercearia;10;R$ 23,11;231,10;Não;
+27/06/2024;Loja Sul;Cebola;Hortifruti;10;R$ 12,21;122,10;Não;
+09/07/2024;Loja Norte;Iogurte;Frios;8;R$ 48,22;385,76;Sim;N/A
+08/03/2025;Loja Norte;Vassoura;Utilidades;3;R$ 103,76;311,28;Sim;
+06/01/2024;Loja Shopping;Desodorante;Higiene;9;R$ 33,48;301,32;Sim;
+10/05/2024;Loja Sul;Tomate;Hortifruti;4;R$ 3,46;13,84;Sim;-
+03/05/2025;Quiosque Praia;Energético;Bebidas;6;R$ 16,55;99,30;Sim;
+18/01/2025;Loja Sul;Maçã;Hortifruti;6;R$ 3,54;21,24;Não;
+05/09/2024;Loja Sul;Suco;Bebidas;4;R$ 8,02;32,08;Não;
+30/11/2024;Loja Sul;Lâmpada;Utilidades;11;R$ 40,96;450,56;Sim;
+07/10/2024;Loja Norte;Esponja;Utilidades;3;R$ 18,17;54,51;Sim;
+14/02/2025;Loja Centro;Feijão;Mercearia;10;R$ 32,94;329,40;Sim;
+04/09/2024;Quiosque Praia;Cerveja;Bebidas;6;R$ 17,05;102,30;Sim;
+15/01/2025;Loja Sul;Arroz;Mercearia;2;R$ 21,89;43,78;Sim;
+02/02/2025;Loja Sul;Vassoura;Utilidades;7;R$ 60,52;423,64;Não;
+24/08/2024;Loja Centro;Sabão em Pó;Limpeza;3;R$ 10,07;30,21;Sim;
+04/06/2025;Loja Shopping;Suco;Bebidas;10;R$ 11,88;118,80;Sim;
+28/08/2024;Quiosque Praia;Bolo;Padaria;11;R$ 12,88;141,68;Sim;
+23/05/2025;Loja Centro;Shampoo;Higiene;3;R$ 4,64;13,92;Sim;
+06/03/2025;Loja Norte;Lâmpada;Utilidades;6;R$ 55,55;333,30;Sim;
+16/11/2024;Quiosque Praia;Desinfetante;Limpeza;7;R$ 18,82;131,74;Sim;
+02/02/2025;Quiosque Praia;Esponja;Utilidades;6;R$ 61,62;369,72;Não;
+20/03/2024;Loja Shopping;Pilha;Utilidades;8;R$ 90,66;725,28;Não;N/A
+27/12/2024;Loja Norte;Manteiga;Frios;11;R$ 35,21;387,31;Sim;
+16/07/2024;Loja Shopping;Sabonete;Higiene;9;R$ 26,46;238,14;Não;
+13/06/2025;Quiosque Praia;Água Mineral;Bebidas;11;R$ 17,29;190,19;Sim;
+17/07/2024;Loja Sul;Desinfetante;Limpeza;9;R$ 25,15;226,35;Sim;
+20/09/2024;Quiosque Praia;Detergente;Limpeza;4;R$ 18,27;73,08;Sim;
+28/06/2024;Loja Shopping;Macarrão;Mercearia;8;R$ 9,13;73,04;Sim;
+20/05/2024;Quiosque Praia;Manteiga;Frios;8;R$ 67,37;538,96;Sim;
+23/06/2025;Loja Centro;Shampoo;Higiene;2;R$ 25,27;50,54;Sim;
+30/10/2024;Loja Centro;Sabão em Pó;Limpeza;12;R$ 30,20;362,40;Sim;
+15/04/2024;Loja Shopping;Cerveja;Bebidas;12;R$ 22,27;267,24;Sim;
+26/08/2024;Loja Norte;Água Mineral;Bebidas;3;R$ 22,53;67,59;Sim;
+23/04/2025;Loja Norte;Iogurte;Frios;11;R$ 19,26;211,86;Sim;
+13/08/2024;Quiosque Praia;Desinfetante;Limpeza;1;R$ 12,38;12,38;Sim;
+22/09/2024;Quiosque Praia;Cerveja;Bebidas;6;R$ 19,96;119,76;Não;
+09/11/2024;Loja Centro;Suco;Bebidas;2;R$ 5,89;11,78;Sim;N/A
+20/01/2025;Quiosque Praia;Manteiga;Frios;12;R$ 37,14;445,68;Sim;
+29/03/2024;Loja Shopping;Esponja;Utilidades;4;R$ 102,93;411,72;Não;
+15/02/2025;Loja Shopping;Desodorante;Higiene;7;R$ 8,03;56,21;Sim;
+16/06/2024;Loja Centro;Óleo;Mercearia;1;R$ 19,05;19,05;Não;
+22/09/2024;Loja Centro;Refrigerante;Bebidas;5;R$ 10,51;52,55;Sim;
+26/02/2024;Loja Norte;Bolo;Padaria;6;R$ 13,90;83,40;Não;
+26/01/2024;Loja Shopping;Energético;Bebidas;4;R$ 20,05;80,20;Sim;
+07/02/2025;Loja Norte;Biscoito;Padaria;10;R$ 17,78;177,80;Sim;
+26/10/2024;Loja Norte;Iogurte;Frios;3;R$ 66,23;198,69;Não;
+21/03/2025;Loja Shopping;Bolo;Padaria;9;R$ 4,14;37,26;Sim;
+23/07/2024;Loja Shopping;Pilha;Utilidades;4;R$ 52,86;211,44;Sim;
+13/12/2024;Loja Sul;Amaciante;Limpeza;6;R$ 6,63;39,78;Sim;
+18/02/2025;Loja Centro;Açúcar;Mercearia;12;R$ 16,35;196,20;Sim;
+28/08/2024;Loja Norte;Pão Francês;Padaria;3;R$ 7,94;23,82;Sim;
+26/01/2024;Loja Sul;Biscoito;Padaria;1;R$ 7,71;7,71;Sim;
+29/02/2024;Loja Norte;Bolo;Padaria;8;R$ 19,47;155,76;Sim;
+30/08/2024;Loja Norte;Suco;Bebidas;12;R$ 15,23;182,76;Sim;N/A
+09/04/2025;Loja Centro;Tomate;Hortifruti;2;R$ 9,26;18,52;Não;N/A
+25/02/2025;Loja Norte;Amaciante;Limpeza;1;R$ 23,21;23,21;Sim;
+29/02/2024;Loja Sul;Bolo;Padaria;5;R$ 8,59;42,95;Sim;-
+03/08/2024;Loja Centro;Vassoura;Utilidades;6;R$ 98,95;593,70;Sim;N/A
+06/06/2025;Loja Norte;Lâmpada;Utilidades;8;R$ 79,29;634,32;Sim;N/A
+02/05/2025;Quiosque Praia;Desinfetante;Limpeza;5;R$ 30,00;150,00;Sim;
+01/03/2025;Quiosque Praia;Arroz;Mercearia;4;R$ 19,36;77,44;Sim;
+26/02/2024;Loja Shopping;Lâmpada;Utilidades;10;R$ 70,09;700,90;Sim;
+09/01/2025;Loja Shopping;Desodorante;Higiene;11;R$ 33,99;373,89;Sim;
+18/08/2024;Loja Centro;Açúcar;Mercearia;12;R$ 36,14;433,68;Sim;
+05/11/2024;Quiosque Praia;Sabão em Pó;Limpeza;6;R$ 18,56;111,36;Sim;
+19/01/2025;Loja Sul;Refrigerante;Bebidas;6;R$ 23,97;143,82;Não;-
+07/08/2024;Loja Norte;Pão Francês;Padaria;3;R$ 12,10;36,30;Sim;
+01/06/2025;Loja Shopping;Cerveja;Bebidas;11;R$ 13,96;153,56;Sim;N/A
+28/02/2024;Loja Norte;Queijo;Frios;3;R$ 18,16;54,48;Sim;-
+17/03/2024;Loja Shopping;Queijo;Frios;12;R$ 67,30;807,60;Sim;
+27/11/2024;Loja Norte;Iogurte;Frios;4;R$ 67,39;269,56;Sim;
+04/02/2025;Quiosque Praia;Creme Dental;Higiene;1;R$ 5,49;5,49;Sim;
+21/05/2025;Loja Centro;Desinfetante;Limpeza;10;R$ 30,76;307,60;Sim;
+12/04/2024;Loja Shopping;Queijo;Frios;1;R$ 59,28;59,28;Sim;Cliente pediu nota
+17/06/2025;Loja Sul;Banana;Hortifruti;11;R$ 3,30;36,30;Não;
+22/08/2024;Loja Centro;Café;Mercearia;2;R$ 38,30;76,60;Sim;Cliente pediu nota
+24/08/2024;Loja Centro;Lâmpada;Utilidades;6;R$ 62,91;377,46;Não;
+27/03/2025;Loja Sul;Biscoito;Padaria;10;R$ 1,12;11,20;Sim;
+02/12/2024;Loja Centro;Desodorante;Higiene;7;R$ 46,92;328,44;Sim;
+03/09/2024;Loja Norte;Desodorante;Higiene;8;R$ 40,28;322,24;Sim;
+07/07/2024;Loja Centro;Bolo;Padaria;12;R$ 2,91;34,92;Sim;Cliente pediu nota
+03/11/2024;Loja Norte;Refrigerante;Bebidas;12;R$ 24,40;292,80;Sim;
+25/04/2024;Loja Sul;Sabão em Pó;Limpeza;4;R$ 25,08;100,32;Sim;
+31/01/2025;Loja Shopping;Presunto;Frios;12;R$ 61,62;739,44;Não;N/A
+18/02/2025;Loja Norte;Detergente;Limpeza;4;R$ 10,46;41,84;Sim;-
+18/04/2025;Loja Norte;Iogurte;Frios;3;R$ 31,03;93,09;Sim;
+13/01/2025;Loja Sul;Açúcar;Mercearia;2;R$ 31,98;63,96;Sim;N/A
+07/05/2025;Loja Norte;Desodorante;Higiene;8;R$ 46,18;369,44;Não;
+21/05/2024;Loja Centro;Esponja;Utilidades;7;R$ 45,65;319,55;Sim;
+21/09/2024;Loja Norte;Manteiga;Frios;12;R$ 20,20;242,40;Não;-
+16/03/2025;Loja Norte;Cebola;Hortifruti;10;R$ 11,74;117,40;Não;
+04/04/2025;Quiosque Praia;Lâmpada;Utilidades;1;R$ 101,39;101,39;Sim;Cliente pediu nota
+16/07/2024;Quiosque Praia;Biscoito;Padaria;8;R$ 8,22;65,76;Sim;
+27/02/2024;Loja Shopping;Bolo;Padaria;10;R$ 9,44;94,40;Não;-
+09/11/2024;Loja Centro;Sabonete;Higiene;3;R$ 13,44;40,32;Não;-
+19/05/2024;Loja Centro;Batata;Hortifruti;2;R$ 11,77;23,54;Sim;
+05/01/2025;Loja Sul;Pilha;Utilidades;1;R$ 20,53;20,53;Sim;
+08/03/2024;Loja Sul;Iogurte;Frios;3;R$ 57,94;173,82;Sim;
+13/02/2024;Loja Centro;Desinfetante;Limpeza;12;R$ 11,19;134,28;Sim;
+11/04/2024;Loja Sul;Torrada;Padaria;9;R$ 9,04;81,36;Não;Cliente pediu nota
+20/06/2025;Loja Norte;Maçã;Hortifruti;8;R$ 12,72;101,76;Sim;
+07/01/2025;Quiosque Praia;Iogurte;Frios;1;R$ 62,96;62,96;Não;N/A
+11/06/2025;Loja Sul;Bolo;Padaria;3;R$ 7,51;22,53;Sim;
+23/10/2024;Loja Sul;Manteiga;Frios;7;R$ 41,88;293,16;Sim;-
+31/05/2025;Quiosque Praia;Banana;Hortifruti;9;R$ 14,54;130,86;Sim;Cliente pediu nota
+21/10/2024;Loja Centro;Desinfetante;Limpeza;7;R$ 21,50;150,50;Sim;N/A
+16/01/2024;Loja Centro;Cerveja;Bebidas;1;R$ 15,37;15,37;Não;
+03/05/2024;Quiosque Praia;Refrigerante;Bebidas;8;R$ 19,03;152,24;Sim;
+02/02/2025;Loja Norte;Creme Dental;Higiene;11;R$ 30,26;332,86;Não;N/A
+02/04/2024;Loja Sul;Refrigerante;Bebidas;5;R$ 12,42;62,10;Sim;
+21/07/2024;Loja Centro;Amaciante;Limpeza;5;R$ 24,51;122,55;Não;
+14/01/2024;Loja Centro;Detergente;Limpeza;6;R$ 26,88;161,28;Sim;
+13/09/2024;Loja Shopping;Torrada;Padaria;1;R$ 10,58;10,58;Não;N/A
+09/11/2024;Loja Shopping;Açúcar;Mercearia;12;R$ 39,33;471,96;Sim;
+04/05/2025;Loja Centro;Vassoura;Utilidades;4;R$ 67,98;271,92;Sim;
+25/08/2024;Loja Norte;Sabonete;Higiene;5;R$ 28,58;142,90;Não;Cliente pediu nota
+02/03/2025;Loja Centro;Pão Francês;Padaria;10;R$ 16,94;169,40;Sim;
+10/06/2024;Loja Centro;Tomate;Hortifruti;8;R$ 8,84;70,72;Sim;
+22/10/2024;Loja Centro;Torrada;Padaria;5;R$ 19,99;99,95;Não;
+14/12/2024;Loja Norte;Água Mineral;Bebidas;7;R$ 15,19;106,33;Não;N/A
+22/02/2025;Loja Centro;Banana;Hortifruti;6;R$ 10,73;64,38;Não;
+26/07/2024;Loja Norte;Sabão em Pó;Limpeza;10;R$ 17,77;177,70;Não;
+19/08/2024;Loja Shopping;Água Mineral;Bebidas;12;R$ 18,67;224,04;Sim;
+29/05/2024;Loja Shopping;Vassoura;Utilidades;9;R$ 42,44;381,96;Sim;
+05/02/2025;Loja Centro;Sabonete;Higiene;2;R$ 26,10;52,20;Sim;
+06/07/2024;Loja Shopping;Banana;Hortifruti;8;R$ 10,97;87,76;Sim;Cliente pediu nota
+10/05/2024;Loja Norte;Bolo;Padaria;3;R$ 17,54;52,62;Sim;
+05/02/2025;Loja Norte;Pão Francês;Padaria;1;R$ 5,27;5,27;Sim;N/A
+27/05/2025;Quiosque Praia;Refrigerante;Bebidas;2;R$ 18,16;36,32;Sim;N/A
+19/07/2024;Loja Centro;Macarrão;Mercearia;6;R$ 10,35;62,10;Sim;-
+22/01/2024;Loja Centro;Açúcar;Mercearia;10;R$ 9,21;92,10;Sim;N/A
+22/09/2024;Loja Centro;Pão Francês;Padaria;6;R$ 13,28;79,68;Sim;Cliente pediu nota
+10/06/2024;Loja Sul;Desinfetante;Limpeza;9;R$ 16,88;151,92;Sim;
+10/01/2024;Quiosque Praia;Queijo;Frios;12;R$ 59,48;713,76;Sim;
+10/06/2025;Quiosque Praia;Café;Mercearia;10;R$ 4,38;43,80;Sim;
+24/02/2025;Loja Shopping;Amaciante;Limpeza;7;R$ 26,28;183,96;Sim;
+01/03/2025;Quiosque Praia;Desinfetante;Limpeza;8;R$ 21,01;168,08;Sim;
+28/09/2024;Loja Norte;Cebola;Hortifruti;4;R$ 8,51;34,04;Não;-
+09/01/2025;Loja Sul;Bolo;Padaria;6;R$ 10,41;62,46;Sim;
+04/02/2025;Loja Shopping;Óleo;Mercearia;10;R$ 19,81;198,10;Sim;
+11/02/2024;Loja Norte;Batata;Hortifruti;3;R$ 5,89;17,67;Sim;-
+12/10/2024;Loja Norte;Biscoito;Padaria;11;R$ 15,13;166,43;Sim;
+14/12/2024;Quiosque Praia;Bolo;Padaria;2;R$ 9,31;18,62;Sim;
+06/02/2025;Loja Sul;Esponja;Utilidades;9;R$ 19,19;172,71;Sim;
+28/01/2025;Quiosque Praia;Manteiga;Frios;2;R$ 40,13;80,26;Sim;
+11/04/2024;Loja Sul;Torrada;Padaria;5;R$ 10,59;52,95;Sim;
+08/10/2024;Loja Centro;Iogurte;Frios;12;R$ 25,80;309,60;Sim;
+18/05/2025;Loja Norte;Macarrão;Mercearia;10;R$ 5,04;50,40;Sim;
+17/08/2024;Loja Norte;Lâmpada;Utilidades;9;R$ 60,59;545,31;Não;
+26/07/2024;Loja Shopping;Cebola;Hortifruti;11;R$ 9,21;101,31;Não;N/A
+20/02/2024;Loja Centro;Lâmpada;Utilidades;3;R$ 42,15;126,45;Sim;N/A
+27/08/2024;Loja Sul;Óleo;Mercearia;5;R$ 13,14;65,70;Sim;
+14/12/2024;Loja Norte;Torrada;Padaria;8;R$ 8,64;69,12;Não;
+27/07/2024;Loja Shopping;Pão Francês;Padaria;2;R$ 12,83;25,66;Sim;
+25/05/2024;Quiosque Praia;Batata;Hortifruti;3;R$ 5,62;16,86;Não;
+28/10/2024;Loja Sul;Esponja;Utilidades;9;R$ 84,35;759,15;Não;Cliente pediu nota
+18/04/2025;Loja Shopping;Desodorante;Higiene;8;R$ 39,46;315,68;Não;
+10/10/2024;Loja Norte;Bolo;Padaria;5;R$ 16,05;80,25;Não;
+22/01/2025;Loja Sul;Desinfetante;Limpeza;3;R$ 8,61;25,83;Sim;
+19/10/2024;Loja Norte;Amaciante;Limpeza;8;R$ 10,52;84,16;Sim;
+09/11/2024;Quiosque Praia;Sabonete;Higiene;12;R$ 12,80;153,60;Sim;
+15/06/2024;Loja Shopping;Água Mineral;Bebidas;9;R$ 11,53;103,77;Sim;
+18/03/2024;Quiosque Praia;Detergente;Limpeza;4;R$ 11,08;44,32;Sim;-
+26/12/2024;Loja Norte;Lâmpada;Utilidades;9;R$ 24,48;220,32;Sim;Cliente pediu nota
+17/05/2025;Loja Centro;Torrada;Padaria;2;R$ 10,09;20,18;Sim;Cliente pediu nota
+04/11/2024;Loja Norte;Sabonete;Higiene;11;R$ 25,65;282,15;Não;
+12/04/2024;Loja Sul;Água Mineral;Bebidas;12;R$ 9,24;110,88;Não;
+09/10/2024;Loja Norte;Queijo;Frios;5;R$ 46,51;232,55;Sim;
+16/01/2024;Loja Sul;Cebola;Hortifruti;11;R$ 10,93;120,23;Não;
+24/01/2025;Quiosque Praia;Cebola;Hortifruti;7;R$ 5,06;35,42;Sim;
+27/08/2024;Loja Sul;Biscoito;Padaria;6;R$ 3,55;21,30;Não;
+15/10/2024;Loja Centro;Amaciante;Limpeza;9;R$ 31,88;286,92;Sim;
+08/11/2024;Loja Centro;Café;Mercearia;5;R$ 29,76;148,80;Sim;
+26/02/2024;Loja Shopping;Creme Dental;Higiene;11;R$ 35,91;395,01;Sim;
+14/04/2025;Loja Norte;Pilha;Utilidades;6;R$ 51,54;309,24;Sim;
+05/07/2024;Loja Sul;Energético;Bebidas;11;R$ 19,05;209,55;Sim;Cliente pediu nota
+03/02/2024;Loja Norte;Pilha;Utilidades;5;R$ 27,71;138,55;Sim;
+13/03/2025;Loja Centro;Shampoo;Higiene;10;R$ 8,72;87,20;Sim;
+11/06/2024;Loja Sul;Banana;Hortifruti;9;R$ 7,98;71,82;Sim;
+19/06/2024;Loja Centro;Maçã;Hortifruti;12;R$ 6,97;83,64;Sim;
+12/05/2024;Quiosque Praia;Suco;Bebidas;3;R$ 10,51;31,53;Sim;Cliente pediu nota
+12/03/2024;Loja Norte;Maçã;Hortifruti;8;R$ 11,47;91,76;Não;
+21/11/2024;Loja Centro;Lâmpada;Utilidades;11;R$ 75,63;831,93;Sim;-
+04/12/2024;Quiosque Praia;Shampoo;Higiene;12;R$ 18,90;226,80;Sim;
+28/05/2024;Quiosque Praia;Sabonete;Higiene;2;R$ 38,44;76,88;Sim;
+17/02/2025;Loja Norte;Óleo;Mercearia;1;R$ 26,87;26,87;Sim;-
+23/12/2024;Loja Sul;Sabonete;Higiene;3;R$ 38,80;116,40;Sim;
+21/05/2024;Loja Shopping;Cebola;Hortifruti;9;R$ 5,90;53,10;Sim;
+30/10/2024;Loja Norte;Shampoo;Higiene;7;R$ 30,29;212,03;Sim;
+13/12/2024;Quiosque Praia;Pão Francês;Padaria;6;R$ 18,87;113,22;Sim;
+12/10/2024;Loja Centro;Batata;Hortifruti;2;R$ 10,85;21,70;Sim;
+28/05/2024;Loja Shopping;Esponja;Utilidades;4;R$ 63,32;253,28;Sim;
+02/05/2024;Quiosque Praia;Feijão;Mercearia;6;R$ 25,68;154,08;Sim;
+11/11/2024;Loja Sul;Creme Dental;Higiene;6;R$ 16,08;96,48;Sim;
+30/05/2024;Quiosque Praia;Iogurte;Frios;8;R$ 31,89;255,12;Sim;
+24/03/2025;Loja Norte;Detergente;Limpeza;9;R$ 31,74;285,66;Sim;
+11/05/2025;Quiosque Praia;Pilha;Utilidades;9;R$ 68,26;614,34;Sim;-
+24/02/2024;Loja Centro;Vassoura;Utilidades;8;R$ 100,58;804,64;Sim;
+19/11/2024;Loja Sul;Creme Dental;Higiene;1;R$ 46,91;46,91;Sim;N/A
+12/10/2024;Loja Sul;Esponja;Utilidades;4;R$ 79,44;317,76;Sim;
+15/06/2024;Loja Norte;Tomate;Hortifruti;5;R$ 12,64;63,20;Não;
+28/12/2024;Loja Norte;Macarrão;Mercearia;9;R$ 6,43;57,87;Sim;
+17/06/2025;Quiosque Praia;Energético;Bebidas;10;R$ 15,91;159,10;Sim;
+24/02/2024;Loja Centro;Shampoo;Higiene;12;R$ 39,48;473,76;Sim;
+10/12/2024;Loja Norte;Lâmpada;Utilidades;8;R$ 70,32;562,56;Sim;Cliente pediu nota
+23/01/2025;Loja Sul;Café;Mercearia;3;R$ 28,35;85,05;Sim;
+20/06/2024;Loja Sul;Vassoura;Utilidades;1;R$ 104,70;104,70;Não;
+04/02/2025;Loja Shopping;Sabão em Pó;Limpeza;8;R$ 29,23;233,84;Sim;Cliente pediu nota
+27/06/2024;Loja Sul;Sabão em Pó;Limpeza;11;R$ 12,90;141,90;Sim;
+25/04/2024;Loja Centro;Lâmpada;Utilidades;10;R$ 66,03;660,30;Sim;
+15/03/2025;Quiosque Praia;Pão Francês;Padaria;3;R$ 12,59;37,77;Sim;N/A
+24/03/2025;Loja Centro;Energético;Bebidas;10;R$ 20,70;207,00;Sim;
+05/07/2024;Loja Sul;Batata;Hortifruti;2;R$ 5,64;11,28;Sim;
+31/07/2024;Quiosque Praia;Energético;Bebidas;6;R$ 21,75;130,50;Sim;
+30/11/2024;Loja Shopping;Desinfetante;Limpeza;7;R$ 12,03;84,21;Sim;
+22/05/2024;Loja Shopping;Amaciante;Limpeza;6;R$ 26,57;159,42;Sim;
+04/01/2024;Loja Norte;Creme Dental;Higiene;11;R$ 29,75;327,25;Não;
+01/01/2024;Loja Norte;Iogurte;Frios;2;R$ 61,27;122,54;Não;
+28/07/2024;Quiosque Praia;Iogurte;Frios;4;R$ 42,77;171,08;Sim;N/A
+25/02/2025;Loja Centro;Água Mineral;Bebidas;8;R$ 21,36;170,88;Sim;
+10/03/2024;Loja Centro;Torrada;Padaria;11;R$ 11,81;129,91;Não;Cliente pediu nota
+05/04/2025;Loja Sul;Iogurte;Frios;10;R$ 48,24;482,40;Sim;
+08/06/2024;Loja Centro;Creme Dental;Higiene;9;R$ 17,09;153,81;Sim;
+30/04/2025;Loja Sul;Sabonete;Higiene;10;R$ 35,79;357,90;Sim;
+10/01/2024;Loja Centro;Manteiga;Frios;12;R$ 19,24;230,88;Sim;
+08/04/2025;Loja Centro;Lâmpada;Utilidades;4;R$ 39,69;158,76;Sim;
+01/06/2024;Quiosque Praia;Queijo;Frios;4;R$ 22,84;91,36;Sim;N/A
+17/02/2024;Loja Shopping;Detergente;Limpeza;7;R$ 15,05;105,35;Não;
+12/04/2024;Quiosque Praia;Sabonete;Higiene;9;R$ 41,42;372,78;Não;
+24/07/2024;Loja Centro;Amaciante;Limpeza;4;R$ 30,74;122,96;Sim;
+14/08/2024;Loja Norte;Desinfetante;Limpeza;11;R$ 18,45;202,95;Sim;
+29/03/2025;Loja Centro;Cebola;Hortifruti;3;R$ 4,36;13,08;Sim;
+02/07/2024;Loja Shopping;Biscoito;Padaria;8;R$ 7,49;59,92;Sim;
+01/06/2025;Quiosque Praia;Vassoura;Utilidades;10;R$ 53,09;530,90;Sim;
+25/11/2024;Loja Shopping;Energético;Bebidas;1;R$ 11,00;11,00;Não;-
+19/07/2024;Loja Shopping;Esponja;Utilidades;10;R$ 65,56;655,60;Sim;
+31/10/2024;Quiosque Praia;Presunto;Frios;6;R$ 57,94;347,64;Sim;
+23/10/2024;Loja Sul;Maçã;Hortifruti;8;R$ 8,41;67,28;Sim;N/A
+26/01/2024;Loja Centro;Refrigerante;Bebidas;6;R$ 12,42;74,52;Sim;N/A
+25/07/2024;Loja Sul;Manteiga;Frios;3;R$ 52,92;158,76;Não;-
+01/04/2024;Loja Centro;Vassoura;Utilidades;3;R$ 11,12;33,36;Sim;
+17/09/2024;Loja Sul;Feijão;Mercearia;3;R$ 11,12;33,36;Sim;-
+15/04/2024;Loja Centro;Iogurte;Frios;4;R$ 53,44;213,76;Sim;
+30/05/2024;Loja Centro;Sabonete;Higiene;3;R$ 13,96;41,88;Não;
+22/12/2024;Quiosque Praia;Amaciante;Limpeza;8;R$ 18,97;151,76;Sim;
+06/07/2024;Loja Centro;Energético;Bebidas;2;R$ 6,66;13,32;Sim;
+24/01/2025;Quiosque Praia;Queijo;Frios;5;R$ 17,66;88,30;Não;
+22/02/2024;Loja Norte;Amaciante;Limpeza;4;R$ 25,03;100,12;Sim;
+18/04/2024;Loja Sul;Desodorante;Higiene;6;R$ 18,54;111,24;Sim;
+24/03/2025;Loja Shopping;Lâmpada;Utilidades;12;R$ 48,56;582,72;Sim;
+06/04/2024;Loja Norte;Água Mineral;Bebidas;8;R$ 4,42;35,36;Sim;
+28/05/2025;Loja Sul;Energético;Bebidas;4;R$ 12,94;51,76;Sim;
+03/11/2024;Loja Centro;Creme Dental;Higiene;2;R$ 14,44;28,88;Não;
+30/03/2025;Quiosque Praia;Detergente;Limpeza;11;R$ 33,58;369,38;Não;
+22/05/2025;Quiosque Praia;Desodorante;Higiene;9;R$ 8,85;79,65;Sim;-
+11/08/2024;Loja Shopping;Creme Dental;Higiene;7;R$ 46,95;328,65;Sim;
+09/06/2024;Loja Centro;Shampoo;Higiene;1;R$ 49,01;49,01;Sim;Cliente pediu nota
+14/12/2024;Quiosque Praia;Shampoo;Higiene;12;R$ 12,61;151,32;Sim;
+08/04/2024;Loja Shopping;Energético;Bebidas;2;R$ 15,45;30,90;Sim;
+10/07/2024;Loja Centro;Açúcar;Mercearia;10;R$ 27,40;274,00;Sim;-
+16/01/2025;Loja Sul;Pilha;Utilidades;7;R$ 112,18;785,26;Sim;
+10/05/2024;Loja Sul;Sabão em Pó;Limpeza;2;R$ 32,01;64,02;Sim;-
+16/06/2024;Loja Sul;Amaciante;Limpeza;6;R$ 9,20;55,20;Não;
+15/06/2025;Loja Centro;Vassoura;Utilidades;6;R$ 30,63;183,78;Sim;
+26/06/2024;Loja Norte;Desodorante;Higiene;4;R$ 42,77;171,08;Sim;N/A
+07/01/2025;Loja Sul;Queijo;Frios;4;R$ 11,42;45,68;Sim;N/A
+14/05/2024;Loja Sul;Tomate;Hortifruti;4;R$ 6,54;26,16;Sim;
+09/06/2025;Loja Sul;Arroz;Mercearia;7;R$ 35,52;248,64;Não;
+20/01/2024;Quiosque Praia;Queijo;Frios;9;R$ 13,88;124,92;Sim;
+04/04/2024;Loja Centro;Sabão em Pó;Limpeza;11;R$ 28,90;317,90;Sim;
+05/04/2025;Loja Norte;Sabonete;Higiene;11;R$ 9,65;106,15;Sim;
+20/07/2024;Loja Shopping;Café;Mercearia;6;R$ 21,58;129,48;Sim;
+06/02/2025;Loja Norte;Bolo;Padaria;5;R$ 9,54;47,70;Sim;Cliente pediu nota
+09/02/2024;Loja Shopping;Bolo;Padaria;12;R$ 2,03;24,36;Sim;
+23/02/2024;Loja Norte;Desodorante;Higiene;2;R$ 20,23;40,46;Não;
+21/03/2025;Loja Centro;Maçã;Hortifruti;4;R$ 10,98;43,92;Sim;Cliente pediu nota
+13/04/2024;Loja Centro;Presunto;Frios;11;R$ 46,44;510,84;Não;Cliente pediu nota
+06/03/2024;Loja Norte;Queijo;Frios;2;R$ 18,26;36,52;Não;N/A
+17/01/2025;Loja Shopping;Torrada;Padaria;5;R$ 8,07;40,35;Sim;Cliente pediu nota
+26/11/2024;Loja Norte;Manteiga;Frios;11;R$ 15,28;168,08;Sim;-
+31/05/2025;Loja Sul;Batata;Hortifruti;2;R$ 13,24;26,48;Sim;
+06/11/2024;Quiosque Praia;Queijo;Frios;11;R$ 43,48;478,28;Sim;
+07/06/2024;Loja Shopping;Arroz;Mercearia;12;R$ 25,88;310,56;Sim;N/A
+18/08/2024;Loja Centro;Queijo;Frios;11;R$ 49,84;548,24;Não;
+11/04/2025;Quiosque Praia;Macarrão;Mercearia;3;R$ 21,94;65,82;Sim;Cliente pediu nota
+14/04/2025;Loja Sul;Desinfetante;Limpeza;5;R$ 17,44;87,20;Sim;
+28/08/2024;Quiosque Praia;Feijão;Mercearia;6;R$ 29,66;177,96;Sim;
+10/03/2025;Loja Shopping;Desinfetante;Limpeza;4;R$ 17,77;71,08;Sim;Cliente pediu nota
+12/01/2024;Loja Shopping;Cebola;Hortifruti;8;R$ 14,63;117,04;Sim;
+15/06/2025;Loja Norte;Banana;Hortifruti;11;R$ 10,76;118,36;Sim;
+03/05/2024;Loja Norte;Desodorante;Higiene;5;R$ 39,39;196,95;Não;
+20/02/2025;Loja Centro;Cebola;Hortifruti;8;R$ 14,07;112,56;Sim;Cliente pediu nota
+03/07/2024;Loja Centro;Biscoito;Padaria;1;R$ 11,14;11,14;Não;
+27/08/2024;Loja Centro;Água Mineral;Bebidas;5;R$ 18,39;91,95;Sim;N/A
+27/01/2025;Loja Norte;Banana;Hortifruti;7;R$ 13,51;94,57;Sim;
+23/02/2024;Loja Sul;Lâmpada;Utilidades;7;R$ 82,89;580,23;Sim;
+22/06/2024;Quiosque Praia;Esponja;Utilidades;8;R$ 66,97;535,76;Sim;
+31/03/2025;Quiosque Praia;Lâmpada;Utilidades;7;R$ 97,35;681,45;Sim;
+15/05/2025;Quiosque Praia;Shampoo;Higiene;10;R$ 43,73;437,30;Não;
+01/02/2024;Loja Centro;Shampoo;Higiene;7;R$ 18,59;130,13;Sim;-
+28/08/2024;Quiosque Praia;Lâmpada;Utilidades;9;R$ 93,49;841,41;Sim;
+17/05/2025;Quiosque Praia;Torrada;Padaria;5;R$ 7,50;37,50;Sim;N/A
+22/07/2024;Loja Centro;Manteiga;Frios;9;R$ 16,96;152,64;Sim;-
+27/09/2024;Loja Sul;Energético;Bebidas;12;R$ 14,85;178,20;Não;
+09/09/2024;Quiosque Praia;Óleo;Mercearia;4;R$ 32,63;130,52;Sim;
+16/09/2024;Quiosque Praia;Sabonete;Higiene;3;R$ 5,04;15,12;Sim;
+03/05/2024;Quiosque Praia;Sabonete;Higiene;1;R$ 26,59;26,59;Sim;
+06/11/2024;Loja Centro;Maçã;Hortifruti;6;R$ 12,54;75,24;Sim;
+22/05/2024;Loja Sul;Banana;Hortifruti;5;R$ 9,80;49,00;Sim;
+09/08/2024;Loja Centro;Bolo;Padaria;12;R$ 18,50;222,00;Sim;
+02/03/2025;Quiosque Praia;Suco;Bebidas;10;R$ 12,28;122,80;Sim;
+06/09/2024;Loja Norte;Pilha;Utilidades;7;R$ 43,11;301,77;Sim;
+30/10/2024;Loja Shopping;Batata;Hortifruti;9;R$ 10,17;91,53;Não;
+14/04/2025;Loja Sul;Manteiga;Frios;8;R$ 58,66;469,28;Sim;
+03/08/2024;Quiosque Praia;Amaciante;Limpeza;7;R$ 19,78;138,46;Não;
+24/04/2025;Quiosque Praia;Energético;Bebidas;5;R$ 6,31;31,55;Sim;
+07/08/2024;Quiosque Praia;Sabonete;Higiene;5;R$ 29,34;146,70;Sim;
+08/04/2024;Loja Norte;Pão Francês;Padaria;9;R$ 18,79;169,11;Sim;
+10/03/2024;Loja Sul;Iogurte;Frios;4;R$ 61,73;246,92;Não;
+07/06/2024;Loja Centro;Açúcar;Mercearia;5;R$ 31,57;157,85;Sim;
+29/05/2024;Loja Sul;Creme Dental;Higiene;4;R$ 25,05;100,20;Sim;-
+18/01/2025;Loja Norte;Sabão em Pó;Limpeza;6;R$ 30,59;183,54;Sim;
+25/07/2024;Loja Shopping;Desinfetante;Limpeza;5;R$ 9,49;47,45;Sim;
+08/03/2025;Loja Centro;Esponja;Utilidades;12;R$ 21,76;261,12;Sim;
+12/08/2024;Loja Sul;Queijo;Frios;1;R$ 61,29;61,29;Sim;
+25/02/2025;Loja Norte;Pilha;Utilidades;7;R$ 66,33;464,31;Não;
+23/06/2025;Quiosque Praia;Suco;Bebidas;5;R$ 23,63;118,15;Sim;Cliente pediu nota
+30/11/2024;Loja Norte;Amaciante;Limpeza;7;R$ 32,24;225,68;Sim;-
+18/02/2024;Quiosque Praia;Pão Francês;Padaria;10;R$ 18,58;185,80;Sim;
+20/04/2024;Loja Centro;Cerveja;Bebidas;4;R$ 16,96;67,84;Sim;
+25/09/2024;Loja Sul;Creme Dental;Higiene;12;R$ 20,33;243,96;Sim;
+03/05/2025;Loja Sul;Energético;Bebidas;10;R$ 18,30;183,00;Não;
+28/03/2025;Loja Centro;Detergente;Limpeza;8;R$ 7,11;56,88;Sim;
+17/09/2024;Loja Shopping;Iogurte;Frios;6;R$ 55,53;333,18;Sim;-
+13/03/2024;Loja Shopping;Água Mineral;Bebidas;3;R$ 5,05;15,15;Não;
+17/11/2024;Loja Centro;Torrada;Padaria;10;R$ 14,41;144,10;Sim;
+09/01/2025;Loja Norte;Bolo;Padaria;4;R$ 5,28;21,12;Não;
+31/03/2024;Loja Norte;Suco;Bebidas;7;R$ 5,67;39,69;Sim;-
+03/10/2024;Quiosque Praia;Desodorante;Higiene;3;R$ 33,90;101,70;Não;
+28/02/2024;Loja Centro;Açúcar;Mercearia;4;R$ 11,51;46,04;Não;
+21/06/2024;Quiosque Praia;Biscoito;Padaria;3;R$ 8,58;25,74;Sim;
+18/01/2024;Quiosque Praia;Biscoito;Padaria;1;R$ 7,78;7,78;Sim;-
+03/11/2024;Loja Norte;Desodorante;Higiene;4;R$ 20,79;83,16;Sim;Cliente pediu nota
+25/04/2025;Loja Sul;Café;Mercearia;6;R$ 21,43;128,58;Sim;
+17/10/2024;Loja Norte;Manteiga;Frios;6;R$ 36,84;221,04;Não;
+17/11/2024;Loja Centro;Macarrão;Mercearia;1;R$ 20,91;20,91;Sim;
+11/03/2024;Loja Sul;Vassoura;Utilidades;1;R$ 11,71;11,71;Sim;
+05/11/2024;Loja Norte;Banana;Hortifruti;6;R$ 7,22;43,32;Sim;
+13/02/2025;Loja Centro;Sabão em Pó;Limpeza;12;R$ 31,45;377,40;Sim;
+16/06/2025;Loja Shopping;Óleo;Mercearia;7;R$ 4,88;34,16;Não;
+22/04/2025;Quiosque Praia;Lâmpada;Utilidades;8;R$ 101,19;809,52;Sim;-
+20/03/2024;Quiosque Praia;Sabonete;Higiene;10;R$ 21,21;212,10;Sim;N/A
+17/03/2024;Loja Centro;Suco;Bebidas;12;R$ 19,16;229,92;Não;
+24/01/2025;Loja Norte;Maçã;Hortifruti;5;R$ 4,17;20,85;Sim;
+15/02/2024;Quiosque Praia;Feijão;Mercearia;7;R$ 21,62;151,34;Sim;
+07/06/2025;Loja Centro;Manteiga;Frios;8;R$ 63,81;510,48;Não;Cliente pediu nota
+23/06/2025;Quiosque Praia;Biscoito;Padaria;8;R$ 1,77;14,16;Sim;
+17/08/2024;Loja Norte;Biscoito;Padaria;4;R$ 2,31;9,24;Sim;
+22/09/2024;Loja Norte;Açúcar;Mercearia;3;R$ 10,85;32,55;Sim;
+17/10/2024;Loja Norte;Desodorante;Higiene;8;R$ 37,23;297,84;Sim;
+22/08/2024;Quiosque Praia;Energético;Bebidas;8;R$ 20,05;160,40;Não;
+23/05/2025;Loja Norte;Óleo;Mercearia;1;R$ 28,77;28,77;Não;
+24/11/2024;Quiosque Praia;Amaciante;Limpeza;2;R$ 21,06;42,12;Sim;Cliente pediu nota
+22/02/2024;Loja Sul;Lâmpada;Utilidades;12;R$ 19,75;237,00;Não;
+04/04/2025;Loja Sul;Sabonete;Higiene;9;R$ 20,01;180,09;Não;-
+06/04/2025;Loja Shopping;Detergente;Limpeza;5;R$ 13,50;67,50;Não;
+18/07/2024;Loja Centro;Tomate;Hortifruti;11;R$ 2,62;28,82;Sim;N/A
+16/01/2024;Loja Sul;Iogurte;Frios;1;R$ 34,79;34,79;Sim;
+30/05/2025;Loja Centro;Bolo;Padaria;12;R$ 4,27;51,24;Não;
+25/07/2024;Loja Norte;Lâmpada;Utilidades;11;R$ 89,51;984,61;Sim;
+21/12/2024;Loja Norte;Desinfetante;Limpeza;11;R$ 9,03;99,33;Sim;
+03/03/2024;Loja Centro;Iogurte;Frios;12;R$ 17,21;206,52;Não;
+02/03/2025;Loja Centro;Iogurte;Frios;8;R$ 26,90;215,20;Sim;Cliente pediu nota
+16/04/2024;Loja Norte;Tomate;Hortifruti;1;R$ 6,17;6,17;Sim;
+22/08/2024;Quiosque Praia;Refrigerante;Bebidas;3;R$ 4,36;13,08;Sim;
+12/11/2024;Loja Centro;Macarrão;Mercearia;2;R$ 25,04;50,08;Não;
+19/03/2024;Loja Centro;Lâmpada;Utilidades;8;R$ 62,42;499,36;Sim;-
+07/06/2025;Loja Norte;Lâmpada;Utilidades;1;R$ 11,24;11,24;Não;
+10/07/2024;Loja Sul;Creme Dental;Higiene;2;R$ 7,60;15,20;Sim;-
+26/08/2024;Loja Shopping;Sabão em Pó;Limpeza;2;R$ 23,80;47,60;Sim;Cliente pediu nota
+02/04/2025;Loja Centro;Refrigerante;Bebidas;3;R$ 6,42;19,26;Sim;
+24/04/2024;Loja Sul;Lâmpada;Utilidades;4;R$ 29,48;117,92;Sim;-
+26/05/2025;Loja Shopping;Cebola;Hortifruti;9;R$ 13,83;124,47;Sim;Cliente pediu nota
+22/11/2024;Loja Norte;Refrigerante;Bebidas;12;R$ 8,19;98,28;Sim;
+15/12/2024;Quiosque Praia;Sabonete;Higiene;3;R$ 33,66;100,98;Sim;
+14/01/2025;Loja Norte;Arroz;Mercearia;9;R$ 3,36;30,24;Não;
+05/10/2024;Loja Sul;Açúcar;Mercearia;7;R$ 29,73;208,11;Sim;
+19/06/2024;Quiosque Praia;Iogurte;Frios;12;R$ 46,71;560,52;Sim;
+31/03/2024;Loja Centro;Suco;Bebidas;11;R$ 10,06;110,66;Sim;Cliente pediu nota
+01/01/2024;Loja Shopping;Manteiga;Frios;11;R$ 9,74;107,14;Sim;
+04/04/2024;Quiosque Praia;Iogurte;Frios;4;R$ 47,90;191,60;Não;
+23/06/2025;Loja Norte;Desinfetante;Limpeza;1;R$ 20,02;20,02;Não;
+24/02/2024;Loja Sul;Lâmpada;Utilidades;12;R$ 44,22;530,64;Não;
+18/06/2025;Loja Norte;Detergente;Limpeza;7;R$ 5,65;39,55;Sim;
+16/03/2024;Loja Shopping;Desodorante;Higiene;10;R$ 42,32;423,20;Não;
+13/10/2024;Quiosque Praia;Sabonete;Higiene;7;R$ 39,35;275,45;Sim;
+25/05/2025;Loja Sul;Shampoo;Higiene;4;R$ 37,55;150,20;Não;
+26/06/2024;Quiosque Praia;Vassoura;Utilidades;2;R$ 56,24;112,48;Sim;
+27/11/2024;Loja Shopping;Biscoito;Padaria;12;R$ 11,35;136,20;Sim;
+23/02/2025;Loja Sul;Água Mineral;Bebidas;4;R$ 11,33;45,32;Sim;
+22/01/2025;Loja Norte;Manteiga;Frios;11;R$ 64,87;713,57;Não;
+18/12/2024;Loja Centro;Água Mineral;Bebidas;10;R$ 9,44;94,40;Não;
+20/10/2024;Loja Centro;Iogurte;Frios;3;R$ 60,28;180,84;Não;
+08/04/2024;Loja Sul;Refrigerante;Bebidas;3;R$ 12,98;38,94;Não;
+10/05/2025;Quiosque Praia;Bolo;Padaria;1;R$ 10,45;10,45;Sim;-
+10/06/2024;Loja Centro;Manteiga;Frios;4;R$ 66,73;266,92;Não;N/A
+07/04/2025;Loja Shopping;Pão Francês;Padaria;6;R$ 16,75;100,50;Sim;
+09/10/2024;Loja Shopping;Queijo;Frios;5;R$ 60,78;303,90;Não;
+17/04/2025;Loja Centro;Vassoura;Utilidades;7;R$ 48,20;337,40;Não;
+08/06/2025;Loja Shopping;Biscoito;Padaria;7;R$ 3,63;25,41;Não;
+27/05/2025;Loja Centro;Creme Dental;Higiene;2;R$ 9,80;19,60;Sim;
+25/09/2024;Loja Sul;Vassoura;Utilidades;9;R$ 81,58;734,22;Sim;
+10/08/2024;Loja Centro;Bolo;Padaria;11;R$ 9,80;107,80;Sim;
+04/09/2024;Loja Norte;Desinfetante;Limpeza;6;R$ 28,17;169,02;Não;
+25/04/2025;Loja Norte;Feijão;Mercearia;1;R$ 6,12;6,12;Sim;
+16/10/2024;Quiosque Praia;Desinfetante;Limpeza;6;R$ 23,74;142,44;Sim;
+28/01/2025;Loja Sul;Lâmpada;Utilidades;9;R$ 56,85;511,65;Sim;N/A
+17/05/2025;Loja Shopping;Bolo;Padaria;8;R$ 9,17;73,36;Sim;-
+29/01/2024;Loja Shopping;Energético;Bebidas;6;R$ 23,00;138,00;Sim;
+25/01/2024;Loja Norte;Lâmpada;Utilidades;6;R$ 77,42;464,52;Sim;-
+14/02/2024;Quiosque Praia;Creme Dental;Higiene;10;R$ 30,33;303,30;Sim;N/A
+03/05/2024;Loja Norte;Detergente;Limpeza;5;R$ 25,48;127,40;Sim;
+25/12/2024;Quiosque Praia;Vassoura;Utilidades;9;R$ 24,78;223,02;Não;
+21/05/2024;Loja Shopping;Lâmpada;Utilidades;5;R$ 69,30;346,50;Não;
+23/03/2025;Loja Norte;Desodorante;Higiene;10;R$ 11,89;118,90;Sim;
+23/04/2025;Loja Shopping;Queijo;Frios;10;R$ 32,55;325,50;Sim;-
+02/12/2024;Loja Shopping;Tomate;Hortifruti;2;R$ 6,91;13,82;Sim;-
+26/03/2024;Loja Norte;Shampoo;Higiene;5;R$ 31,43;157,15;Não;Cliente pediu nota
+20/02/2024;Quiosque Praia;Batata;Hortifruti;3;R$ 13,43;40,29;Sim;
+17/08/2024;Loja Sul;Banana;Hortifruti;8;R$ 6,78;54,24;Sim;N/A
+12/02/2025;Loja Centro;Óleo;Mercearia;4;R$ 6,56;26,24;Não;
+25/11/2024;Loja Norte;Arroz;Mercearia;11;R$ 16,93;186,23;Sim;-
+05/01/2025;Loja Sul;Desodorante;Higiene;7;R$ 21,03;147,21;Sim;
+26/03/2025;Loja Norte;Pilha;Utilidades;2;R$ 115,73;231,46;Sim;
+10/06/2024;Loja Norte;Presunto;Frios;1;R$ 12,58;12,58;Sim;-
+26/03/2025;Loja Shopping;Vassoura;Utilidades;2;R$ 38,96;77,92;Sim;
+10/04/2024;Loja Shopping;Shampoo;Higiene;6;R$ 30,18;181,08;Sim;
+13/06/2024;Loja Sul;Vassoura;Utilidades;4;R$ 73,15;292,60;Não;
+21/01/2024;Loja Sul;Biscoito;Padaria;12;R$ 10,92;131,04;Sim;
+15/01/2024;Loja Shopping;Shampoo;Higiene;1;R$ 23,75;23,75;Sim;-
+08/02/2025;Loja Sul;Bolo;Padaria;8;R$ 11,30;90,40;Sim;
+17/10/2024;Loja Centro;Macarrão;Mercearia;4;R$ 38,84;155,36;Sim;
+15/12/2024;Loja Sul;Macarrão;Mercearia;1;R$ 27,06;27,06;Sim;
+31/12/2024;Loja Centro;Queijo;Frios;8;R$ 33,45;267,60;Sim;
+10/01/2025;Loja Centro;Maçã;Hortifruti;8;R$ 12,69;101,52;Sim;Cliente pediu nota
+18/06/2024;Loja Norte;Vassoura;Utilidades;5;R$ 103,72;518,60;Sim;N/A
+05/01/2025;Quiosque Praia;Água Mineral;Bebidas;4;R$ 20,53;82,12;Sim;
+08/01/2025;Loja Centro;Detergente;Limpeza;4;R$ 31,20;124,80;Sim;
+10/07/2024;Quiosque Praia;Macarrão;Mercearia;3;R$ 6,67;20,01;Sim;
+26/03/2025;Loja Sul;Esponja;Utilidades;9;R$ 59,91;539,19;Sim;
+14/04/2024;Loja Sul;Maçã;Hortifruti;1;R$ 9,02;9,02;Sim;
+01/12/2024;Loja Sul;Lâmpada;Utilidades;3;R$ 25,88;77,64;Sim;
+17/01/2024;Loja Sul;Arroz;Mercearia;3;R$ 40,00;120,00;Sim;
+09/10/2024;Loja Sul;Queijo;Frios;1;R$ 24,93;24,93;Sim;
+23/05/2025;Loja Sul;Desodorante;Higiene;5;R$ 30,23;151,15;Não;
+09/11/2024;Quiosque Praia;Desodorante;Higiene;5;R$ 6,14;30,70;Não;
+01/06/2025;Loja Shopping;Cerveja;Bebidas;12;R$ 20,50;246,00;Sim;N/A
+30/12/2024;Loja Shopping;Shampoo;Higiene;3;R$ 28,72;86,16;Sim;
+17/03/2025;Loja Centro;Suco;Bebidas;11;R$ 20,21;222,31;Não;
+28/04/2025;Loja Sul;Energético;Bebidas;3;R$ 4,92;14,76;Não;
+13/06/2024;Loja Sul;Amaciante;Limpeza;5;R$ 13,63;68,15;Sim;
+26/11/2024;Loja Sul;Desodorante;Higiene;11;R$ 19,73;217,03;Sim;
+19/01/2025;Quiosque Praia;Desinfetante;Limpeza;4;R$ 22,41;89,64;Sim;
+25/12/2024;Loja Sul;Maçã;Hortifruti;5;R$ 2,78;13,90;Não;-
+10/03/2025;Loja Sul;Desinfetante;Limpeza;3;R$ 17,11;51,33;Sim;
+19/07/2024;Loja Norte;Pilha;Utilidades;10;R$ 97,09;970,90;Sim;
+03/04/2025;Loja Shopping;Banana;Hortifruti;9;R$ 7,00;63,00;Sim;
+12/01/2025;Loja Centro;Maçã;Hortifruti;11;R$ 14,62;160,82;Sim;N/A
+23/01/2025;Quiosque Praia;Presunto;Frios;8;R$ 10,84;86,72;Sim;-
+03/02/2024;Loja Norte;Cerveja;Bebidas;4;R$ 22,16;88,64;Sim;
+30/01/2024;Loja Centro;Tomate;Hortifruti;1;R$ 7,52;7,52;Sim;
+09/09/2024;Quiosque Praia;Esponja;Utilidades;11;R$ 51,26;563,86;Sim;-
+07/11/2024;Quiosque Praia;Cebola;Hortifruti;8;R$ 6,22;49,76;Não;Cliente pediu nota
+08/02/2024;Loja Norte;Detergente;Limpeza;2;R$ 30,92;61,84;Sim;
+22/06/2025;Loja Shopping;Banana;Hortifruti;5;R$ 5,52;27,60;Sim;
+16/08/2024;Loja Norte;Sabão em Pó;Limpeza;6;R$ 15,90;95,40;Sim;
+17/06/2025;Loja Centro;Shampoo;Higiene;9;R$ 14,72;132,48;Sim;-
+14/12/2024;Loja Sul;Desodorante;Higiene;9;R$ 23,52;211,68;Sim;
+21/04/2025;Loja Centro;Arroz;Mercearia;1;R$ 6,21;6,21;Sim;-
+13/01/2025;Loja Centro;Creme Dental;Higiene;9;R$ 41,10;369,90;Sim;
+27/04/2025;Quiosque Praia;Café;Mercearia;8;R$ 17,30;138,40;Sim;
+21/06/2025;Loja Shopping;Feijão;Mercearia;9;R$ 11,25;101,25;Sim;Cliente pediu nota
+31/03/2025;Loja Norte;Pilha;Utilidades;12;R$ 67,53;810,36;Não;
+29/07/2024;Loja Centro;Energético;Bebidas;8;R$ 23,56;188,48;Sim;
+22/06/2024;Loja Sul;Biscoito;Padaria;9;R$ 5,14;46,26;Sim;
+06/07/2024;Quiosque Praia;Pilha;Utilidades;7;R$ 17,18;120,26;Sim;
+20/01/2025;Loja Centro;Desinfetante;Limpeza;9;R$ 13,27;119,43;Sim;
+25/07/2024;Loja Centro;Iogurte;Frios;12;R$ 23,94;287,28;Sim;N/A
+26/03/2024;Quiosque Praia;Queijo;Frios;5;R$ 29,31;146,55;Sim;
+26/03/2025;Loja Centro;Iogurte;Frios;5;R$ 65,19;325,95;Sim;-
+25/04/2025;Loja Centro;Feijão;Mercearia;8;R$ 26,29;210,32;Sim;-
+05/09/2024;Loja Shopping;Desodorante;Higiene;12;R$ 13,93;167,16;Sim;
+22/04/2025;Quiosque Praia;Lâmpada;Utilidades;7;R$ 106,32;744,24;Sim;-
+03/07/2024;Loja Norte;Queijo;Frios;6;R$ 62,75;376,50;Não;N/A
+20/05/2025;Loja Norte;Tomate;Hortifruti;1;R$ 7,59;7,59;Sim;
+05/01/2024;Loja Centro;Maçã;Hortifruti;6;R$ 11,19;67,14;Sim;
+10/06/2025;Loja Centro;Pilha;Utilidades;10;R$ 79,90;799,00;Sim;
+19/08/2024;Quiosque Praia;Creme Dental;Higiene;4;R$ 47,47;189,88;Sim;
+21/02/2024;Loja Shopping;Queijo;Frios;3;R$ 67,31;201,93;Sim;N/A
+11/04/2024;Loja Shopping;Energético;Bebidas;2;R$ 17,66;35,32;Não;
+09/07/2024;Loja Sul;Presunto;Frios;9;R$ 65,45;589,05;Sim;Cliente pediu nota
+17/07/2024;Loja Centro;Refrigerante;Bebidas;8;R$ 17,73;141,84;Sim;Cliente pediu nota
+25/06/2024;Loja Centro;Cebola;Hortifruti;10;R$ 14,91;149,10;Sim;
+16/03/2024;Loja Shopping;Manteiga;Frios;2;R$ 67,76;135,52;Não;
+30/01/2025;Loja Sul;Desodorante;Higiene;8;R$ 23,82;190,56;Sim;
+18/05/2025;Loja Shopping;Refrigerante;Bebidas;2;R$ 19,86;39,72;Sim;
+01/08/2024;Loja Norte;Amaciante;Limpeza;10;R$ 8,83;88,30;Sim;
+02/02/2024;Loja Norte;Amaciante;Limpeza;9;R$ 18,24;164,16;Sim;
+27/04/2024;Loja Shopping;Amaciante;Limpeza;8;R$ 22,04;176,32;Não;
+25/10/2024;Loja Sul;Açúcar;Mercearia;1;R$ 10,63;10,63;Não;
+19/05/2025;Loja Sul;Energético;Bebidas;3;R$ 19,18;57,54;Sim;
+09/01/2025;Loja Centro;Manteiga;Frios;10;R$ 31,99;319,90;Sim;
+15/06/2025;Loja Centro;Água Mineral;Bebidas;5;R$ 20,56;102,80;Sim;
+31/10/2024;Loja Norte;Cebola;Hortifruti;12;R$ 13,69;164,28;Não;
+16/03/2025;Loja Norte;Suco;Bebidas;4;R$ 10,80;43,20;Sim;Cliente pediu nota
+23/05/2024;Loja Centro;Detergente;Limpeza;1;R$ 14,24;14,24;Sim;
+13/03/2025;Quiosque Praia;Biscoito;Padaria;5;R$ 15,23;76,15;Sim;-
+15/11/2024;Loja Norte;Macarrão;Mercearia;9;R$ 4,35;39,15;Sim;
+18/04/2024;Loja Norte;Energético;Bebidas;8;R$ 10,21;81,68;Sim;
+08/03/2024;Loja Sul;Suco;Bebidas;2;R$ 7,88;15,76;Sim;
+21/08/2024;Loja Centro;Maçã;Hortifruti;2;R$ 12,34;24,68;Sim;
+22/11/2024;Loja Norte;Açúcar;Mercearia;8;R$ 7,74;61,92;Não;
+17/05/2024;Loja Norte;Pão Francês;Padaria;12;R$ 10,80;129,60;Sim;
+26/02/2024;Loja Shopping;Queijo;Frios;10;R$ 33,82;338,20;Sim;
+22/06/2024;Loja Centro;Creme Dental;Higiene;6;R$ 14,41;86,46;Não;
+17/01/2024;Quiosque Praia;Detergente;Limpeza;2;R$ 28,84;57,68;Sim;
+24/11/2024;Loja Norte;Açúcar;Mercearia;9;R$ 35,93;323,37;Não;
+28/04/2024;Loja Norte;Desinfetante;Limpeza;1;R$ 23,04;23,04;Não;
+06/07/2024;Loja Shopping;Banana;Hortifruti;4;R$ 12,03;48,12;Sim;Cliente pediu nota
+20/06/2025;Loja Norte;Vassoura;Utilidades;5;R$ 30,57;152,85;Não;
+07/08/2024;Loja Centro;Energético;Bebidas;5;R$ 18,18;90,90;Sim;
+26/01/2024;Loja Shopping;Biscoito;Padaria;8;R$ 5,66;45,28;Sim;
+28/02/2025;Loja Centro;Esponja;Utilidades;11;R$ 18,18;199,98;Sim;
+01/03/2024;Loja Sul;Desodorante;Higiene;7;R$ 5,54;38,78;Não;
+03/11/2024;Loja Sul;Arroz;Mercearia;1;R$ 19,94;19,94;Sim;
+26/03/2025;Loja Centro;Shampoo;Higiene;10;R$ 28,11;281,10;Não;
+16/08/2024;Loja Shopping;Açúcar;Mercearia;5;R$ 3,46;17,30;Sim;
+10/06/2024;Loja Sul;Manteiga;Frios;8;R$ 12,89;103,12;Não;N/A
+02/05/2025;Loja Shopping;Creme Dental;Higiene;9;R$ 14,27;128,43;Sim;
+25/02/2024;Loja Centro;Cebola;Hortifruti;6;R$ 8,11;48,66;Sim;
+27/06/2024;Quiosque Praia;Esponja;Utilidades;5;R$ 101,87;509,35;Sim;
+05/03/2025;Loja Norte;Cerveja;Bebidas;11;R$ 5,13;56,43;Sim;
+28/03/2024;Loja Centro;Sabonete;Higiene;10;R$ 33,88;338,80;Sim;
+20/02/2025;Loja Norte;Shampoo;Higiene;2;R$ 19,90;39,80;Sim;
+05/02/2024;Quiosque Praia;Tomate;Hortifruti;9;R$ 14,42;129,78;Sim;
+05/04/2024;Loja Centro;Desinfetante;Limpeza;5;R$ 30,73;153,65;Sim;Cliente pediu nota
+16/10/2024;Loja Norte;Pilha;Utilidades;4;R$ 85,71;342,84;Sim;-
+21/09/2024;Quiosque Praia;Cerveja;Bebidas;4;R$ 14,42;57,68;Não;
+23/11/2024;Loja Centro;Refrigerante;Bebidas;12;R$ 15,82;189,84;Sim;
+14/08/2024;Loja Centro;Macarrão;Mercearia;5;R$ 38,62;193,10;Sim;N/A
+13/05/2024;Loja Shopping;Tomate;Hortifruti;11;R$ 12,99;142,89;Sim;
+07/02/2024;Loja Norte;Detergente;Limpeza;3;R$ 11,63;34,89;Sim;
+18/02/2025;Loja Shopping;Detergente;Limpeza;6;R$ 12,95;77,70;Não;
+16/04/2025;Quiosque Praia;Vassoura;Utilidades;12;R$ 59,14;709,68;Não;
+24/07/2024;Loja Shopping;Cebola;Hortifruti;3;R$ 9,95;29,85;Sim;
+09/05/2025;Loja Centro;Banana;Hortifruti;6;R$ 6,99;41,94;Sim;
+19/02/2024;Loja Centro;Iogurte;Frios;12;R$ 35,90;430,80;Sim;
+15/11/2024;Loja Centro;Shampoo;Higiene;3;R$ 8,89;26,67;Não;
+22/04/2025;Loja Sul;Refrigerante;Bebidas;11;R$ 11,29;124,19;Sim;Cliente pediu nota
+27/11/2024;Quiosque Praia;Café;Mercearia;10;R$ 37,79;377,90;Não;
+13/06/2024;Loja Shopping;Batata;Hortifruti;6;R$ 8,83;52,98;Sim;N/A
+16/03/2024;Quiosque Praia;Pão Francês;Padaria;4;R$ 1,42;5,68;Sim;Cliente pediu nota
+28/03/2024;Quiosque Praia;Bolo;Padaria;5;R$ 10,79;53,95;Sim;
+06/03/2025;Quiosque Praia;Água Mineral;Bebidas;3;R$ 20,97;62,91;Sim;
+18/01/2024;Loja Centro;Cebola;Hortifruti;1;R$ 12,53;12,53;Sim;
+20/04/2024;Loja Centro;Água Mineral;Bebidas;4;R$ 10,75;43,00;Não;N/A
+01/09/2024;Loja Shopping;Biscoito;Padaria;6;R$ 10,07;60,42;Sim;
+22/12/2024;Loja Sul;Suco;Bebidas;2;R$ 4,99;9,98;Não;
+01/12/2024;Loja Shopping;Torrada;Padaria;1;R$ 10,03;10,03;Sim;
+05/07/2024;Loja Centro;Vassoura;Utilidades;1;R$ 98,56;98,56;Não;
+27/05/2025;Loja Norte;Feijão;Mercearia;8;R$ 30,72;245,76;Não;
+13/02/2025;Loja Sul;Óleo;Mercearia;3;R$ 33,39;100,17;Sim;N/A
+09/01/2024;Loja Centro;Cerveja;Bebidas;3;R$ 9,16;27,48;Sim;
+11/02/2025;Quiosque Praia;Amaciante;Limpeza;3;R$ 13,61;40,83;Sim;Cliente pediu nota
+04/03/2024;Loja Shopping;Tomate;Hortifruti;1;R$ 9,76;9,76;Sim;
+28/06/2024;Loja Shopping;Tomate;Hortifruti;12;R$ 3,20;38,40;Não;N/A
+21/06/2024;Quiosque Praia;Feijão;Mercearia;5;R$ 26,40;132,00;Sim;
+09/04/2024;Loja Norte;Cebola;Hortifruti;7;R$ 5,38;37,66;Sim;
+22/02/2025;Loja Sul;Shampoo;Higiene;8;R$ 13,77;110,16;Sim;
+06/05/2025;Quiosque Praia;Torrada;Padaria;10;R$ 6,38;63,80;Sim;Cliente pediu nota
+22/04/2025;Loja Norte;Esponja;Utilidades;8;R$ 106,84;854,72;Não;
+05/01/2025;Loja Sul;Queijo;Frios;6;R$ 31,37;188,22;Sim;
+15/02/2025;Quiosque Praia;Torrada;Padaria;6;R$ 19,83;118,98;Não;
+27/04/2025;Loja Shopping;Iogurte;Frios;6;R$ 58,26;349,56;Sim;
+22/04/2025;Loja Shopping;Suco;Bebidas;2;R$ 11,15;22,30;Sim;
+02/02/2025;Loja Norte;Sabão em Pó;Limpeza;9;R$ 19,04;171,36;Sim;Cliente pediu nota
+24/10/2024;Loja Shopping;Presunto;Frios;6;R$ 45,24;271,44;Não;
+02/05/2024;Loja Norte;Sabonete;Higiene;10;R$ 23,56;235,60;Sim;
+07/06/2025;Loja Norte;Pilha;Utilidades;7;R$ 99,57;696,99;Não;N/A
+25/01/2024;Loja Centro;Bolo;Padaria;2;R$ 17,98;35,96;Sim;Cliente pediu nota
+09/12/2024;Loja Sul;Macarrão;Mercearia;5;R$ 4,28;21,40;Sim;
+04/06/2025;Loja Norte;Pilha;Utilidades;9;R$ 38,05;342,45;Não;
+06/12/2024;Loja Sul;Pilha;Utilidades;10;R$ 101,53;1.015,30;Não;
+26/01/2025;Loja Norte;Desinfetante;Limpeza;2;R$ 9,90;19,80;Sim;
+01/12/2024;Loja Centro;Tomate;Hortifruti;1;R$ 3,31;3,31;Sim;N/A
+20/03/2025;Loja Shopping;Desodorante;Higiene;11;R$ 31,28;344,08;Sim;
+21/12/2024;Loja Shopping;Açúcar;Mercearia;8;R$ 24,56;196,48;Sim;
+20/02/2024;Quiosque Praia;Esponja;Utilidades;1;R$ 89,90;89,90;Sim;
+27/05/2024;Loja Centro;Manteiga;Frios;1;R$ 38,02;38,02;Não;-
+17/01/2025;Loja Norte;Biscoito;Padaria;5;R$ 19,11;95,55;Não;
+26/11/2024;Loja Sul;Sabonete;Higiene;9;R$ 7,87;70,83;Não;
+14/05/2025;Quiosque Praia;Feijão;Mercearia;12;R$ 28,79;345,48;Não;
+28/01/2024;Loja Norte;Energético;Bebidas;8;R$ 20,92;167,36;Sim;-
+05/06/2025;Loja Centro;Desinfetante;Limpeza;1;R$ 26,97;26,97;Não;
+19/05/2025;Loja Sul;Água Mineral;Bebidas;7;R$ 11,63;81,41;Sim;-
+26/04/2025;Quiosque Praia;Café;Mercearia;6;R$ 17,39;104,34;Sim;
+24/03/2024;Loja Norte;Cebola;Hortifruti;1;R$ 7,71;7,71;Sim;
+30/12/2024;Loja Norte;Cebola;Hortifruti;6;R$ 3,55;21,30;Sim;
+25/06/2024;Loja Centro;Maçã;Hortifruti;5;R$ 8,42;42,10;Sim;Cliente pediu nota
+16/07/2024;Loja Norte;Energético;Bebidas;1;R$ 24,52;24,52;Sim;
+27/11/2024;Loja Centro;Energético;Bebidas;2;R$ 19,29;38,58;Sim;-
+06/02/2024;Loja Sul;Sabão em Pó;Limpeza;10;R$ 19,31;193,10;Sim;
+22/10/2024;Quiosque Praia;Shampoo;Higiene;12;R$ 48,57;582,84;Sim;
+30/04/2024;Quiosque Praia;Água Mineral;Bebidas;12;R$ 19,65;235,80;Sim;
+20/08/2024;Loja Sul;Lâmpada;Utilidades;5;R$ 68,45;342,25;Sim;
+13/03/2024;Loja Norte;Biscoito;Padaria;11;R$ 10,46;115,06;Sim;
+12/12/2024;Loja Sul;Esponja;Utilidades;8;R$ 89,74;717,92;Não;Cliente pediu nota
+03/04/2024;Loja Shopping;Amaciante;Limpeza;6;R$ 34,63;207,78;Sim;
+20/03/2025;Loja Shopping;Café;Mercearia;5;R$ 15,91;79,55;Sim;
+14/10/2024;Loja Norte;Biscoito;Padaria;11;R$ 9,31;102,41;Sim;Cliente pediu nota
+17/08/2024;Loja Norte;Lâmpada;Utilidades;5;R$ 70,01;350,05;Sim;
+29/01/2025;Loja Shopping;Cerveja;Bebidas;12;R$ 14,45;173,40;Sim;
+14/06/2024;Loja Norte;Presunto;Frios;5;R$ 25,15;125,75;Sim;
+10/01/2025;Loja Norte;Creme Dental;Higiene;2;R$ 40,99;81,98;Sim;
+19/02/2025;Loja Centro;Cerveja;Bebidas;6;R$ 5,63;33,78;Sim;
+26/05/2024;Loja Centro;Presunto;Frios;10;R$ 22,58;225,80;Não;
+11/03/2025;Loja Norte;Iogurte;Frios;11;R$ 65,15;716,65;Sim;
+20/11/2024;Loja Norte;Batata;Hortifruti;7;R$ 8,68;60,76;Sim;
+28/07/2024;Loja Centro;Shampoo;Higiene;1;R$ 14,35;14,35;Sim;Cliente pediu nota
+03/12/2024;Loja Norte;Lâmpada;Utilidades;7;R$ 106,15;743,05;Não;N/A
+18/04/2025;Loja Centro;Pilha;Utilidades;9;R$ 32,15;289,35;Sim;
+03/03/2025;Loja Sul;Biscoito;Padaria;4;R$ 2,90;11,60;Sim;N/A
+09/01/2024;Loja Norte;Lâmpada;Utilidades;4;R$ 104,96;419,84;Sim;
+17/03/2024;Loja Norte;Biscoito;Padaria;4;R$ 19,33;77,32;Sim;
+14/11/2024;Quiosque Praia;Café;Mercearia;10;R$ 31,55;315,50;Sim;
+26/11/2024;Quiosque Praia;Batata;Hortifruti;8;R$ 3,51;28,08;Sim;
+10/11/2024;Quiosque Praia;Presunto;Frios;6;R$ 16,58;99,48;Não;
+07/06/2025;Quiosque Praia;Amaciante;Limpeza;3;R$ 7,08;21,24;Sim;N/A
+01/01/2024;Loja Centro;Energético;Bebidas;6;R$ 6,83;40,98;Sim;
+07/06/2024;Quiosque Praia;Desinfetante;Limpeza;6;R$ 15,65;93,90;Não;
+29/03/2025;Quiosque Praia;Shampoo;Higiene;4;R$ 15,67;62,68;Sim;
+23/05/2025;Loja Shopping;Pão Francês;Padaria;8;R$ 12,20;97,60;Não;
+29/01/2024;Loja Shopping;Shampoo;Higiene;7;R$ 24,85;173,95;Sim;
+31/01/2024;Loja Norte;Detergente;Limpeza;4;R$ 18,24;72,96;Sim;
+08/08/2024;Loja Shopping;Creme Dental;Higiene;8;R$ 22,21;177,68;Sim;
+10/12/2024;Loja Shopping;Manteiga;Frios;8;R$ 9,50;76,00;Sim;N/A
+12/11/2024;Loja Sul;Desodorante;Higiene;3;R$ 31,72;95,16;Não;
+24/10/2024;Quiosque Praia;Creme Dental;Higiene;9;R$ 36,43;327,87;Não;
+01/12/2024;Loja Norte;Sabão em Pó;Limpeza;7;R$ 13,63;95,41;Não;
+31/03/2024;Loja Shopping;Energético;Bebidas;4;R$ 11,64;46,56;Sim;-
+24/02/2025;Loja Centro;Creme Dental;Higiene;2;R$ 42,40;84,80;Não;
+08/03/2024;Loja Shopping;Pão Francês;Padaria;9;R$ 5,74;51,66;Sim;-
+20/01/2024;Loja Sul;Bolo;Padaria;2;R$ 16,35;32,70;Não;
+26/06/2024;Quiosque Praia;Vassoura;Utilidades;5;R$ 15,72;78,60;Não;
+18/06/2024;Loja Shopping;Cebola;Hortifruti;3;R$ 6,33;18,99;Sim;
+04/10/2024;Loja Shopping;Torrada;Padaria;5;R$ 8,04;40,20;Sim;N/A
+21/03/2025;Loja Centro;Biscoito;Padaria;3;R$ 19,54;58,62;Sim;
+01/11/2024;Loja Sul;Pão Francês;Padaria;1;R$ 12,48;12,48;Sim;
+23/04/2024;Loja Shopping;Creme Dental;Higiene;4;R$ 25,79;103,16;Não;
+02/06/2024;Loja Sul;Vassoura;Utilidades;9;R$ 101,17;910,53;Não;N/A
+22/01/2025;Loja Norte;Pão Francês;Padaria;12;R$ 2,95;35,40;Sim;
+03/04/2025;Quiosque Praia;Detergente;Limpeza;4;R$ 11,69;46,76;Sim;N/A
+13/10/2024;Loja Norte;Refrigerante;Bebidas;9;R$ 22,64;203,76;Não;
+20/05/2024;Loja Shopping;Iogurte;Frios;5;R$ 55,42;277,10;Não;
+02/05/2024;Loja Centro;Energético;Bebidas;5;R$ 20,86;104,30;Sim;
+25/01/2024;Loja Norte;Banana;Hortifruti;9;R$ 5,99;53,91;Sim;
+23/01/2025;Loja Norte;Banana;Hortifruti;4;R$ 4,12;16,48;Sim;
+21/01/2025;Loja Shopping;Amaciante;Limpeza;9;R$ 16,92;152,28;Sim;
+24/10/2024;Loja Shopping;Creme Dental;Higiene;11;R$ 37,29;410,19;Sim;-
+09/05/2025;Loja Centro;Café;Mercearia;1;R$ 26,75;26,75;Sim;
+18/04/2024;Loja Norte;Desinfetante;Limpeza;3;R$ 32,41;97,23;Sim;
+10/11/2024;Loja Norte;Vassoura;Utilidades;10;R$ 97,56;975,60;Sim;
+21/08/2024;Quiosque Praia;Sabão em Pó;Limpeza;9;R$ 18,27;164,43;Sim;
+13/05/2025;Loja Norte;Pão Francês;Padaria;10;R$ 17,51;175,10;Não;
+15/12/2024;Loja Shopping;Cerveja;Bebidas;8;R$ 7,55;60,40;Sim;
+15/01/2025;Loja Norte;Bolo;Padaria;11;R$ 4,98;54,78;Sim;
+11/03/2025;Loja Shopping;Suco;Bebidas;11;R$ 20,74;228,14;Sim;
+28/02/2025;Quiosque Praia;Café;Mercearia;2;R$ 6,80;13,60;Não;
+18/03/2024;Loja Shopping;Sabonete;Higiene;5;R$ 40,53;202,65;Não;
+11/04/2025;Loja Centro;Pão Francês;Padaria;8;R$ 7,68;61,44;Sim;N/A
+06/12/2024;Quiosque Praia;Suco;Bebidas;9;R$ 21,90;197,10;Sim;
+26/10/2024;Loja Norte;Queijo;Frios;1;R$ 66,85;66,85;Sim;
+18/03/2024;Loja Centro;Shampoo;Higiene;8;R$ 49,53;396,24;Não;
+10/07/2024;Loja Sul;Pão Francês;Padaria;2;R$ 9,34;18,68;Não;
+28/03/2024;Loja Norte;Macarrão;Mercearia;7;R$ 31,07;217,49;Sim;
+28/09/2024;Loja Centro;Vassoura;Utilidades;12;R$ 14,72;176,64;Não;
+20/12/2024;Loja Sul;Presunto;Frios;4;R$ 17,49;69,96;Não;
+26/02/2025;Loja Sul;Arroz;Mercearia;2;R$ 31,55;63,10;Sim;
+27/12/2024;Loja Sul;Pão Francês;Padaria;1;R$ 18,85;18,85;Sim;N/A
+04/07/2024;Loja Centro;Creme Dental;Higiene;2;R$ 22,08;44,16;Sim;N/A
+11/03/2025;Loja Sul;Suco;Bebidas;4;R$ 13,22;52,88;Não;
+20/04/2024;Loja Shopping;Bolo;Padaria;9;R$ 17,63;158,67;Sim;
+28/05/2024;Loja Centro;Detergente;Limpeza;1;R$ 13,13;13,13;Não;
+29/01/2025;Loja Sul;Sabonete;Higiene;3;R$ 14,48;43,44;Sim;
+01/06/2025;Loja Centro;Manteiga;Frios;1;R$ 52,71;52,71;Sim;
+12/07/2024;Loja Sul;Biscoito;Padaria;1;R$ 3,77;3,77;Sim;Cliente pediu nota
+28/01/2024;Loja Sul;Presunto;Frios;3;R$ 34,46;103,38;Sim;Cliente pediu nota
+04/02/2025;Loja Sul;Shampoo;Higiene;10;R$ 29,64;296,40;Sim;Cliente pediu nota
+24/01/2025;Loja Shopping;Biscoito;Padaria;9;R$ 17,78;160,02;Sim;N/A
+30/07/2024;Loja Shopping;Sabonete;Higiene;11;R$ 30,52;335,72;Sim;
+22/05/2024;Quiosque Praia;Suco;Bebidas;9;R$ 11,98;107,82;Sim;
+01/05/2024;Loja Shopping;Batata;Hortifruti;6;R$ 12,12;72,72;Sim;
+03/04/2025;Loja Shopping;Lâmpada;Utilidades;3;R$ 96,83;290,49;Sim;
+20/08/2024;Quiosque Praia;Batata;Hortifruti;7;R$ 3,71;25,97;Não;
+28/02/2025;Quiosque Praia;Óleo;Mercearia;9;R$ 23,82;214,38;Sim;N/A
+20/08/2024;Loja Centro;Batata;Hortifruti;1;R$ 7,03;7,03;Sim;
+20/11/2024;Loja Norte;Maçã;Hortifruti;4;R$ 5,12;20,48;Sim;
+22/09/2024;Loja Sul;Tomate;Hortifruti;7;R$ 14,29;100,03;Sim;
+30/12/2024;Loja Norte;Maçã;Hortifruti;5;R$ 11,37;56,85;Sim;
+31/12/2024;Quiosque Praia;Vassoura;Utilidades;8;R$ 90,13;721,04;Não;
+29/02/2024;Loja Shopping;Vassoura;Utilidades;12;R$ 50,25;603,00;Não;
+02/08/2024;Quiosque Praia;Vassoura;Utilidades;12;R$ 117,61;1.411,32;Sim;
+24/06/2025;Loja Norte;Manteiga;Frios;6;R$ 9,79;58,74;Não;
+15/11/2024;Loja Centro;Shampoo;Higiene;8;R$ 37,12;296,96;Sim;Cliente pediu nota
+01/12/2024;Loja Norte;Batata;Hortifruti;1;R$ 4,47;4,47;Sim;
+14/03/2024;Quiosque Praia;Torrada;Padaria;9;R$ 14,16;127,44;Sim;
+11/05/2025;Quiosque Praia;Presunto;Frios;12;R$ 47,84;574,08;Não;
+09/05/2024;Loja Sul;Shampoo;Higiene;6;R$ 20,90;125,40;Não;
+08/02/2025;Loja Centro;Esponja;Utilidades;10;R$ 110,88;1.108,80;Não;
+12/05/2025;Loja Sul;Torrada;Padaria;5;R$ 3,95;19,75;Sim;
+19/05/2024;Loja Centro;Biscoito;Padaria;2;R$ 12,74;25,48;Sim;-
+09/06/2025;Quiosque Praia;Detergente;Limpeza;8;R$ 10,35;82,80;Não;-
+29/08/2024;Loja Norte;Desodorante;Higiene;4;R$ 43,93;175,72;Sim;
+03/05/2025;Loja Shopping;Tomate;Hortifruti;9;R$ 9,66;86,94;Não;
+29/01/2025;Loja Shopping;Queijo;Frios;1;R$ 11,37;11,37;Sim;-
+14/04/2025;Loja Centro;Lâmpada;Utilidades;2;R$ 49,77;99,54;Sim;
+18/07/2024;Loja Shopping;Presunto;Frios;10;R$ 61,18;611,80;Sim;Cliente pediu nota
+17/09/2024;Loja Norte;Creme Dental;Higiene;6;R$ 43,51;261,06;Sim;
+06/10/2024;Quiosque Praia;Cebola;Hortifruti;4;R$ 7,52;30,08;Sim;
+16/08/2024;Loja Centro;Pilha;Utilidades;9;R$ 103,04;927,36;Não;N/A
+15/11/2024;Loja Centro;Manteiga;Frios;2;R$ 66,29;132,58;Sim;Cliente pediu nota
+19/08/2024;Loja Centro;Esponja;Utilidades;7;R$ 72,90;510,30;Sim;
+07/01/2024;Loja Shopping;Desinfetante;Limpeza;5;R$ 33,92;169,60;Sim;
+21/06/2024;Loja Norte;Torrada;Padaria;8;R$ 1,04;8,32;Sim;
+19/02/2024;Loja Shopping;Cerveja;Bebidas;11;R$ 15,96;175,56;Não;
+27/05/2024;Loja Shopping;Refrigerante;Bebidas;10;R$ 11,09;110,90;Sim;N/A
+08/01/2025;Loja Shopping;Torrada;Padaria;10;R$ 16,08;160,80;Não;Cliente pediu nota
+07/05/2024;Quiosque Praia;Sabão em Pó;Limpeza;6;R$ 11,40;68,40;Sim;
+07/07/2024;Quiosque Praia;Detergente;Limpeza;9;R$ 20,71;186,39;Sim;
+28/11/2024;Loja Shopping;Shampoo;Higiene;11;R$ 20,83;229,13;Sim;
+16/10/2024;Quiosque Praia;Shampoo;Higiene;5;R$ 48,21;241,05;Sim;-
+30/09/2024;Loja Shopping;Detergente;Limpeza;10;R$ 20,57;205,70;Não;
+24/08/2024;Loja Centro;Refrigerante;Bebidas;9;R$ 16,92;152,28;Não;
+07/06/2025;Loja Sul;Maçã;Hortifruti;3;R$ 12,26;36,78;Sim;
+13/05/2025;Loja Norte;Banana;Hortifruti;4;R$ 7,80;31,20;Não;N/A
+19/05/2025;Loja Shopping;Bolo;Padaria;1;R$ 12,43;12,43;Sim;Cliente pediu nota
+09/08/2024;Quiosque Praia;Detergente;Limpeza;7;R$ 13,84;96,88;Não;Cliente pediu nota
+31/03/2024;Loja Shopping;Banana;Hortifruti;11;R$ 9,42;103,62;Sim;
+27/05/2024;Loja Sul;Cebola;Hortifruti;8;R$ 11,52;92,16;Sim;Cliente pediu nota
+20/08/2024;Loja Norte;Shampoo;Higiene;10;R$ 13,56;135,60;Sim;-
+27/05/2024;Loja Centro;Bolo;Padaria;10;R$ 18,54;185,40;Sim;
+05/02/2024;Loja Sul;Banana;Hortifruti;12;R$ 14,52;174,24;Não;Cliente pediu nota
+20/10/2024;Loja Norte;Lâmpada;Utilidades;5;R$ 52,17;260,85;Sim;
+24/03/2025;Quiosque Praia;Iogurte;Frios;2;R$ 54,74;109,48;Sim;
+04/01/2025;Loja Sul;Desodorante;Higiene;10;R$ 21,50;215,00;Não;
+07/02/2025;Quiosque Praia;Feijão;Mercearia;11;R$ 32,85;361,35;Sim;
+12/05/2024;Loja Sul;Desinfetante;Limpeza;5;R$ 27,12;135,60;Sim;
+18/12/2024;Loja Sul;Suco;Bebidas;7;R$ 6,21;43,47;Sim;
+14/05/2024;Quiosque Praia;Iogurte;Frios;11;R$ 39,33;432,63;Sim;
+03/04/2025;Quiosque Praia;Batata;Hortifruti;8;R$ 3,25;26,00;Sim;
+09/03/2025;Loja Norte;Creme Dental;Higiene;9;R$ 25,91;233,19;Não;
+28/03/2025;Loja Centro;Creme Dental;Higiene;4;R$ 28,70;114,80;Sim;N/A
+05/01/2025;Loja Centro;Esponja;Utilidades;10;R$ 109,71;1.097,10;Sim;
+15/02/2024;Loja Norte;Água Mineral;Bebidas;4;R$ 14,62;58,48;Sim;
+31/01/2025;Loja Sul;Desinfetante;Limpeza;2;R$ 24,87;49,74;Não;
+12/08/2024;Loja Centro;Café;Mercearia;7;R$ 36,41;254,87;Sim;
+05/06/2025;Loja Shopping;Sabão em Pó;Limpeza;6;R$ 20,88;125,28;Não;
+06/09/2024;Loja Sul;Desodorante;Higiene;10;R$ 49,42;494,20;Sim;
+04/02/2025;Loja Sul;Arroz;Mercearia;11;R$ 19,49;214,39;Não;
+26/07/2024;Quiosque Praia;Desodorante;Higiene;3;R$ 13,60;40,80;Sim;
+30/07/2024;Loja Shopping;Amaciante;Limpeza;10;R$ 10,44;104,40;Não;
+23/03/2025;Quiosque Praia;Sabonete;Higiene;11;R$ 35,88;394,68;Não;N/A
+27/09/2024;Loja Shopping;Detergente;Limpeza;9;R$ 28,84;259,56;Não;
+25/03/2024;Loja Shopping;Esponja;Utilidades;6;R$ 105,37;632,22;Sim;
+06/04/2024;Loja Centro;Vassoura;Utilidades;10;R$ 99,95;999,50;Sim;
+29/11/2024;Quiosque Praia;Desinfetante;Limpeza;9;R$ 13,30;119,70;Não;
+22/10/2024;Quiosque Praia;Arroz;Mercearia;3;R$ 31,06;93,18;Não;
+20/05/2024;Loja Sul;Açúcar;Mercearia;10;R$ 16,93;169,30;Sim;
+19/06/2025;Loja Sul;Cebola;Hortifruti;8;R$ 9,44;75,52;Sim;N/A
+20/04/2024;Loja Shopping;Desodorante;Higiene;5;R$ 38,23;191,15;Sim;
+24/07/2024;Loja Norte;Cebola;Hortifruti;9;R$ 8,66;77,94;Sim;
+28/01/2025;Loja Sul;Desinfetante;Limpeza;11;R$ 9,09;99,99;Sim;
+29/03/2024;Quiosque Praia;Pão Francês;Padaria;7;R$ 5,91;41,37;Sim;
+10/03/2024;Quiosque Praia;Refrigerante;Bebidas;7;R$ 22,30;156,10;Sim;
+14/06/2025;Loja Sul;Maçã;Hortifruti;3;R$ 10,14;30,42;Sim;
+18/10/2024;Loja Sul;Tomate;Hortifruti;1;R$ 8,59;8,59;Não;
+05/01/2024;Loja Centro;Desinfetante;Limpeza;3;R$ 26,19;78,57;Sim;
+21/02/2024;Loja Norte;Banana;Hortifruti;2;R$ 13,39;26,78;Sim;
+03/07/2024;Loja Norte;Sabonete;Higiene;11;R$ 34,82;383,02;Sim;
+07/10/2024;Loja Norte;Macarrão;Mercearia;6;R$ 28,91;173,46;Sim;
+14/06/2025;Loja Norte;Sabonete;Higiene;5;R$ 11,63;58,15;Sim;
+16/01/2025;Quiosque Praia;Desinfetante;Limpeza;5;R$ 6,55;32,75;Não;
+08/02/2024;Loja Centro;Cerveja;Bebidas;11;R$ 8,61;94,71;Sim;
+01/04/2025;Loja Sul;Água Mineral;Bebidas;11;R$ 13,06;143,66;Não;
+12/01/2024;Loja Shopping;Amaciante;Limpeza;7;R$ 33,89;237,23;Sim;
+19/06/2025;Loja Centro;Torrada;Padaria;11;R$ 15,30;168,30;Sim;
+25/08/2024;Loja Shopping;Shampoo;Higiene;4;R$ 13,30;53,20;Não;
+29/11/2024;Quiosque Praia;Presunto;Frios;4;R$ 18,46;73,84;Sim;Cliente pediu nota
+20/07/2024;Loja Sul;Tomate;Hortifruti;6;R$ 9,61;57,66;Sim;
+17/10/2024;Loja Sul;Esponja;Utilidades;4;R$ 68,03;272,12;Sim;
+21/01/2025;Loja Norte;Torrada;Padaria;12;R$ 10,84;130,08;Sim;-
+11/03/2025;Loja Shopping;Vassoura;Utilidades;12;R$ 52,18;626,16;Não;
+23/11/2024;Loja Shopping;Banana;Hortifruti;11;R$ 8,10;89,10;Não;
+30/10/2024;Quiosque Praia;Maçã;Hortifruti;7;R$ 8,15;57,05;Sim;
+31/08/2024;Loja Norte;Cebola;Hortifruti;12;R$ 3,75;45,00;Sim;N/A
+26/01/2024;Loja Sul;Sabão em Pó;Limpeza;10;R$ 34,28;342,80;Sim;
+08/02/2024;Loja Shopping;Sabão em Pó;Limpeza;6;R$ 16,83;100,98;Não;
+14/08/2024;Loja Sul;Cerveja;Bebidas;5;R$ 17,69;88,45;Sim;
+29/01/2024;Loja Norte;Shampoo;Higiene;12;R$ 6,86;82,32;Sim;
+08/05/2025;Loja Centro;Sabão em Pó;Limpeza;3;R$ 6,12;18,36;Sim;N/A
+25/02/2024;Loja Sul;Pão Francês;Padaria;10;R$ 2,36;23,60;Não;
+23/08/2024;Loja Shopping;Lâmpada;Utilidades;7;R$ 23,67;165,69;Não;
+14/02/2024;Quiosque Praia;Tomate;Hortifruti;11;R$ 14,48;159,28;Sim;N/A
+29/03/2024;Quiosque Praia;Refrigerante;Bebidas;12;R$ 18,04;216,48;Sim;
+07/02/2025;Loja Shopping;Esponja;Utilidades;5;R$ 116,91;584,55;Sim;
+09/01/2025;Loja Centro;Desinfetante;Limpeza;8;R$ 9,48;75,84;Sim;
+08/01/2025;Quiosque Praia;Cerveja;Bebidas;3;R$ 5,79;17,37;Sim;
+31/12/2024;Loja Shopping;Sabonete;Higiene;1;R$ 41,82;41,82;Sim;N/A
+19/09/2024;Loja Norte;Pão Francês;Padaria;8;R$ 12,99;103,92;Sim;
+04/10/2024;Loja Sul;Pilha;Utilidades;10;R$ 90,38;903,80;Sim;
+27/12/2024;Quiosque Praia;Desinfetante;Limpeza;1;R$ 6,59;6,59;Sim;
+05/02/2024;Loja Norte;Batata;Hortifruti;7;R$ 14,47;101,29;Não;
+24/10/2024;Loja Sul;Desinfetante;Limpeza;7;R$ 15,61;109,27;Não;
+10/08/2024;Loja Norte;Arroz;Mercearia;6;R$ 15,95;95,70;Sim;N/A
+23/02/2025;Loja Shopping;Creme Dental;Higiene;12;R$ 14,17;170,04;Sim;
+03/02/2025;Loja Sul;Queijo;Frios;9;R$ 55,50;499,50;Sim;
+22/06/2024;Quiosque Praia;Vassoura;Utilidades;10;R$ 16,13;161,30;Sim;
+19/02/2024;Loja Sul;Shampoo;Higiene;10;R$ 15,54;155,40;Sim;
+18/04/2025;Loja Centro;Macarrão;Mercearia;5;R$ 35,74;178,70;Sim;-
+08/02/2024;Loja Centro;Batata;Hortifruti;3;R$ 4,08;12,24;Não;N/A
+28/03/2024;Loja Sul;Energético;Bebidas;11;R$ 20,19;222,09;Sim;
+12/12/2024;Loja Norte;Sabão em Pó;Limpeza;7;R$ 29,23;204,61;Sim;
+04/05/2025;Loja Shopping;Maçã;Hortifruti;9;R$ 9,38;84,42;Não;
+07/03/2025;Loja Sul;Pilha;Utilidades;4;R$ 91,87;367,48;Sim;
+13/07/2024;Loja Sul;Pão Francês;Padaria;4;R$ 15,74;62,96;Sim;
+11/01/2024;Loja Centro;Creme Dental;Higiene;5;R$ 44,66;223,30;Sim;
+11/03/2025;Loja Centro;Vassoura;Utilidades;12;R$ 17,46;209,52;Sim;
+14/11/2024;Loja Shopping;Biscoito;Padaria;6;R$ 14,71;88,26;Sim;
+06/04/2025;Loja Centro;Banana;Hortifruti;3;R$ 6,78;20,34;Sim;
+21/03/2025;Loja Centro;Detergente;Limpeza;9;R$ 10,49;94,41;Sim;
+29/02/2024;Loja Norte;Batata;Hortifruti;1;R$ 6,86;6,86;Não;Cliente pediu nota
+25/04/2025;Loja Norte;Detergente;Limpeza;5;R$ 10,78;53,90;Sim;
+08/08/2024;Loja Sul;Lâmpada;Utilidades;6;R$ 14,51;87,06;Não;-
+31/01/2024;Loja Shopping;Pão Francês;Padaria;4;R$ 7,51;30,04;Sim;
+31/07/2024;Loja Sul;Tomate;Hortifruti;6;R$ 13,63;81,78;Sim;
+21/07/2024;Quiosque Praia;Refrigerante;Bebidas;12;R$ 14,03;168,36;Sim;
+23/04/2024;Loja Sul;Banana;Hortifruti;5;R$ 4,00;20,00;Sim;
+16/07/2024;Loja Shopping;Torrada;Padaria;9;R$ 13,19;118,71;Sim;-
+03/05/2024;Quiosque Praia;Manteiga;Frios;3;R$ 16,62;49,86;Sim;
+30/03/2025;Loja Norte;Amaciante;Limpeza;10;R$ 15,77;157,70;Sim;
+20/03/2025;Loja Norte;Pilha;Utilidades;1;R$ 29,48;29,48;Sim;
+15/05/2025;Loja Norte;Amaciante;Limpeza;12;R$ 12,74;152,88;Sim;Cliente pediu nota
+10/05/2024;Loja Sul;Cerveja;Bebidas;11;R$ 5,63;61,93;Sim;
+21/11/2024;Loja Shopping;Torrada;Padaria;4;R$ 7,74;30,96;Sim;
+02/12/2024;Loja Sul;Açúcar;Mercearia;8;R$ 8,82;70,56;Sim;
+12/06/2024;Quiosque Praia;Biscoito;Padaria;3;R$ 8,87;26,61;Sim;
+16/05/2024;Loja Shopping;Macarrão;Mercearia;7;R$ 8,46;59,22;Sim;
+13/12/2024;Quiosque Praia;Presunto;Frios;5;R$ 21,93;109,65;Sim;
+16/01/2025;Loja Sul;Esponja;Utilidades;2;R$ 60,95;121,90;Sim;
+01/05/2024;Loja Sul;Desinfetante;Limpeza;2;R$ 14,75;29,50;Não;
+25/10/2024;Loja Shopping;Amaciante;Limpeza;5;R$ 32,94;164,70;Sim;-
+28/04/2025;Loja Shopping;Sabão em Pó;Limpeza;2;R$ 26,21;52,42;Não;
+03/04/2025;Loja Shopping;Amaciante;Limpeza;1;R$ 22,24;22,24;Sim;
+30/11/2024;Quiosque Praia;Sabão em Pó;Limpeza;9;R$ 25,75;231,75;Sim;
+05/01/2024;Loja Norte;Batata;Hortifruti;4;R$ 7,05;28,20;Sim;
+23/01/2024;Loja Norte;Macarrão;Mercearia;7;R$ 10,00;70,00;Não;
+11/02/2025;Loja Norte;Vassoura;Utilidades;4;R$ 91,83;367,32;Sim;
+20/12/2024;Loja Shopping;Desinfetante;Limpeza;6;R$ 24,51;147,06;Sim;-
+03/04/2024;Loja Centro;Pilha;Utilidades;7;R$ 79,51;556,57;Sim;
+28/09/2024;Loja Shopping;Açúcar;Mercearia;1;R$ 24,87;24,87;Sim;
+06/03/2024;Loja Centro;Refrigerante;Bebidas;5;R$ 22,99;114,95;Sim;
+15/01/2024;Loja Norte;Esponja;Utilidades;4;R$ 35,97;143,88;Não;
+18/12/2024;Quiosque Praia;Manteiga;Frios;10;R$ 18,21;182,10;Sim;
+02/01/2025;Loja Centro;Café;Mercearia;4;R$ 9,44;37,76;Sim;
+01/10/2024;Loja Centro;Bolo;Padaria;9;R$ 11,39;102,51;Não;
+21/01/2025;Quiosque Praia;Presunto;Frios;6;R$ 48,65;291,90;Sim;
+15/02/2024;Loja Norte;Iogurte;Frios;8;R$ 58,97;471,76;Não;
+25/04/2024;Quiosque Praia;Presunto;Frios;5;R$ 62,91;314,55;Sim;-
+05/02/2024;Loja Centro;Torrada;Padaria;11;R$ 4,62;50,82;Não;
+21/12/2024;Quiosque Praia;Refrigerante;Bebidas;10;R$ 16,62;166,20;Sim;N/A
+11/01/2025;Loja Centro;Biscoito;Padaria;9;R$ 4,94;44,46;Sim;
+01/10/2024;Loja Shopping;Água Mineral;Bebidas;8;R$ 14,37;114,96;Não;
+05/06/2024;Loja Shopping;Amaciante;Limpeza;12;R$ 31,67;380,04;Sim;
+08/03/2024;Loja Shopping;Desodorante;Higiene;1;R$ 42,56;42,56;Sim;-
+17/12/2024;Loja Shopping;Manteiga;Frios;8;R$ 52,14;417,12;Sim;
+04/05/2025;Loja Shopping;Biscoito;Padaria;5;R$ 19,01;95,05;Sim;
+20/02/2024;Loja Norte;Desodorante;Higiene;9;R$ 18,78;169,02;Sim;
+03/11/2024;Loja Centro;Lâmpada;Utilidades;3;R$ 109,64;328,92;Sim;
+11/08/2024;Loja Shopping;Banana;Hortifruti;10;R$ 11,90;119,00;Sim;Cliente pediu nota
+16/05/2025;Loja Sul;Vassoura;Utilidades;6;R$ 67,76;406,56;Sim;
+06/07/2024;Loja Sul;Sabonete;Higiene;2;R$ 4,25;8,50;Sim;
+31/01/2025;Loja Shopping;Amaciante;Limpeza;9;R$ 17,64;158,76;Sim;
+02/06/2025;Loja Shopping;Esponja;Utilidades;11;R$ 119,71;1.316,81;Não;N/A
+15/04/2024;Loja Centro;Detergente;Limpeza;4;R$ 29,27;117,08;Não;
+10/08/2024;Loja Shopping;Queijo;Frios;9;R$ 9,55;85,95;Sim;
+26/08/2024;Loja Shopping;Biscoito;Padaria;12;R$ 13,10;157,20;Sim;
+27/01/2024;Loja Centro;Biscoito;Padaria;7;R$ 2,81;19,67;Sim;
+12/06/2024;Loja Norte;Desodorante;Higiene;2;R$ 29,89;59,78;Sim;
+25/05/2025;Quiosque Praia;Esponja;Utilidades;3;R$ 42,74;128,22;Sim;
+08/07/2024;Quiosque Praia;Açúcar;Mercearia;5;R$ 38,92;194,60;Não;
+06/05/2025;Quiosque Praia;Creme Dental;Higiene;2;R$ 49,48;98,96;Sim;
+06/03/2025;Loja Norte;Café;Mercearia;10;R$ 29,81;298,10;Não;N/A
+22/04/2024;Loja Centro;Pilha;Utilidades;12;R$ 88,16;1.057,92;Sim;
+17/03/2025;Loja Shopping;Sabão em Pó;Limpeza;8;R$ 16,07;128,56;Não;
+10/07/2024;Loja Shopping;Macarrão;Mercearia;6;R$ 15,47;92,82;Não;Cliente pediu nota
+14/10/2024;Loja Sul;Iogurte;Frios;4;R$ 16,79;67,16;Sim;Cliente pediu nota
+11/02/2025;Loja Shopping;Suco;Bebidas;2;R$ 17,98;35,96;Sim;-
+19/03/2024;Loja Sul;Pão Francês;Padaria;6;R$ 11,61;69,66;Sim;
+14/06/2024;Loja Sul;Pilha;Utilidades;3;R$ 82,88;248,64;Não;
+31/08/2024;Loja Sul;Pão Francês;Padaria;9;R$ 17,61;158,49;Não;-
+29/11/2024;Loja Centro;Cebola;Hortifruti;3;R$ 10,16;30,48;Sim;Cliente pediu nota
+01/10/2024;Loja Sul;Shampoo;Higiene;9;R$ 42,45;382,05;Sim;N/A
+14/12/2024;Loja Norte;Torrada;Padaria;5;R$ 2,46;12,30;Sim;
+27/01/2025;Loja Shopping;Desinfetante;Limpeza;1;R$ 20,99;20,99;Sim;
+20/02/2025;Quiosque Praia;Bolo;Padaria;6;R$ 19,24;115,44;Não;Cliente pediu nota
+20/12/2024;Loja Norte;Pilha;Utilidades;4;R$ 76,18;304,72;Sim;-
+05/07/2024;Loja Sul;Macarrão;Mercearia;1;R$ 33,57;33,57;Sim;
+05/05/2025;Loja Shopping;Açúcar;Mercearia;5;R$ 32,06;160,30;Sim;N/A
+07/04/2024;Quiosque Praia;Refrigerante;Bebidas;3;R$ 21,13;63,39;Sim;
+25/05/2024;Quiosque Praia;Pão Francês;Padaria;10;R$ 7,12;71,20;Sim;
+05/06/2024;Quiosque Praia;Detergente;Limpeza;4;R$ 9,73;38,92;Sim;
+12/05/2025;Loja Norte;Pão Francês;Padaria;7;R$ 13,47;94,29;Sim;N/A
+29/04/2024;Loja Shopping;Suco;Bebidas;1;R$ 10,60;10,60;Sim;
+25/08/2024;Loja Shopping;Sabão em Pó;Limpeza;5;R$ 5,16;25,80;Sim;-
+15/01/2025;Loja Norte;Presunto;Frios;5;R$ 13,84;69,20;Sim;
+02/12/2024;Loja Sul;Sabonete;Higiene;10;R$ 18,69;186,90;Não;
+17/06/2025;Loja Shopping;Suco;Bebidas;5;R$ 12,03;60,15;Não;-
+18/02/2024;Quiosque Praia;Bolo;Padaria;7;R$ 4,56;31,92;Sim;
+11/09/2024;Quiosque Praia;Pão Francês;Padaria;9;R$ 11,14;100,26;Sim;
+24/01/2024;Loja Centro;Cerveja;Bebidas;7;R$ 5,54;38,78;Sim;
+08/04/2025;Loja Centro;Bolo;Padaria;5;R$ 16,43;82,15;Sim;
+16/05/2024;Quiosque Praia;Detergente;Limpeza;8;R$ 26,80;214,40;Sim;
+13/06/2024;Loja Shopping;Creme Dental;Higiene;10;R$ 39,53;395,30;Sim;
+08/01/2025;Loja Shopping;Manteiga;Frios;4;R$ 61,38;245,52;Não;Cliente pediu nota
+26/05/2024;Loja Centro;Desinfetante;Limpeza;2;R$ 25,79;51,58;Sim;
+22/05/2024;Loja Sul;Energético;Bebidas;7;R$ 14,65;102,55;Sim;
+12/11/2024;Loja Centro;Água Mineral;Bebidas;6;R$ 12,21;73,26;Sim;
+23/04/2025;Quiosque Praia;Óleo;Mercearia;7;R$ 33,54;234,78;Sim;
+04/05/2024;Loja Shopping;Bolo;Padaria;1;R$ 15,19;15,19;Sim;
+21/03/2025;Quiosque Praia;Cerveja;Bebidas;8;R$ 24,37;194,96;Sim;
+05/01/2025;Loja Sul;Presunto;Frios;9;R$ 30,18;271,62;Sim;
+06/03/2025;Loja Norte;Bolo;Padaria;2;R$ 2,16;4,32;Sim;
+22/07/2024;Quiosque Praia;Suco;Bebidas;8;R$ 9,44;75,52;Sim;
+16/09/2024;Loja Sul;Biscoito;Padaria;5;R$ 13,63;68,15;Não;
+18/06/2025;Quiosque Praia;Macarrão;Mercearia;5;R$ 25,49;127,45;Sim;-
+06/05/2024;Loja Centro;Energético;Bebidas;1;R$ 17,05;17,05;Não;
+06/02/2025;Loja Centro;Suco;Bebidas;12;R$ 9,03;108,36;Sim;N/A
+01/06/2024;Loja Sul;Cerveja;Bebidas;10;R$ 17,92;179,20;Sim;
+03/09/2024;Quiosque Praia;Óleo;Mercearia;11;R$ 20,79;228,69;Sim;
+27/12/2024;Loja Centro;Torrada;Padaria;7;R$ 11,47;80,29;Sim;
+08/01/2025;Loja Centro;Pão Francês;Padaria;5;R$ 19,55;97,75;Sim;
+04/12/2024;Quiosque Praia;Iogurte;Frios;4;R$ 58,46;233,84;Sim;
+01/06/2025;Loja Centro;Feijão;Mercearia;3;R$ 7,60;22,80;Não;
+23/11/2024;Loja Centro;Sabonete;Higiene;12;R$ 40,78;489,36;Sim;
+18/04/2025;Loja Norte;Creme Dental;Higiene;5;R$ 23,48;117,40;Sim;
+20/09/2024;Loja Sul;Água Mineral;Bebidas;4;R$ 17,71;70,84;Sim;
+16/08/2024;Loja Sul;Cerveja;Bebidas;7;R$ 24,05;168,35;Sim;-
+16/01/2024;Loja Shopping;Creme Dental;Higiene;3;R$ 15,93;47,79;Sim;
+20/04/2024;Loja Sul;Sabonete;Higiene;10;R$ 32,76;327,60;Sim;
+16/06/2025;Loja Norte;Bolo;Padaria;11;R$ 17,10;188,10;Não;
+18/02/2024;Quiosque Praia;Desinfetante;Limpeza;4;R$ 18,60;74,40;Sim;
+12/06/2024;Loja Norte;Biscoito;Padaria;9;R$ 6,42;57,78;Sim;
+13/11/2024;Loja Norte;Arroz;Mercearia;12;R$ 24,68;296,16;Sim;
+07/04/2025;Loja Norte;Tomate;Hortifruti;9;R$ 11,50;103,50;Sim;N/A
+27/03/2025;Loja Sul;Maçã;Hortifruti;9;R$ 4,10;36,90;Não;Cliente pediu nota
+29/11/2024;Quiosque Praia;Água Mineral;Bebidas;6;R$ 12,79;76,74;Sim;
+22/03/2024;Loja Centro;Presunto;Frios;8;R$ 32,14;257,12;Sim;-
+04/05/2024;Loja Centro;Energético;Bebidas;9;R$ 20,77;186,93;Não;
+22/05/2024;Loja Sul;Sabonete;Higiene;1;R$ 30,93;30,93;Sim;
+23/11/2024;Loja Sul;Detergente;Limpeza;8;R$ 26,03;208,24;Não;-
+25/10/2024;Quiosque Praia;Vassoura;Utilidades;6;R$ 54,99;329,94;Sim;
+02/04/2024;Loja Norte;Creme Dental;Higiene;5;R$ 7,68;38,40;Sim;N/A
+22/03/2025;Loja Shopping;Queijo;Frios;1;R$ 50,92;50,92;Sim;
+09/03/2024;Loja Sul;Energético;Bebidas;3;R$ 17,76;53,28;Não;
+30/01/2024;Loja Centro;Esponja;Utilidades;1;R$ 30,55;30,55;Sim;
+30/03/2025;Loja Centro;Açúcar;Mercearia;4;R$ 31,77;127,08;Sim;
+31/05/2025;Loja Shopping;Shampoo;Higiene;8;R$ 33,77;270,16;Sim;
+08/09/2024;Loja Norte;Pão Francês;Padaria;1;R$ 12,79;12,79;Sim;
+30/12/2024;Loja Centro;Café;Mercearia;9;R$ 19,74;177,66;Sim;
+09/11/2024;Loja Sul;Iogurte;Frios;4;R$ 42,21;168,84;Sim;-
+23/07/2024;Loja Sul;Feijão;Mercearia;8;R$ 34,72;277,76;Não;-
+02/10/2024;Quiosque Praia;Arroz;Mercearia;7;R$ 8,41;58,87;Não;
+14/02/2024;Loja Norte;Esponja;Utilidades;11;R$ 72,36;795,96;Sim;Cliente pediu nota
+29/04/2024;Loja Sul;Amaciante;Limpeza;3;R$ 9,87;29,61;Sim;
+16/02/2025;Loja Shopping;Manteiga;Frios;1;R$ 33,82;33,82;Sim;
+07/05/2025;Loja Shopping;Arroz;Mercearia;10;R$ 11,27;112,70;Sim;
+15/06/2024;Loja Shopping;Iogurte;Frios;3;R$ 13,11;39,33;Sim;
+02/05/2025;Loja Norte;Café;Mercearia;1;R$ 6,32;6,32;Sim;
+15/05/2024;Loja Shopping;Cebola;Hortifruti;4;R$ 11,93;47,72;Sim;
+29/01/2024;Quiosque Praia;Sabonete;Higiene;7;R$ 4,18;29,26;Sim;
+11/09/2024;Loja Shopping;Café;Mercearia;3;R$ 5,08;15,24;Não;N/A
+23/07/2024;Loja Shopping;Água Mineral;Bebidas;6;R$ 15,44;92,64;Sim;
+10/04/2024;Loja Shopping;Macarrão;Mercearia;2;R$ 24,43;48,86;Sim;
+16/05/2024;Loja Norte;Cebola;Hortifruti;8;R$ 6,18;49,44;Sim;
+21/11/2024;Loja Norte;Lâmpada;Utilidades;6;R$ 34,80;208,80;Não;-
+14/11/2024;Loja Shopping;Pão Francês;Padaria;11;R$ 15,48;170,28;Sim;
+16/02/2025;Loja Sul;Óleo;Mercearia;6;R$ 15,94;95,64;Sim;
+22/01/2024;Loja Sul;Pilha;Utilidades;4;R$ 56,71;226,84;Sim;
+27/12/2024;Quiosque Praia;Suco;Bebidas;11;R$ 14,96;164,56;Sim;
+24/10/2024;Loja Shopping;Batata;Hortifruti;4;R$ 5,41;21,64;Sim;
+21/04/2025;Loja Centro;Bolo;Padaria;5;R$ 10,21;51,05;Sim;
+23/02/2024;Loja Sul;Batata;Hortifruti;5;R$ 7,70;38,50;Sim;
+03/02/2025;Loja Norte;Desinfetante;Limpeza;4;R$ 21,66;86,64;Sim;
+14/05/2025;Loja Shopping;Café;Mercearia;2;R$ 19,90;39,80;Sim;-
+13/06/2024;Loja Shopping;Torrada;Padaria;9;R$ 3,60;32,40;Não;Cliente pediu nota
+04/03/2025;Loja Centro;Refrigerante;Bebidas;6;R$ 16,74;100,44;Sim;N/A
+14/07/2024;Loja Centro;Vassoura;Utilidades;8;R$ 114,71;917,68;Não;-
+17/07/2024;Loja Norte;Queijo;Frios;2;R$ 30,76;61,52;Não;
+25/12/2024;Loja Shopping;Esponja;Utilidades;5;R$ 13,75;68,75;Sim;
+20/05/2025;Quiosque Praia;Energético;Bebidas;11;R$ 13,76;151,36;Não;
+25/01/2024;Loja Shopping;Macarrão;Mercearia;12;R$ 22,99;275,88;Sim;
+26/06/2024;Loja Sul;Shampoo;Higiene;7;R$ 14,18;99,26;Sim;
+28/12/2024;Loja Shopping;Café;Mercearia;10;R$ 4,64;46,40;Sim;
+22/01/2024;Loja Sul;Torrada;Padaria;5;R$ 19,53;97,65;Sim;
+23/02/2024;Loja Centro;Queijo;Frios;11;R$ 10,19;112,09;Sim;
+04/06/2024;Loja Sul;Sabonete;Higiene;9;R$ 38,77;348,93;Não;
+28/11/2024;Quiosque Praia;Pão Francês;Padaria;1;R$ 8,67;8,67;Sim;
+03/01/2024;Loja Shopping;Desodorante;Higiene;5;R$ 14,90;74,50;Sim;
+19/01/2024;Loja Shopping;Vassoura;Utilidades;8;R$ 26,45;211,60;Sim;
+02/02/2025;Loja Sul;Esponja;Utilidades;5;R$ 92,42;462,10;Não;
+21/09/2024;Loja Sul;Iogurte;Frios;12;R$ 17,97;215,64;Sim;
+01/09/2024;Loja Norte;Bolo;Padaria;7;R$ 12,66;88,62;Sim;
+06/02/2024;Loja Shopping;Presunto;Frios;4;R$ 30,68;122,72;Sim;
+02/04/2025;Quiosque Praia;Desinfetante;Limpeza;7;R$ 34,63;242,41;Sim;
+04/01/2024;Loja Shopping;Biscoito;Padaria;9;R$ 8,73;78,57;Sim;Cliente pediu nota
+13/12/2024;Loja Norte;Lâmpada;Utilidades;12;R$ 34,69;416,28;Sim;
+09/01/2025;Loja Centro;Biscoito;Padaria;1;R$ 9,59;9,59;Sim;N/A
+24/12/2024;Quiosque Praia;Desinfetante;Limpeza;9;R$ 9,23;83,07;Sim;
+15/01/2024;Loja Centro;Cerveja;Bebidas;1;R$ 7,68;7,68;Sim;Cliente pediu nota
+04/02/2025;Loja Norte;Manteiga;Frios;8;R$ 15,69;125,52;Sim;
+07/01/2025;Loja Centro;Refrigerante;Bebidas;11;R$ 23,64;260,04;Sim;
+30/01/2025;Quiosque Praia;Bolo;Padaria;10;R$ 1,58;15,80;Sim;
+12/01/2025;Loja Shopping;Sabonete;Higiene;1;R$ 18,15;18,15;Sim;N/A
+04/02/2024;Loja Norte;Esponja;Utilidades;9;R$ 62,16;559,44;Não;
+16/04/2025;Quiosque Praia;Óleo;Mercearia;10;R$ 13,50;135,00;Sim;Cliente pediu nota
+26/09/2024;Loja Shopping;Biscoito;Padaria;12;R$ 1,64;19,68;Sim;
+04/12/2024;Loja Norte;Suco;Bebidas;11;R$ 20,95;230,45;Sim;
+10/02/2025;Loja Shopping;Feijão;Mercearia;11;R$ 37,51;412,61;Sim;
+06/02/2025;Loja Norte;Biscoito;Padaria;10;R$ 2,94;29,40;Não;
+27/09/2024;Loja Sul;Shampoo;Higiene;1;R$ 43,68;43,68;Sim;
+07/08/2024;Quiosque Praia;Bolo;Padaria;1;R$ 8,38;8,38;Não;
+17/06/2024;Loja Shopping;Maçã;Hortifruti;9;R$ 7,83;70,47;Sim;N/A
+18/07/2024;Quiosque Praia;Detergente;Limpeza;4;R$ 16,04;64,16;Sim;
+07/04/2024;Loja Centro;Banana;Hortifruti;10;R$ 13,67;136,70;Sim;
+16/06/2025;Quiosque Praia;Pão Francês;Padaria;1;R$ 13,29;13,29;Sim;Cliente pediu nota
+24/03/2025;Loja Sul;Esponja;Utilidades;2;R$ 17,77;35,54;Não;
+04/11/2024;Loja Sul;Torrada;Padaria;7;R$ 12,13;84,91;Sim;
+24/11/2024;Loja Centro;Detergente;Limpeza;2;R$ 16,71;33,42;Sim;
+24/01/2024;Quiosque Praia;Cebola;Hortifruti;6;R$ 10,56;63,36;Sim;
+25/10/2024;Loja Norte;Óleo;Mercearia;5;R$ 14,56;72,80;Sim;-
+15/09/2024;Loja Norte;Manteiga;Frios;3;R$ 54,63;163,89;Sim;
+05/03/2024;Loja Norte;Cerveja;Bebidas;10;R$ 12,89;128,90;Sim;
+04/11/2024;Loja Centro;Cerveja;Bebidas;2;R$ 21,75;43,50;Sim;
+17/07/2024;Loja Sul;Macarrão;Mercearia;2;R$ 5,31;10,62;Sim;Cliente pediu nota
+17/08/2024;Loja Centro;Vassoura;Utilidades;3;R$ 57,88;173,64;Sim;
+03/12/2024;Loja Shopping;Sabonete;Higiene;1;R$ 20,80;20,80;Não;-
+29/02/2024;Loja Norte;Tomate;Hortifruti;10;R$ 10,78;107,80;Sim;Cliente pediu nota
+14/01/2025;Loja Centro;Sabão em Pó;Limpeza;6;R$ 22,23;133,38;Sim;
+05/01/2025;Loja Centro;Pilha;Utilidades;3;R$ 107,64;322,92;Sim;
+23/11/2024;Quiosque Praia;Energético;Bebidas;3;R$ 10,15;30,45;Sim;
+20/05/2025;Quiosque Praia;Tomate;Hortifruti;10;R$ 11,51;115,10;Sim;N/A
+05/10/2024;Loja Sul;Amaciante;Limpeza;3;R$ 12,98;38,94;Sim;
+05/01/2024;Loja Centro;Bolo;Padaria;9;R$ 1,88;16,92;Sim;
+07/02/2024;Loja Centro;Creme Dental;Higiene;4;R$ 46,86;187,44;Não;
+03/01/2025;Loja Centro;Feijão;Mercearia;11;R$ 18,19;200,09;Não;
+23/12/2024;Loja Centro;Desodorante;Higiene;9;R$ 41,36;372,24;Sim;
+09/08/2024;Loja Sul;Açúcar;Mercearia;8;R$ 10,58;84,64;Não;
+09/02/2024;Loja Centro;Energético;Bebidas;12;R$ 7,10;85,20;Sim;
+27/02/2024;Loja Centro;Presunto;Frios;12;R$ 51,70;620,40;Sim;
+14/06/2024;Loja Centro;Macarrão;Mercearia;12;R$ 18,63;223,56;Sim;
+23/02/2024;Loja Sul;Biscoito;Padaria;5;R$ 6,52;32,60;Não;-
+12/12/2024;Loja Shopping;Manteiga;Frios;12;R$ 14,92;179,04;Não;
+30/04/2024;Loja Shopping;Energético;Bebidas;9;R$ 11,63;104,67;Sim;
+26/12/2024;Loja Shopping;Sabonete;Higiene;10;R$ 4,21;42,10;Sim;Cliente pediu nota
+30/01/2024;Loja Shopping;Suco;Bebidas;10;R$ 22,99;229,90;Sim;
+29/07/2024;Loja Centro;Café;Mercearia;10;R$ 36,86;368,60;Sim;
+04/04/2025;Loja Sul;Torrada;Padaria;2;R$ 16,09;32,18;Sim;-
+09/10/2024;Loja Shopping;Vassoura;Utilidades;5;R$ 44,40;222,00;Não;
+14/02/2025;Loja Norte;Iogurte;Frios;3;R$ 49,75;149,25;Sim;
+16/10/2024;Loja Shopping;Detergente;Limpeza;9;R$ 10,50;94,50;Sim;
+12/03/2024;Loja Sul;Torrada;Padaria;6;R$ 11,26;67,56;Sim;
+08/05/2025;Loja Centro;Refrigerante;Bebidas;6;R$ 19,39;116,34;Não;Cliente pediu nota
+20/06/2025;Quiosque Praia;Batata;Hortifruti;1;R$ 14,81;14,81;Sim;
+15/04/2024;Loja Centro;Café;Mercearia;5;R$ 29,55;147,75;Sim;
+21/06/2025;Loja Norte;Óleo;Mercearia;10;R$ 20,51;205,10;Não;
+18/12/2024;Quiosque Praia;Pão Francês;Padaria;11;R$ 3,00;33,00;Sim;
+20/01/2025;Loja Norte;Pilha;Utilidades;8;R$ 81,09;648,72;Sim;
+07/06/2024;Loja Shopping;Óleo;Mercearia;5;R$ 20,72;103,60;Sim;
+01/06/2024;Loja Norte;Batata;Hortifruti;10;R$ 3,93;39,30;Sim;
+10/06/2025;Loja Sul;Biscoito;Padaria;3;R$ 19,90;59,70;Sim;Cliente pediu nota
+20/06/2025;Loja Sul;Arroz;Mercearia;3;R$ 12,56;37,68;Sim;
+24/01/2025;Loja Centro;Detergente;Limpeza;8;R$ 9,48;75,84;Sim;-
+14/04/2025;Loja Norte;Energético;Bebidas;11;R$ 21,73;239,03;Sim;
+15/06/2025;Loja Centro;Esponja;Utilidades;8;R$ 41,75;334,00;Sim;
+29/06/2024;Loja Shopping;Arroz;Mercearia;9;R$ 30,29;272,61;Sim;
+29/05/2025;Quiosque Praia;Queijo;Frios;1;R$ 56,42;56,42;Sim;
+19/04/2024;Loja Norte;Shampoo;Higiene;9;R$ 38,58;347,22;Sim;-
+21/06/2025;Loja Shopping;Cebola;Hortifruti;12;R$ 6,98;83,76;Sim;
+04/06/2024;Loja Sul;Presunto;Frios;12;R$ 9,64;115,68;Não;
+08/02/2025;Loja Norte;Arroz;Mercearia;11;R$ 9,68;106,48;Não;
+31/05/2025;Loja Sul;Esponja;Utilidades;4;R$ 54,81;219,24;Não;
+05/04/2024;Quiosque Praia;Desodorante;Higiene;1;R$ 43,26;43,26;Sim;
+13/05/2024;Loja Norte;Manteiga;Frios;12;R$ 28,70;344,40;Sim;
+10/01/2024;Loja Sul;Macarrão;Mercearia;6;R$ 9,71;58,26;Sim;
+25/09/2024;Loja Shopping;Feijão;Mercearia;7;R$ 34,62;242,34;Sim;
+22/09/2024;Loja Sul;Creme Dental;Higiene;3;R$ 33,60;100,80;Sim;
+08/05/2025;Loja Norte;Creme Dental;Higiene;5;R$ 19,93;99,65;Sim;
+26/03/2024;Loja Sul;Amaciante;Limpeza;10;R$ 6,86;68,60;Não;N/A
+16/11/2024;Loja Centro;Sabonete;Higiene;4;R$ 28,63;114,52;Sim;
+03/12/2024;Loja Norte;Maçã;Hortifruti;6;R$ 3,62;21,72;Sim;
+15/01/2025;Loja Sul;Energético;Bebidas;12;R$ 4,95;59,40;Sim;
+17/08/2024;Loja Sul;Maçã;Hortifruti;4;R$ 6,71;26,84;Sim;
+12/09/2024;Loja Norte;Pilha;Utilidades;7;R$ 69,08;483,56;Sim;
+02/06/2025;Quiosque Praia;Açúcar;Mercearia;2;R$ 38,12;76,24;Sim;Cliente pediu nota
+22/01/2025;Loja Sul;Creme Dental;Higiene;6;R$ 32,56;195,36;Sim;N/A
+29/10/2024;Loja Sul;Suco;Bebidas;1;R$ 14,56;14,56;Sim;
+26/07/2024;Loja Centro;Desinfetante;Limpeza;3;R$ 33,14;99,42;Sim;
+08/05/2024;Loja Norte;Iogurte;Frios;2;R$ 69,52;139,04;Não;
+06/06/2025;Loja Norte;Pilha;Utilidades;4;R$ 106,37;425,48;Sim;
+07/05/2025;Loja Shopping;Pão Francês;Padaria;2;R$ 1,32;2,64;Não;
+21/02/2025;Loja Sul;Banana;Hortifruti;7;R$ 5,74;40,18;Sim;-
+25/05/2025;Loja Sul;Detergente;Limpeza;11;R$ 25,82;284,02;Sim;
+02/03/2025;Loja Centro;Manteiga;Frios;11;R$ 47,94;527,34;Não;
+08/06/2025;Loja Centro;Pão Francês;Padaria;1;R$ 2,70;2,70;Sim;N/A
+18/07/2024;Loja Sul;Esponja;Utilidades;1;R$ 102,14;102,14;Sim;
+01/02/2024;Loja Shopping;Queijo;Frios;1;R$ 34,60;34,60;Sim;Cliente pediu nota
+26/01/2025;Quiosque Praia;Presunto;Frios;3;R$ 66,60;199,80;Não;N/A
+28/02/2024;Loja Centro;Água Mineral;Bebidas;10;R$ 4,12;41,20;Sim;
+24/03/2024;Loja Sul;Lâmpada;Utilidades;11;R$ 32,04;352,44;Sim;
+28/11/2024;Quiosque Praia;Detergente;Limpeza;7;R$ 32,56;227,92;Sim;
+19/06/2025;Quiosque Praia;Creme Dental;Higiene;3;R$ 38,74;116,22;Não;
+08/02/2025;Loja Norte;Refrigerante;Bebidas;4;R$ 11,38;45,52;Sim;
+05/09/2024;Loja Centro;Pilha;Utilidades;12;R$ 41,22;494,64;Sim;
+17/03/2024;Quiosque Praia;Energético;Bebidas;7;R$ 20,90;146,30;Sim;
+04/04/2024;Loja Sul;Açúcar;Mercearia;10;R$ 26,52;265,20;Sim;Cliente pediu nota
+23/06/2025;Quiosque Praia;Queijo;Frios;11;R$ 25,57;281,27;Sim;
+26/05/2024;Loja Norte;Refrigerante;Bebidas;5;R$ 18,05;90,25;Sim;-
+25/10/2024;Quiosque Praia;Manteiga;Frios;1;R$ 49,26;49,26;Sim;
+25/03/2024;Loja Sul;Sabonete;Higiene;1;R$ 38,20;38,20;Não;
+21/06/2024;Quiosque Praia;Lâmpada;Utilidades;9;R$ 40,59;365,31;Sim;
+14/05/2025;Quiosque Praia;Cebola;Hortifruti;11;R$ 8,34;91,74;Sim;N/A
+09/02/2024;Quiosque Praia;Queijo;Frios;6;R$ 22,25;133,50;Sim;
+20/01/2024;Loja Shopping;Arroz;Mercearia;12;R$ 13,97;167,64;Não;
+30/04/2025;Loja Sul;Vassoura;Utilidades;4;R$ 110,35;441,40;Sim;
+13/05/2024;Loja Shopping;Vassoura;Utilidades;8;R$ 83,93;671,44;Não;N/A
+24/05/2025;Loja Sul;Presunto;Frios;2;R$ 32,84;65,68;Sim;
+15/06/2024;Loja Sul;Sabão em Pó;Limpeza;12;R$ 21,27;255,24;Sim;N/A
+05/03/2025;Quiosque Praia;Presunto;Frios;3;R$ 57,18;171,54;Sim;
+13/03/2024;Quiosque Praia;Torrada;Padaria;1;R$ 13,60;13,60;Sim;
+09/05/2024;Loja Norte;Biscoito;Padaria;11;R$ 13,11;144,21;Não;
+30/06/2024;Loja Norte;Manteiga;Frios;9;R$ 23,72;213,48;Sim;
+11/06/2025;Loja Shopping;Sabão em Pó;Limpeza;12;R$ 18,26;219,12;Sim;
+13/02/2025;Loja Sul;Banana;Hortifruti;3;R$ 5,80;17,40;Sim;-
+12/06/2025;Loja Sul;Queijo;Frios;8;R$ 34,17;273,36;Sim;
+10/01/2024;Loja Sul;Sabonete;Higiene;4;R$ 20,35;81,40;Não;
+06/04/2024;Loja Centro;Lâmpada;Utilidades;12;R$ 77,22;926,64;Não;-
+22/07/2024;Loja Sul;Bolo;Padaria;11;R$ 9,87;108,57;Sim;
+28/05/2025;Quiosque Praia;Arroz;Mercearia;4;R$ 30,50;122,00;Não;N/A
+21/10/2024;Loja Centro;Pilha;Utilidades;6;R$ 47,74;286,44;Sim;Cliente pediu nota
+24/03/2024;Loja Shopping;Iogurte;Frios;12;R$ 64,02;768,24;Sim;
+13/10/2024;Loja Norte;Pilha;Utilidades;11;R$ 17,28;190,08;Sim;
+03/07/2024;Loja Norte;Pão Francês;Padaria;12;R$ 6,05;72,60;Não;
+19/09/2024;Loja Sul;Tomate;Hortifruti;6;R$ 2,72;16,32;Sim;Cliente pediu nota
+11/11/2024;Loja Centro;Detergente;Limpeza;5;R$ 14,22;71,10;Sim;
+18/10/2024;Loja Centro;Tomate;Hortifruti;3;R$ 12,25;36,75;Não;
+26/03/2025;Quiosque Praia;Creme Dental;Higiene;9;R$ 12,10;108,90;Sim;-
+11/02/2025;Loja Shopping;Sabonete;Higiene;3;R$ 18,03;54,09;Não;
+15/09/2024;Loja Norte;Sabonete;Higiene;5;R$ 43,38;216,90;Sim;
+30/06/2024;Loja Shopping;Desodorante;Higiene;5;R$ 37,50;187,50;Não;
+16/07/2024;Loja Shopping;Óleo;Mercearia;9;R$ 39,72;357,48;Sim;
+14/06/2024;Loja Norte;Vassoura;Utilidades;10;R$ 61,94;619,40;Não;-
+12/02/2024;Loja Sul;Feijão;Mercearia;11;R$ 19,03;209,33;Sim;Cliente pediu nota
+13/03/2024;Loja Sul;Cerveja;Bebidas;3;R$ 12,48;37,44;Sim;
+20/07/2024;Loja Norte;Sabonete;Higiene;11;R$ 20,28;223,08;Sim;
+10/05/2025;Loja Shopping;Lâmpada;Utilidades;2;R$ 44,59;89,18;Não;
+23/03/2024;Loja Norte;Presunto;Frios;10;R$ 17,20;172,00;Sim;
+07/10/2024;Loja Centro;Iogurte;Frios;12;R$ 9,64;115,68;Sim;
+23/01/2025;Quiosque Praia;Detergente;Limpeza;10;R$ 29,51;295,10;Sim;
+04/11/2024;Loja Sul;Suco;Bebidas;7;R$ 4,60;32,20;Sim;
+15/04/2025;Quiosque Praia;Detergente;Limpeza;1;R$ 19,95;19,95;Sim;
+25/03/2025;Quiosque Praia;Macarrão;Mercearia;8;R$ 9,40;75,20;Sim;
+06/08/2024;Loja Norte;Maçã;Hortifruti;5;R$ 11,01;55,05;Sim;
+03/12/2024;Quiosque Praia;Tomate;Hortifruti;1;R$ 9,37;9,37;Sim;
+22/06/2024;Loja Centro;Sabonete;Higiene;5;R$ 4,68;23,40;Sim;Cliente pediu nota
+04/09/2024;Loja Norte;Torrada;Padaria;1;R$ 5,22;5,22;Não;N/A
+16/06/2024;Loja Sul;Detergente;Limpeza;10;R$ 32,45;324,50;Sim;
+05/05/2024;Quiosque Praia;Açúcar;Mercearia;9;R$ 4,97;44,73;Sim;
+27/04/2024;Loja Norte;Creme Dental;Higiene;6;R$ 8,66;51,96;Sim;
+09/03/2024;Quiosque Praia;Maçã;Hortifruti;11;R$ 5,28;58,08;Sim;
+29/03/2024;Loja Shopping;Suco;Bebidas;2;R$ 22,18;44,36;Sim;N/A
+10/03/2025;Quiosque Praia;Shampoo;Higiene;2;R$ 27,51;55,02;Sim;
+24/03/2025;Loja Centro;Sabão em Pó;Limpeza;9;R$ 32,66;293,94;Sim;
+22/10/2024;Loja Norte;Biscoito;Padaria;11;R$ 9,11;100,21;Não;
+05/12/2024;Loja Norte;Sabão em Pó;Limpeza;4;R$ 28,67;114,68;Não;N/A
+26/05/2024;Loja Shopping;Creme Dental;Higiene;7;R$ 19,38;135,66;Sim;N/A
+09/11/2024;Loja Norte;Pilha;Utilidades;3;R$ 105,56;316,68;Não;-
+08/05/2025;Loja Sul;Tomate;Hortifruti;12;R$ 12,18;146,16;Não;
+21/10/2024;Loja Sul;Maçã;Hortifruti;8;R$ 7,63;61,04;Não;
+24/08/2024;Loja Sul;Vassoura;Utilidades;2;R$ 88,31;176,62;Sim;
+19/02/2025;Loja Norte;Sabonete;Higiene;12;R$ 46,66;559,92;Sim;
+11/05/2024;Loja Norte;Presunto;Frios;4;R$ 41,12;164,48;Sim;
+10/05/2024;Loja Centro;Lâmpada;Utilidades;4;R$ 18,59;74,36;Não;
+21/03/2024;Loja Shopping;Energético;Bebidas;11;R$ 20,16;221,76;Não;
+07/12/2024;Loja Centro;Bolo;Padaria;11;R$ 10,45;114,95;Sim;
+01/08/2024;Quiosque Praia;Tomate;Hortifruti;11;R$ 6,02;66,22;Sim;
+14/06/2024;Loja Norte;Detergente;Limpeza;5;R$ 8,03;40,15;Sim;
+05/01/2024;Loja Centro;Óleo;Mercearia;10;R$ 31,48;314,80;Não;N/A
+25/01/2025;Loja Shopping;Banana;Hortifruti;4;R$ 8,07;32,28;Não;-
+18/01/2024;Loja Shopping;Arroz;Mercearia;3;R$ 28,41;85,23;Sim;
+23/04/2025;Loja Sul;Suco;Bebidas;10;R$ 11,08;110,80;Sim;
+18/08/2024;Quiosque Praia;Creme Dental;Higiene;10;R$ 41,43;414,30;Sim;
+09/08/2024;Loja Shopping;Lâmpada;Utilidades;1;R$ 53,64;53,64;Sim;
+17/03/2024;Loja Shopping;Queijo;Frios;5;R$ 16,08;80,40;Sim;
+21/05/2025;Loja Norte;Bolo;Padaria;12;R$ 11,23;134,76;Não;
+07/03/2025;Loja Centro;Torrada;Padaria;4;R$ 16,76;67,04;Sim;
+01/05/2025;Loja Sul;Presunto;Frios;9;R$ 66,91;602,19;Sim;
+27/04/2025;Quiosque Praia;Manteiga;Frios;5;R$ 55,51;277,55;Sim;
+18/03/2024;Loja Centro;Desinfetante;Limpeza;4;R$ 8,20;32,80;Não;
+10/07/2024;Loja Sul;Lâmpada;Utilidades;6;R$ 57,86;347,16;Sim;
+08/04/2025;Loja Centro;Queijo;Frios;9;R$ 31,63;284,67;Sim;
+15/03/2025;Loja Shopping;Cerveja;Bebidas;1;R$ 16,00;16,00;Não;
+24/04/2024;Loja Sul;Esponja;Utilidades;1;R$ 105,94;105,94;Sim;
+20/10/2024;Loja Sul;Queijo;Frios;1;R$ 60,03;60,03;Sim;
+05/09/2024;Quiosque Praia;Esponja;Utilidades;12;R$ 83,90;1.006,80;Sim;Cliente pediu nota
+26/03/2025;Loja Shopping;Tomate;Hortifruti;10;R$ 12,24;122,40;Não;
+02/11/2024;Quiosque Praia;Maçã;Hortifruti;2;R$ 10,46;20,92;Não;
+20/03/2025;Loja Centro;Bolo;Padaria;5;R$ 13,74;68,70;Sim;Cliente pediu nota
+14/05/2024;Loja Centro;Presunto;Frios;11;R$ 42,02;462,22;Sim;
+25/01/2025;Loja Norte;Presunto;Frios;7;R$ 29,82;208,74;Não;N/A
+21/03/2025;Loja Shopping;Desodorante;Higiene;7;R$ 26,76;187,32;Sim;
+05/10/2024;Loja Centro;Cebola;Hortifruti;4;R$ 7,18;28,72;Sim;
+26/02/2024;Loja Sul;Pilha;Utilidades;12;R$ 50,22;602,64;Sim;N/A
+13/03/2024;Loja Centro;Maçã;Hortifruti;5;R$ 8,59;42,95;Sim;
+12/07/2024;Loja Centro;Açúcar;Mercearia;5;R$ 32,24;161,20;Sim;-
+02/06/2025;Loja Shopping;Torrada;Padaria;9;R$ 1,74;15,66;Sim;
+01/02/2025;Loja Sul;Biscoito;Padaria;7;R$ 7,57;52,99;Sim;
+05/02/2025;Quiosque Praia;Refrigerante;Bebidas;9;R$ 7,55;67,95;Sim;
+29/03/2024;Loja Shopping;Tomate;Hortifruti;1;R$ 11,72;11,72;Sim;N/A
+29/06/2024;Loja Centro;Creme Dental;Higiene;5;R$ 46,17;230,85;Sim;N/A
+26/06/2024;Loja Centro;Torrada;Padaria;5;R$ 1,14;5,70;Sim;
+11/04/2025;Loja Centro;Manteiga;Frios;9;R$ 61,47;553,23;Sim;
+13/01/2024;Loja Centro;Feijão;Mercearia;9;R$ 10,36;93,24;Não;
+27/01/2024;Loja Shopping;Torrada;Padaria;4;R$ 9,47;37,88;Sim;
+06/11/2024;Loja Sul;Batata;Hortifruti;2;R$ 6,88;13,76;Sim;
+24/12/2024;Loja Sul;Banana;Hortifruti;11;R$ 13,21;145,31;Sim;
+09/06/2024;Loja Norte;Cebola;Hortifruti;1;R$ 11,84;11,84;Sim;
+27/03/2025;Loja Centro;Manteiga;Frios;11;R$ 30,70;337,70;Sim;
+28/05/2024;Quiosque Praia;Bolo;Padaria;9;R$ 16,27;146,43;Sim;
+17/09/2024;Loja Sul;Presunto;Frios;6;R$ 25,02;150,12;Sim;-
+15/02/2024;Loja Centro;Feijão;Mercearia;9;R$ 9,14;82,26;Não;
+08/09/2024;Loja Shopping;Torrada;Padaria;4;R$ 3,45;13,80;Sim;
+06/04/2025;Quiosque Praia;Pilha;Utilidades;12;R$ 72,80;873,60;Sim;
+16/06/2024;Loja Norte;Suco;Bebidas;10;R$ 16,19;161,90;Sim;
+30/04/2024;Loja Centro;Vassoura;Utilidades;2;R$ 39,75;79,50;Sim;
+04/05/2024;Loja Sul;Desinfetante;Limpeza;11;R$ 16,86;185,46;Sim;
+02/01/2024;Loja Sul;Pão Francês;Padaria;10;R$ 15,92;159,20;Sim;
+12/03/2024;Loja Norte;Pilha;Utilidades;11;R$ 36,07;396,77;Sim;
+06/08/2024;Loja Shopping;Presunto;Frios;2;R$ 19,45;38,90;Sim;
+24/01/2024;Quiosque Praia;Presunto;Frios;8;R$ 19,60;156,80;Sim;
+30/08/2024;Loja Centro;Energético;Bebidas;1;R$ 15,19;15,19;Sim;
+10/03/2024;Loja Shopping;Óleo;Mercearia;12;R$ 17,16;205,92;Sim;
+06/01/2024;Loja Shopping;Esponja;Utilidades;10;R$ 110,41;1.104,10;Sim;
+12/01/2024;Quiosque Praia;Cerveja;Bebidas;2;R$ 6,86;13,72;Sim;
+24/06/2025;Loja Sul;Iogurte;Frios;7;R$ 23,01;161,07;Sim;
+21/01/2024;Loja Norte;Torrada;Padaria;6;R$ 2,03;12,18;Sim;
+30/11/2024;Loja Centro;Banana;Hortifruti;10;R$ 7,69;76,90;Sim;N/A
+16/03/2025;Loja Sul;Esponja;Utilidades;8;R$ 68,45;547,60;Sim;
+14/10/2024;Loja Sul;Queijo;Frios;3;R$ 68,90;206,70;Não;N/A
+26/11/2024;Quiosque Praia;Pilha;Utilidades;8;R$ 37,53;300,24;Sim;
+22/08/2024;Loja Centro;Biscoito;Padaria;4;R$ 9,85;39,40;Sim;
+30/11/2024;Quiosque Praia;Desinfetante;Limpeza;8;R$ 28,70;229,60;Sim;N/A
+01/02/2024;Loja Sul;Torrada;Padaria;11;R$ 2,73;30,03;Sim;
+21/06/2025;Loja Sul;Batata;Hortifruti;1;R$ 5,61;5,61;Sim;-
+17/06/2024;Loja Sul;Açúcar;Mercearia;2;R$ 15,45;30,90;Não;
+13/04/2025;Loja Sul;Água Mineral;Bebidas;1;R$ 23,05;23,05;Sim;-
+09/06/2024;Loja Shopping;Cebola;Hortifruti;4;R$ 4,09;16,36;Sim;
+27/09/2024;Loja Shopping;Amaciante;Limpeza;3;R$ 31,05;93,15;Não;
+03/02/2025;Loja Shopping;Presunto;Frios;8;R$ 17,30;138,40;Sim;
+14/02/2025;Loja Shopping;Macarrão;Mercearia;1;R$ 35,65;35,65;Não;
+29/02/2024;Loja Sul;Queijo;Frios;7;R$ 66,33;464,31;Não;
+02/04/2025;Quiosque Praia;Batata;Hortifruti;9;R$ 12,61;113,49;Sim;
+05/09/2024;Quiosque Praia;Manteiga;Frios;9;R$ 41,61;374,49;Sim;-
+02/06/2025;Quiosque Praia;Pão Francês;Padaria;2;R$ 6,97;13,94;Sim;
+24/05/2024;Loja Centro;Pilha;Utilidades;7;R$ 68,36;478,52;Sim;
+28/01/2025;Loja Shopping;Açúcar;Mercearia;1;R$ 18,10;18,10;Sim;
+04/04/2025;Loja Shopping;Suco;Bebidas;6;R$ 15,33;91,98;Sim;
+30/10/2024;Loja Sul;Esponja;Utilidades;9;R$ 90,63;815,67;Não;
+19/02/2025;Loja Shopping;Iogurte;Frios;8;R$ 10,21;81,68;Sim;Cliente pediu nota
+31/10/2024;Loja Norte;Vassoura;Utilidades;2;R$ 16,93;33,86;Sim;N/A
+21/06/2024;Quiosque Praia;Manteiga;Frios;4;R$ 55,10;220,40;Sim;Cliente pediu nota
+01/02/2025;Loja Sul;Pilha;Utilidades;1;R$ 89,25;89,25;Sim;
+15/04/2024;Loja Sul;Biscoito;Padaria;8;R$ 16,00;128,00;Sim;
+01/06/2024;Loja Centro;Vassoura;Utilidades;5;R$ 43,49;217,45;Sim;Cliente pediu nota
+07/10/2024;Loja Centro;Creme Dental;Higiene;11;R$ 27,49;302,39;Sim;N/A
+12/03/2025;Loja Norte;Amaciante;Limpeza;2;R$ 13,58;27,16;Sim;-
+23/05/2024;Loja Norte;Energético;Bebidas;5;R$ 24,17;120,85;Não;
+31/01/2025;Loja Shopping;Açúcar;Mercearia;4;R$ 18,14;72,56;Sim;N/A
+16/08/2024;Loja Centro;Óleo;Mercearia;1;R$ 27,00;27,00;Sim;
+09/11/2024;Loja Sul;Biscoito;Padaria;4;R$ 15,66;62,64;Sim;
+06/10/2024;Loja Shopping;Manteiga;Frios;4;R$ 22,01;88,04;Sim;
+21/11/2024;Loja Centro;Shampoo;Higiene;2;R$ 10,06;20,12;Não;N/A
+06/11/2024;Loja Norte;Cerveja;Bebidas;11;R$ 17,04;187,44;Sim;N/A
+22/03/2025;Loja Sul;Banana;Hortifruti;5;R$ 7,52;37,60;Sim;Cliente pediu nota
+15/05/2025;Loja Sul;Iogurte;Frios;4;R$ 33,81;135,24;Sim;
+21/12/2024;Loja Centro;Sabonete;Higiene;12;R$ 16,30;195,60;Não;
+28/01/2025;Loja Shopping;Bolo;Padaria;9;R$ 2,50;22,50;Não;N/A
+13/06/2025;Loja Sul;Energético;Bebidas;6;R$ 11,74;70,44;Não;
+22/07/2024;Loja Centro;Manteiga;Frios;10;R$ 47,99;479,90;Não;
+16/07/2024;Quiosque Praia;Creme Dental;Higiene;6;R$ 34,17;205,02;Sim;Cliente pediu nota
+26/10/2024;Quiosque Praia;Batata;Hortifruti;10;R$ 6,12;61,20;Sim;
+18/02/2025;Loja Sul;Creme Dental;Higiene;5;R$ 9,38;46,90;Sim;
+03/07/2024;Loja Norte;Lâmpada;Utilidades;6;R$ 98,33;589,98;Sim;
+17/05/2025;Loja Shopping;Queijo;Frios;2;R$ 66,80;133,60;Sim;
+26/07/2024;Loja Centro;Açúcar;Mercearia;8;R$ 9,91;79,28;Sim;Cliente pediu nota
+11/10/2024;Loja Norte;Shampoo;Higiene;1;R$ 24,37;24,37;Sim;
+07/02/2025;Loja Shopping;Açúcar;Mercearia;5;R$ 17,00;85,00;Não;
+17/02/2025;Loja Norte;Shampoo;Higiene;9;R$ 13,25;119,25;Sim;
+06/02/2024;Loja Centro;Pilha;Utilidades;9;R$ 97,58;878,22;Sim;
+08/04/2025;Loja Norte;Torrada;Padaria;3;R$ 7,73;23,19;Não;
+09/06/2024;Loja Norte;Presunto;Frios;7;R$ 38,62;270,34;Não;
+02/06/2024;Loja Norte;Presunto;Frios;11;R$ 53,27;585,97;Sim;
+29/08/2024;Loja Sul;Desodorante;Higiene;11;R$ 41,30;454,30;Sim;
+10/11/2024;Quiosque Praia;Energético;Bebidas;10;R$ 21,07;210,70;Sim;
+24/06/2025;Loja Sul;Suco;Bebidas;6;R$ 12,30;73,80;Sim;N/A
+31/12/2024;Loja Norte;Sabonete;Higiene;2;R$ 29,42;58,84;Sim;
+07/05/2024;Quiosque Praia;Macarrão;Mercearia;7;R$ 35,74;250,18;Sim;
+16/06/2024;Loja Centro;Cerveja;Bebidas;9;R$ 14,13;127,17;Sim;
+17/06/2025;Quiosque Praia;Iogurte;Frios;10;R$ 55,83;558,30;Sim;
+14/08/2024;Loja Centro;Pão Francês;Padaria;4;R$ 8,34;33,36;Sim;
+06/08/2024;Loja Shopping;Suco;Bebidas;2;R$ 7,83;15,66;Sim;
+25/11/2024;Loja Sul;Café;Mercearia;6;R$ 8,24;49,44;Não;
+11/06/2024;Loja Norte;Queijo;Frios;4;R$ 29,16;116,64;Sim;
+12/01/2025;Loja Centro;Esponja;Utilidades;3;R$ 11,70;35,10;Sim;-
+28/04/2025;Quiosque Praia;Bolo;Padaria;4;R$ 16,09;64,36;Sim;N/A
+07/09/2024;Loja Shopping;Cebola;Hortifruti;10;R$ 10,99;109,90;Sim;Cliente pediu nota
+14/03/2025;Quiosque Praia;Biscoito;Padaria;12;R$ 11,88;142,56;Sim;
+09/12/2024;Loja Shopping;Bolo;Padaria;3;R$ 19,84;59,52;Sim;
+21/12/2024;Loja Sul;Shampoo;Higiene;12;R$ 20,92;251,04;Sim;
+22/05/2025;Loja Centro;Macarrão;Mercearia;2;R$ 5,07;10,14;Sim;
+25/06/2024;Loja Norte;Açúcar;Mercearia;6;R$ 23,54;141,24;Não;
+19/05/2025;Quiosque Praia;Iogurte;Frios;8;R$ 49,09;392,72;Sim;Cliente pediu nota
+07/06/2025;Loja Shopping;Sabonete;Higiene;4;R$ 32,03;128,12;Sim;
+19/01/2025;Loja Centro;Bolo;Padaria;8;R$ 14,66;117,28;Sim;
+06/06/2025;Loja Norte;Pilha;Utilidades;10;R$ 82,63;826,30;Sim;
+30/04/2024;Quiosque Praia;Vassoura;Utilidades;7;R$ 71,89;503,23;Sim;
+08/01/2024;Loja Shopping;Torrada;Padaria;10;R$ 13,12;131,20;Sim;
+13/01/2025;Quiosque Praia;Cebola;Hortifruti;7;R$ 6,65;46,55;Sim;
+20/08/2024;Loja Norte;Macarrão;Mercearia;8;R$ 32,65;261,20;Sim;
+11/05/2025;Loja Shopping;Açúcar;Mercearia;6;R$ 4,86;29,16;Sim;
+05/01/2024;Loja Sul;Óleo;Mercearia;9;R$ 8,64;77,76;Sim;N/A
+12/06/2024;Loja Norte;Feijão;Mercearia;4;R$ 35,82;143,28;Sim;-
+22/05/2025;Loja Sul;Torrada;Padaria;8;R$ 1,31;10,48;Sim;
+01/02/2024;Loja Norte;Pão Francês;Padaria;3;R$ 18,56;55,68;Sim;N/A
+28/10/2024;Quiosque Praia;Creme Dental;Higiene;7;R$ 37,34;261,38;Sim;
+09/01/2024;Loja Centro;Esponja;Utilidades;12;R$ 92,52;1.110,24;Não;
+19/03/2025;Loja Shopping;Esponja;Utilidades;7;R$ 17,62;123,34;Não;
+17/04/2024;Loja Centro;Desinfetante;Limpeza;1;R$ 19,99;19,99;Sim;
+16/07/2024;Loja Norte;Macarrão;Mercearia;5;R$ 27,22;136,10;Sim;
+26/03/2024;Loja Norte;Arroz;Mercearia;8;R$ 26,57;212,56;Sim;
+13/04/2025;Loja Centro;Refrigerante;Bebidas;11;R$ 16,50;181,50;Sim;
+05/02/2025;Loja Norte;Sabonete;Higiene;11;R$ 13,92;153,12;Sim;
+31/03/2025;Quiosque Praia;Pão Francês;Padaria;7;R$ 11,08;77,56;Sim;
+29/03/2025;Loja Centro;Desodorante;Higiene;1;R$ 26,83;26,83;Não;
+12/02/2024;Quiosque Praia;Arroz;Mercearia;11;R$ 12,81;140,91;Sim;
+03/07/2024;Loja Centro;Suco;Bebidas;7;R$ 15,46;108,22;Sim;
+28/05/2024;Loja Sul;Bolo;Padaria;5;R$ 4,59;22,95;Sim;
+17/01/2024;Quiosque Praia;Óleo;Mercearia;12;R$ 6,12;73,44;Sim;
+19/04/2024;Loja Sul;Energético;Bebidas;1;R$ 16,86;16,86;Sim;-
+08/10/2024;Loja Sul;Óleo;Mercearia;5;R$ 9,41;47,05;Não;
+22/01/2025;Loja Shopping;Suco;Bebidas;12;R$ 9,12;109,44;Sim;
+04/12/2024;Loja Shopping;Energético;Bebidas;3;R$ 15,82;47,46;Sim;
+15/02/2025;Loja Norte;Biscoito;Padaria;8;R$ 16,33;130,64;Sim;
+20/02/2024;Loja Sul;Arroz;Mercearia;3;R$ 35,51;106,53;Sim;
+01/05/2024;Loja Sul;Batata;Hortifruti;9;R$ 2,35;21,15;Sim;-
+01/07/2024;Quiosque Praia;Bolo;Padaria;11;R$ 19,65;216,15;Não;N/A
+01/02/2025;Loja Norte;Esponja;Utilidades;8;R$ 45,70;365,60;Sim;
+13/07/2024;Loja Shopping;Refrigerante;Bebidas;1;R$ 13,99;13,99;Não;
+19/06/2024;Loja Sul;Macarrão;Mercearia;11;R$ 34,36;377,96;Sim;
+05/06/2024;Loja Sul;Iogurte;Frios;4;R$ 26,48;105,92;Sim;
+18/04/2024;Loja Norte;Óleo;Mercearia;5;R$ 9,70;48,50;Sim;
+25/10/2024;Loja Norte;Desinfetante;Limpeza;6;R$ 21,77;130,62;Sim;
+20/02/2024;Loja Sul;Lâmpada;Utilidades;3;R$ 25,57;76,71;Sim;
+06/03/2024;Loja Norte;Bolo;Padaria;5;R$ 4,97;24,85;Sim;
+01/09/2024;Loja Sul;Creme Dental;Higiene;7;R$ 34,95;244,65;Sim;N/A
+19/01/2024;Quiosque Praia;Cebola;Hortifruti;12;R$ 8,83;105,96;Sim;
+15/09/2024;Loja Shopping;Pilha;Utilidades;12;R$ 68,95;827,40;Sim;Cliente pediu nota
+06/05/2024;Loja Centro;Feijão;Mercearia;6;R$ 21,77;130,62;Sim;
+23/07/2024;Loja Centro;Shampoo;Higiene;5;R$ 35,60;178,00;Sim;
+09/04/2025;Loja Norte;Banana;Hortifruti;2;R$ 10,91;21,82;Não;
+04/04/2024;Loja Norte;Água Mineral;Bebidas;4;R$ 8,62;34,48;Sim;
+20/04/2025;Loja Norte;Bolo;Padaria;8;R$ 10,55;84,40;Sim;
+28/07/2024;Loja Norte;Desodorante;Higiene;6;R$ 39,59;237,54;Sim;
+06/04/2024;Loja Shopping;Batata;Hortifruti;5;R$ 5,10;25,50;Não;
+02/06/2025;Loja Norte;Detergente;Limpeza;9;R$ 23,25;209,25;Sim;
+18/06/2024;Loja Norte;Pão Francês;Padaria;5;R$ 17,09;85,45;Sim;
+24/03/2025;Loja Shopping;Pão Francês;Padaria;8;R$ 3,29;26,32;Sim;
+27/03/2024;Loja Centro;Maçã;Hortifruti;7;R$ 12,02;84,14;Sim;N/A
+18/10/2024;Loja Centro;Pilha;Utilidades;11;R$ 56,42;620,62;Sim;Cliente pediu nota
+28/03/2024;Loja Sul;Macarrão;Mercearia;8;R$ 17,76;142,08;Não;
+10/06/2025;Loja Sul;Presunto;Frios;8;R$ 34,57;276,56;Sim;
+16/04/2025;Loja Shopping;Óleo;Mercearia;1;R$ 9,83;9,83;Sim;
+01/12/2024;Loja Norte;Cerveja;Bebidas;3;R$ 18,77;56,31;Sim;N/A
+21/05/2024;Loja Sul;Desodorante;Higiene;11;R$ 12,45;136,95;Não;
+05/10/2024;Quiosque Praia;Bolo;Padaria;4;R$ 16,02;64,08;Não;
+15/01/2025;Quiosque Praia;Amaciante;Limpeza;1;R$ 29,67;29,67;Sim;N/A
+04/04/2024;Loja Centro;Shampoo;Higiene;2;R$ 9,58;19,16;Sim;
+13/04/2024;Quiosque Praia;Shampoo;Higiene;2;R$ 43,98;87,96;Não;
+23/05/2025;Quiosque Praia;Iogurte;Frios;12;R$ 12,42;149,04;Sim;Cliente pediu nota
+25/02/2024;Loja Shopping;Arroz;Mercearia;4;R$ 9,55;38,20;Sim;
+01/06/2024;Loja Norte;Presunto;Frios;1;R$ 53,94;53,94;Sim;-
+01/08/2024;Loja Sul;Banana;Hortifruti;9;R$ 7,02;63,18;Sim;
+15/01/2024;Loja Sul;Detergente;Limpeza;11;R$ 14,07;154,77;Sim;
+28/01/2024;Loja Sul;Suco;Bebidas;6;R$ 7,09;42,54;Sim;
+06/08/2024;Loja Shopping;Detergente;Limpeza;6;R$ 8,34;50,04;Sim;-
+30/11/2024;Loja Shopping;Macarrão;Mercearia;11;R$ 37,23;409,53;Sim;
+27/04/2025;Loja Sul;Refrigerante;Bebidas;4;R$ 9,55;38,20;Sim;N/A
+11/04/2024;Loja Sul;Tomate;Hortifruti;4;R$ 5,80;23,20;Sim;N/A
+26/02/2024;Loja Centro;Manteiga;Frios;5;R$ 67,73;338,65;Não;
+24/07/2024;Loja Sul;Biscoito;Padaria;6;R$ 6,80;40,80;Sim;
+14/02/2024;Loja Sul;Vassoura;Utilidades;10;R$ 63,13;631,30;Não;
+27/08/2024;Loja Centro;Esponja;Utilidades;11;R$ 42,51;467,61;Não;
+05/09/2024;Loja Norte;Creme Dental;Higiene;10;R$ 48,38;483,80;Sim;
+31/10/2024;Quiosque Praia;Desodorante;Higiene;10;R$ 37,95;379,50;Sim;N/A
+13/05/2024;Loja Sul;Shampoo;Higiene;4;R$ 11,59;46,36;Não;Cliente pediu nota
+08/04/2024;Quiosque Praia;Água Mineral;Bebidas;7;R$ 17,70;123,90;Sim;
+10/07/2024;Loja Sul;Vassoura;Utilidades;4;R$ 98,88;395,52;Sim;
+10/04/2024;Loja Sul;Pão Francês;Padaria;11;R$ 12,32;135,52;Não;
+20/02/2025;Loja Shopping;Creme Dental;Higiene;4;R$ 38,31;153,24;Sim;
+06/03/2025;Loja Sul;Suco;Bebidas;8;R$ 11,96;95,68;Sim;
+09/08/2024;Loja Sul;Cerveja;Bebidas;5;R$ 7,36;36,80;Não;
+05/02/2024;Loja Centro;Sabonete;Higiene;12;R$ 11,92;143,04;Não;
+03/06/2024;Loja Sul;Torrada;Padaria;6;R$ 6,89;41,34;Sim;
+11/08/2024;Loja Sul;Refrigerante;Bebidas;4;R$ 21,37;85,48;Sim;-
+04/05/2024;Quiosque Praia;Detergente;Limpeza;10;R$ 30,18;301,80;Sim;
+02/09/2024;Loja Shopping;Shampoo;Higiene;7;R$ 25,23;176,61;Sim;
+19/05/2025;Quiosque Praia;Sabonete;Higiene;8;R$ 25,13;201,04;Não;
+17/10/2024;Loja Shopping;Cerveja;Bebidas;6;R$ 5,98;35,88;Sim;
+23/07/2024;Quiosque Praia;Bolo;Padaria;7;R$ 11,18;78,26;Não;
+29/01/2025;Quiosque Praia;Refrigerante;Bebidas;6;R$ 24,87;149,22;Não;Cliente pediu nota
+22/11/2024;Loja Norte;Sabão em Pó;Limpeza;10;R$ 7,61;76,10;Não;
+01/09/2024;Loja Sul;Shampoo;Higiene;7;R$ 39,68;277,76;Não;
+20/06/2024;Loja Centro;Vassoura;Utilidades;8;R$ 59,47;475,76;Não;
+15/03/2024;Quiosque Praia;Sabonete;Higiene;7;R$ 45,10;315,70;Sim;
+17/05/2024;Loja Centro;Maçã;Hortifruti;8;R$ 5,32;42,56;Sim;
+01/12/2024;Quiosque Praia;Creme Dental;Higiene;8;R$ 9,13;73,04;Sim;
+02/05/2024;Quiosque Praia;Desodorante;Higiene;5;R$ 40,96;204,80;Sim;
+08/03/2024;Loja Sul;Tomate;Hortifruti;1;R$ 9,48;9,48;Sim;
+10/07/2024;Quiosque Praia;Desodorante;Higiene;1;R$ 19,34;19,34;Sim;
+01/02/2025;Quiosque Praia;Amaciante;Limpeza;9;R$ 10,40;93,60;Não;Cliente pediu nota
+05/04/2025;Loja Norte;Tomate;Hortifruti;12;R$ 4,95;59,40;Sim;
+10/05/2025;Loja Centro;Batata;Hortifruti;12;R$ 4,92;59,04;Sim;N/A
+31/07/2024;Loja Shopping;Feijão;Mercearia;7;R$ 36,91;258,37;Não;
+31/01/2025;Loja Norte;Biscoito;Padaria;1;R$ 18,32;18,32;Sim;Cliente pediu nota
+18/08/2024;Loja Centro;Esponja;Utilidades;3;R$ 109,22;327,66;Sim;-
+22/03/2025;Quiosque Praia;Presunto;Frios;12;R$ 54,25;651,00;Sim;
+05/09/2024;Loja Centro;Café;Mercearia;5;R$ 17,47;87,35;Não;
+26/05/2025;Loja Centro;Bolo;Padaria;8;R$ 9,27;74,16;Sim;
+28/02/2024;Loja Shopping;Esponja;Utilidades;1;R$ 87,39;87,39;Sim;
+16/09/2024;Loja Centro;Pão Francês;Padaria;12;R$ 2,41;28,92;Sim;
+11/03/2024;Loja Centro;Manteiga;Frios;12;R$ 35,60;427,20;Sim;
+19/06/2025;Loja Sul;Iogurte;Frios;11;R$ 30,05;330,55;Não;
+16/02/2025;Quiosque Praia;Banana;Hortifruti;9;R$ 7,40;66,60;Sim;
+13/11/2024;Quiosque Praia;Suco;Bebidas;10;R$ 10,97;109,70;Sim;
+26/01/2024;Loja Shopping;Biscoito;Padaria;4;R$ 19,82;79,28;Sim;
+10/01/2025;Loja Centro;Pão Francês;Padaria;7;R$ 5,47;38,29;Sim;
+23/02/2025;Quiosque Praia;Sabão em Pó;Limpeza;5;R$ 7,45;37,25;Não;
+25/02/2024;Loja Norte;Creme Dental;Higiene;9;R$ 46,78;421,02;Sim;
+17/09/2024;Loja Shopping;Detergente;Limpeza;11;R$ 16,63;182,93;Sim;
+29/01/2025;Quiosque Praia;Creme Dental;Higiene;7;R$ 13,42;93,94;Sim;N/A
+22/07/2024;Loja Shopping;Maçã;Hortifruti;3;R$ 12,77;38,31;Não;
+11/11/2024;Loja Norte;Pão Francês;Padaria;3;R$ 18,11;54,33;Sim;
+25/11/2024;Loja Shopping;Esponja;Utilidades;11;R$ 84,12;925,32;Sim;
+13/06/2025;Loja Shopping;Refrigerante;Bebidas;10;R$ 21,35;213,50;Sim;
+10/03/2024;Loja Centro;Vassoura;Utilidades;12;R$ 62,01;744,12;Não;
+25/03/2025;Loja Shopping;Café;Mercearia;7;R$ 11,87;83,09;Sim;
+17/01/2025;Loja Sul;Bolo;Padaria;3;R$ 2,23;6,69;Sim;
+23/07/2024;Loja Centro;Torrada;Padaria;8;R$ 10,98;87,84;Não;
+17/05/2025;Loja Norte;Vassoura;Utilidades;11;R$ 104,26;1.146,86;Sim;
+16/06/2025;Loja Norte;Torrada;Padaria;12;R$ 5,90;70,80;Sim;
+02/02/2024;Loja Norte;Desinfetante;Limpeza;3;R$ 7,31;21,93;Sim;N/A
+15/02/2025;Quiosque Praia;Amaciante;Limpeza;1;R$ 16,07;16,07;Não;
+01/06/2025;Loja Shopping;Óleo;Mercearia;7;R$ 37,50;262,50;Sim;
+30/06/2024;Loja Shopping;Feijão;Mercearia;7;R$ 6,13;42,91;Não;
+16/04/2024;Loja Centro;Queijo;Frios;11;R$ 38,54;423,94;Não;
+25/12/2024;Loja Centro;Detergente;Limpeza;10;R$ 11,88;118,80;Sim;
+18/10/2024;Loja Shopping;Biscoito;Padaria;11;R$ 1,56;17,16;Sim;
+16/05/2025;Loja Sul;Refrigerante;Bebidas;1;R$ 11,92;11,92;Não;
+28/01/2024;Quiosque Praia;Energético;Bebidas;10;R$ 4,71;47,10;Não;
+22/10/2024;Loja Shopping;Desinfetante;Limpeza;7;R$ 21,03;147,21;Não;
+14/09/2024;Loja Sul;Lâmpada;Utilidades;3;R$ 74,51;223,53;Sim;
+13/05/2024;Loja Sul;Cerveja;Bebidas;7;R$ 23,96;167,72;Não;Cliente pediu nota
+17/07/2024;Loja Sul;Amaciante;Limpeza;7;R$ 17,43;122,01;Não;
+06/05/2024;Loja Shopping;Vassoura;Utilidades;8;R$ 54,69;437,52;Sim;
+21/05/2024;Quiosque Praia;Esponja;Utilidades;9;R$ 90,20;811,80;Sim;
+10/12/2024;Quiosque Praia;Biscoito;Padaria;6;R$ 10,25;61,50;Sim;N/A
+01/04/2025;Quiosque Praia;Detergente;Limpeza;1;R$ 33,31;33,31;Sim;-
+01/12/2024;Quiosque Praia;Biscoito;Padaria;10;R$ 8,72;87,20;Sim;
+21/11/2024;Loja Centro;Torrada;Padaria;8;R$ 12,32;98,56;Não;
+26/08/2024;Loja Shopping;Manteiga;Frios;5;R$ 27,86;139,30;Sim;
+10/08/2024;Loja Norte;Detergente;Limpeza;10;R$ 13,91;139,10;Não;-
+28/08/2024;Loja Norte;Óleo;Mercearia;10;R$ 30,10;301,00;Sim;
+05/07/2024;Loja Norte;Suco;Bebidas;3;R$ 17,25;51,75;Sim;
+21/02/2024;Loja Sul;Arroz;Mercearia;11;R$ 9,74;107,14;Não;
+21/03/2025;Loja Shopping;Creme Dental;Higiene;9;R$ 11,33;101,97;Sim;
+28/01/2024;Loja Sul;Energético;Bebidas;12;R$ 5,42;65,04;Sim;
+06/06/2025;Loja Sul;Arroz;Mercearia;4;R$ 17,87;71,48;Sim;
+24/02/2024;Loja Sul;Sabão em Pó;Limpeza;7;R$ 24,30;170,10;Sim;
+20/03/2024;Loja Shopping;Cerveja;Bebidas;1;R$ 14,84;14,84;Sim;
+01/08/2024;Loja Sul;Maçã;Hortifruti;4;R$ 7,28;29,12;Não;
+19/01/2024;Loja Norte;Iogurte;Frios;6;R$ 49,25;295,50;Sim;
+09/01/2025;Loja Norte;Óleo;Mercearia;9;R$ 18,88;169,92;Sim;
+19/10/2024;Loja Shopping;Iogurte;Frios;11;R$ 14,45;158,95;Não;
+28/04/2025;Loja Shopping;Bolo;Padaria;10;R$ 14,34;143,40;Sim;
+13/11/2024;Loja Shopping;Desodorante;Higiene;2;R$ 8,44;16,88;Sim;
+19/03/2025;Quiosque Praia;Vassoura;Utilidades;11;R$ 109,30;1.202,30;Sim;
+16/01/2024;Loja Norte;Cebola;Hortifruti;12;R$ 13,13;157,56;Sim;
+04/05/2025;Loja Sul;Pão Francês;Padaria;3;R$ 9,48;28,44;Sim;
+04/06/2024;Loja Centro;Suco;Bebidas;2;R$ 23,72;47,44;Sim;
+08/03/2025;Loja Shopping;Pilha;Utilidades;2;R$ 16,56;33,12;Sim;
+15/11/2024;Loja Norte;Manteiga;Frios;4;R$ 36,53;146,12;Não;
+05/07/2024;Quiosque Praia;Sabonete;Higiene;8;R$ 39,35;314,80;Não;
+16/11/2024;Quiosque Praia;Detergente;Limpeza;5;R$ 23,36;116,80;Não;
+11/02/2024;Quiosque Praia;Sabonete;Higiene;3;R$ 10,93;32,79;Sim;
+24/06/2025;Loja Centro;Creme Dental;Higiene;11;R$ 49,77;547,47;Sim;N/A
+10/01/2024;Loja Sul;Creme Dental;Higiene;2;R$ 40,55;81,10;Sim;
+25/04/2025;Loja Centro;Iogurte;Frios;3;R$ 33,85;101,55;Não;
+26/08/2024;Quiosque Praia;Shampoo;Higiene;2;R$ 48,85;97,70;Sim;
+11/02/2024;Quiosque Praia;Maçã;Hortifruti;3;R$ 11,72;35,16;Sim;
+04/07/2024;Loja Sul;Presunto;Frios;5;R$ 69,94;349,70;Sim;-
+14/03/2025;Quiosque Praia;Batata;Hortifruti;7;R$ 9,81;68,67;Sim;
+04/08/2024;Loja Sul;Torrada;Padaria;1;R$ 16,93;16,93;Sim;
+23/12/2024;Loja Sul;Banana;Hortifruti;10;R$ 9,98;99,80;Sim;
+23/03/2024;Quiosque Praia;Água Mineral;Bebidas;11;R$ 22,47;247,17;Sim;
+09/11/2024;Quiosque Praia;Bolo;Padaria;11;R$ 3,48;38,28;Não;N/A
+06/01/2025;Loja Shopping;Batata;Hortifruti;9;R$ 3,21;28,89;Sim;-
+09/03/2024;Loja Shopping;Café;Mercearia;4;R$ 16,06;64,24;Sim;
+17/04/2024;Loja Norte;Detergente;Limpeza;5;R$ 21,24;106,20;Não;N/A
+24/02/2025;Loja Centro;Arroz;Mercearia;8;R$ 18,51;148,08;Sim;
+19/08/2024;Quiosque Praia;Pão Francês;Padaria;12;R$ 1,43;17,16;Sim;
+13/04/2025;Loja Centro;Água Mineral;Bebidas;12;R$ 20,64;247,68;Sim;Cliente pediu nota
+11/08/2024;Loja Centro;Creme Dental;Higiene;8;R$ 13,16;105,28;Sim;
+31/05/2025;Loja Centro;Vassoura;Utilidades;3;R$ 34,26;102,78;Não;Cliente pediu nota
+08/03/2025;Loja Shopping;Sabonete;Higiene;11;R$ 10,72;117,92;Sim;Cliente pediu nota
+14/03/2025;Loja Norte;Pão Francês;Padaria;9;R$ 15,97;143,73;Sim;
+07/11/2024;Loja Norte;Sabonete;Higiene;6;R$ 27,79;166,74;Sim;
+10/02/2025;Loja Shopping;Manteiga;Frios;11;R$ 34,98;384,78;Não;
+10/11/2024;Loja Norte;Feijão;Mercearia;10;R$ 16,91;169,10;Sim;
+23/04/2024;Loja Norte;Cebola;Hortifruti;12;R$ 9,27;111,24;Sim;
+24/05/2024;Quiosque Praia;Desinfetante;Limpeza;12;R$ 27,86;334,32;Sim;
+08/11/2024;Loja Shopping;Cerveja;Bebidas;2;R$ 18,90;37,80;Sim;
+08/03/2024;Quiosque Praia;Lâmpada;Utilidades;6;R$ 26,67;160,02;Sim;
+07/06/2025;Quiosque Praia;Cebola;Hortifruti;9;R$ 14,33;128,97;Não;
+14/02/2024;Loja Sul;Suco;Bebidas;8;R$ 18,64;149,12;Sim;-
+19/11/2024;Loja Centro;Presunto;Frios;12;R$ 63,08;756,96;Sim;
+08/07/2024;Loja Centro;Água Mineral;Bebidas;1;R$ 23,00;23,00;Sim;Cliente pediu nota
+24/11/2024;Quiosque Praia;Suco;Bebidas;1;R$ 21,45;21,45;Não;
+17/12/2024;Loja Sul;Queijo;Frios;11;R$ 66,39;730,29;Sim;
+19/05/2025;Loja Norte;Arroz;Mercearia;11;R$ 12,63;138,93;Sim;
+10/08/2024;Loja Norte;Pão Francês;Padaria;11;R$ 11,11;122,21;Sim;
+10/06/2024;Loja Norte;Iogurte;Frios;5;R$ 28,99;144,95;Sim;Cliente pediu nota
+28/06/2024;Loja Sul;Sabonete;Higiene;12;R$ 39,49;473,88;Sim;Cliente pediu nota
+13/04/2024;Loja Sul;Amaciante;Limpeza;3;R$ 18,68;56,04;Não;
+03/06/2024;Loja Norte;Refrigerante;Bebidas;9;R$ 11,82;106,38;Sim;
+20/08/2024;Loja Norte;Pilha;Utilidades;11;R$ 108,34;1.191,74;Sim;
+08/01/2025;Quiosque Praia;Sabonete;Higiene;12;R$ 36,34;436,08;Sim;N/A
+18/04/2024;Quiosque Praia;Tomate;Hortifruti;4;R$ 10,85;43,40;Sim;
+25/05/2025;Loja Shopping;Refrigerante;Bebidas;1;R$ 17,39;17,39;Sim;
+06/07/2024;Quiosque Praia;Pão Francês;Padaria;8;R$ 13,51;108,08;Sim;N/A
+02/05/2025;Loja Sul;Arroz;Mercearia;10;R$ 7,73;77,30;Sim;
+25/01/2025;Loja Centro;Óleo;Mercearia;7;R$ 34,75;243,25;Sim;
+03/02/2025;Loja Shopping;Biscoito;Padaria;5;R$ 2,27;11,35;Sim;
+10/09/2024;Loja Shopping;Torrada;Padaria;5;R$ 12,61;63,05;Sim;
+06/02/2025;Loja Sul;Sabonete;Higiene;7;R$ 22,34;156,38;Sim;
+29/12/2024;Loja Norte;Sabonete;Higiene;1;R$ 31,99;31,99;Sim;
+19/02/2024;Loja Centro;Pilha;Utilidades;3;R$ 70,44;211,32;Sim;
+17/03/2024;Quiosque Praia;Manteiga;Frios;1;R$ 58,61;58,61;Sim;
+17/08/2024;Loja Sul;Biscoito;Padaria;5;R$ 16,07;80,35;Sim;Cliente pediu nota
+10/07/2024;Loja Norte;Detergente;Limpeza;2;R$ 12,18;24,36;Sim;N/A
+14/06/2024;Loja Sul;Maçã;Hortifruti;12;R$ 2,40;28,80;Não;
+15/01/2025;Loja Shopping;Bolo;Padaria;1;R$ 18,97;18,97;Sim;Cliente pediu nota
+01/03/2025;Loja Centro;Arroz;Mercearia;10;R$ 27,85;278,50;Não;
+22/04/2025;Loja Centro;Desinfetante;Limpeza;12;R$ 30,34;364,08;Sim;
+18/06/2025;Loja Centro;Sabonete;Higiene;9;R$ 43,20;388,80;Sim;N/A
+11/06/2024;Quiosque Praia;Torrada;Padaria;12;R$ 9,49;113,88;Sim;
+12/10/2024;Quiosque Praia;Manteiga;Frios;4;R$ 21,50;86,00;Sim;
+25/01/2024;Loja Norte;Tomate;Hortifruti;2;R$ 4,35;8,70;Sim;
+13/10/2024;Loja Norte;Suco;Bebidas;4;R$ 8,06;32,24;Sim;
+18/06/2024;Loja Centro;Pilha;Utilidades;1;R$ 12,85;12,85;Sim;Cliente pediu nota
+07/06/2024;Loja Sul;Tomate;Hortifruti;9;R$ 11,13;100,17;Sim;
+01/03/2025;Loja Centro;Torrada;Padaria;11;R$ 16,25;178,75;Sim;
+15/10/2024;Loja Shopping;Iogurte;Frios;10;R$ 61,52;615,20;Sim;
+15/06/2024;Loja Sul;Cebola;Hortifruti;3;R$ 12,03;36,09;Sim;
+12/03/2024;Loja Shopping;Queijo;Frios;1;R$ 62,03;62,03;Sim;
+24/01/2025;Loja Sul;Pilha;Utilidades;11;R$ 63,33;696,63;Sim;
+08/03/2025;Loja Sul;Óleo;Mercearia;11;R$ 24,84;273,24;Não;
+03/05/2024;Loja Centro;Desodorante;Higiene;10;R$ 5,77;57,70;Sim;
+08/07/2024;Loja Norte;Amaciante;Limpeza;8;R$ 5,47;43,76;Sim;
+14/08/2024;Loja Shopping;Biscoito;Padaria;8;R$ 15,34;122,72;Sim;
+08/01/2024;Quiosque Praia;Feijão;Mercearia;3;R$ 28,41;85,23;Não;
+31/05/2025;Loja Shopping;Pão Francês;Padaria;8;R$ 1,12;8,96;Sim;
+04/03/2024;Quiosque Praia;Desodorante;Higiene;11;R$ 40,15;441,65;Sim;
+09/04/2024;Loja Sul;Biscoito;Padaria;10;R$ 18,32;183,20;Não;N/A
+29/11/2024;Loja Centro;Sabão em Pó;Limpeza;3;R$ 24,75;74,25;Sim;N/A
+21/12/2024;Loja Sul;Arroz;Mercearia;11;R$ 16,40;180,40;Sim;
+04/06/2025;Loja Sul;Bolo;Padaria;4;R$ 16,46;65,84;Sim;
+31/08/2024;Loja Norte;Shampoo;Higiene;9;R$ 43,60;392,40;Não;Cliente pediu nota
+04/06/2024;Loja Sul;Biscoito;Padaria;11;R$ 4,39;48,29;Sim;
+26/01/2025;Loja Centro;Iogurte;Frios;7;R$ 64,39;450,73;Sim;-
+10/03/2025;Quiosque Praia;Cerveja;Bebidas;2;R$ 9,98;19,96;Sim;Cliente pediu nota
+12/08/2024;Quiosque Praia;Amaciante;Limpeza;12;R$ 28,24;338,88;Não;
+30/07/2024;Loja Centro;Feijão;Mercearia;6;R$ 14,78;88,68;Sim;Cliente pediu nota
+29/08/2024;Loja Norte;Esponja;Utilidades;9;R$ 70,36;633,24;Não;Cliente pediu nota
+13/09/2024;Loja Sul;Arroz;Mercearia;12;R$ 32,43;389,16;Sim;
+08/04/2024;Loja Norte;Queijo;Frios;10;R$ 36,03;360,30;Não;
+15/01/2025;Loja Sul;Energético;Bebidas;6;R$ 22,61;135,66;Sim;
+28/02/2025;Loja Norte;Biscoito;Padaria;7;R$ 9,17;64,19;Não;
+07/11/2024;Loja Shopping;Batata;Hortifruti;9;R$ 7,90;71,10;Sim;
+13/04/2024;Loja Centro;Sabonete;Higiene;10;R$ 4,50;45,00;Sim;
+26/12/2024;Loja Norte;Esponja;Utilidades;1;R$ 28,44;28,44;Sim;
+04/04/2025;Loja Centro;Refrigerante;Bebidas;7;R$ 4,83;33,81;Sim;N/A
+06/03/2024;Loja Sul;Esponja;Utilidades;2;R$ 18,85;37,70;Sim;-
+26/01/2024;Loja Sul;Iogurte;Frios;7;R$ 51,08;357,56;Sim;
+19/01/2024;Loja Shopping;Óleo;Mercearia;7;R$ 39,79;278,53;Sim;
+23/12/2024;Loja Sul;Batata;Hortifruti;6;R$ 14,36;86,16;Sim;
+20/02/2025;Quiosque Praia;Biscoito;Padaria;2;R$ 11,97;23,94;Não;
+20/02/2024;Quiosque Praia;Água Mineral;Bebidas;10;R$ 5,61;56,10;Sim;
+30/05/2024;Loja Sul;Queijo;Frios;7;R$ 13,83;96,81;Sim;
+27/03/2025;Loja Norte;Tomate;Hortifruti;3;R$ 13,74;41,22;Sim;
+05/05/2025;Quiosque Praia;Detergente;Limpeza;3;R$ 30,49;91,47;Sim;
+22/01/2024;Loja Sul;Sabonete;Higiene;8;R$ 35,84;286,72;Sim;
+25/05/2025;Loja Sul;Maçã;Hortifruti;12;R$ 13,50;162,00;Sim;
+07/07/2024;Loja Sul;Sabão em Pó;Limpeza;7;R$ 5,82;40,74;Sim;
+17/09/2024;Loja Sul;Presunto;Frios;4;R$ 29,44;117,76;Sim;
+28/02/2024;Loja Norte;Energético;Bebidas;8;R$ 20,14;161,12;Sim;
+29/04/2024;Loja Shopping;Óleo;Mercearia;5;R$ 11,27;56,35;Não;N/A
+25/08/2024;Quiosque Praia;Lâmpada;Utilidades;9;R$ 67,14;604,26;Sim;
+05/04/2025;Loja Shopping;Shampoo;Higiene;10;R$ 31,77;317,70;Não;
+15/05/2024;Quiosque Praia;Manteiga;Frios;5;R$ 50,36;251,80;Não;
+22/03/2025;Loja Norte;Shampoo;Higiene;7;R$ 12,94;90,58;Sim;
+10/01/2024;Loja Centro;Biscoito;Padaria;10;R$ 10,09;100,90;Não;
+25/07/2024;Quiosque Praia;Pilha;Utilidades;6;R$ 14,86;89,16;Não;
+03/03/2024;Quiosque Praia;Maçã;Hortifruti;5;R$ 6,88;34,40;Sim;
+21/09/2024;Quiosque Praia;Desodorante;Higiene;6;R$ 17,55;105,30;Sim;
+14/05/2024;Loja Shopping;Queijo;Frios;9;R$ 43,15;388,35;Sim;
+30/01/2024;Loja Norte;Desinfetante;Limpeza;8;R$ 8,21;65,68;Sim;
+27/02/2025;Loja Shopping;Creme Dental;Higiene;8;R$ 27,33;218,64;Sim;-
+19/03/2024;Loja Norte;Feijão;Mercearia;1;R$ 11,48;11,48;Sim;
+12/08/2024;Loja Sul;Tomate;Hortifruti;1;R$ 3,81;3,81;Sim;
+29/04/2025;Loja Shopping;Óleo;Mercearia;7;R$ 12,64;88,48;Sim;-
+08/07/2024;Loja Norte;Cerveja;Bebidas;5;R$ 14,98;74,90;Não;N/A
+18/12/2024;Loja Shopping;Amaciante;Limpeza;5;R$ 29,99;149,95;Sim;
+28/09/2024;Quiosque Praia;Café;Mercearia;5;R$ 29,47;147,35;Sim;Cliente pediu nota
+02/03/2025;Loja Shopping;Café;Mercearia;7;R$ 29,62;207,34;Sim;
+18/02/2024;Loja Sul;Água Mineral;Bebidas;10;R$ 6,75;67,50;Sim;
+14/08/2024;Quiosque Praia;Presunto;Frios;5;R$ 53,03;265,15;Sim;N/A
+10/01/2024;Quiosque Praia;Banana;Hortifruti;7;R$ 2,96;20,72;Sim;
+07/06/2025;Loja Shopping;Shampoo;Higiene;11;R$ 21,36;234,96;Sim;
+07/08/2024;Loja Sul;Detergente;Limpeza;10;R$ 15,22;152,20;Sim;
+02/02/2024;Loja Norte;Manteiga;Frios;2;R$ 44,86;89,72;Sim;
+31/08/2024;Quiosque Praia;Energético;Bebidas;12;R$ 15,41;184,92;Sim;-
+01/04/2024;Loja Shopping;Iogurte;Frios;5;R$ 66,68;333,40;Sim;-
+04/02/2025;Loja Sul;Shampoo;Higiene;2;R$ 11,66;23,32;Sim;N/A
+15/09/2024;Loja Norte;Esponja;Utilidades;3;R$ 82,07;246,21;Sim;
+15/09/2024;Quiosque Praia;Creme Dental;Higiene;8;R$ 33,94;271,52;Sim;Cliente pediu nota
+12/03/2025;Loja Norte;Banana;Hortifruti;7;R$ 10,86;76,02;Sim;
+16/07/2024;Loja Norte;Torrada;Padaria;9;R$ 4,42;39,78;Sim;
+26/02/2025;Loja Shopping;Sabonete;Higiene;3;R$ 45,37;136,11;Sim;
+07/02/2024;Loja Norte;Vassoura;Utilidades;6;R$ 58,91;353,46;Sim;
+18/06/2025;Quiosque Praia;Açúcar;Mercearia;6;R$ 36,06;216,36;Sim;N/A
+01/03/2025;Quiosque Praia;Suco;Bebidas;9;R$ 23,87;214,83;Sim;
+30/09/2024;Loja Shopping;Shampoo;Higiene;2;R$ 47,55;95,10;Sim;
+31/10/2024;Loja Shopping;Amaciante;Limpeza;4;R$ 18,58;74,32;Sim;
+18/06/2024;Loja Shopping;Suco;Bebidas;3;R$ 15,84;47,52;Sim;
+09/11/2024;Loja Sul;Sabonete;Higiene;6;R$ 10,98;65,88;Sim;
+04/07/2024;Loja Sul;Maçã;Hortifruti;6;R$ 11,70;70,20;Sim;
+01/06/2025;Loja Shopping;Iogurte;Frios;9;R$ 28,43;255,87;Sim;
+21/10/2024;Loja Norte;Sabonete;Higiene;1;R$ 20,43;20,43;Sim;
+19/07/2024;Loja Centro;Bolo;Padaria;5;R$ 3,71;18,55;Sim;
+27/01/2025;Quiosque Praia;Café;Mercearia;2;R$ 7,54;15,08;Sim;
+02/01/2025;Loja Norte;Esponja;Utilidades;3;R$ 11,75;35,25;Sim;
+08/11/2024;Loja Sul;Manteiga;Frios;4;R$ 63,92;255,68;Sim;
+24/09/2024;Quiosque Praia;Sabonete;Higiene;11;R$ 38,87;427,57;Sim;Cliente pediu nota
+12/06/2024;Loja Sul;Manteiga;Frios;7;R$ 39,28;274,96;Sim;Cliente pediu nota
+21/12/2024;Loja Norte;Bolo;Padaria;9;R$ 18,12;163,08;Sim;-
+11/10/2024;Quiosque Praia;Sabão em Pó;Limpeza;5;R$ 6,25;31,25;Não;
+06/02/2024;Loja Norte;Bolo;Padaria;1;R$ 3,04;3,04;Sim;
+17/09/2024;Loja Centro;Pão Francês;Padaria;2;R$ 7,71;15,42;Não;
+07/02/2024;Loja Norte;Detergente;Limpeza;7;R$ 7,75;54,25;Sim;
+07/04/2025;Loja Shopping;Pão Francês;Padaria;8;R$ 3,77;30,16;Não;
+24/02/2024;Loja Centro;Creme Dental;Higiene;1;R$ 10,82;10,82;Sim;
+05/03/2024;Loja Centro;Água Mineral;Bebidas;5;R$ 4,61;23,05;Não;
+24/04/2024;Loja Shopping;Sabonete;Higiene;11;R$ 34,35;377,85;Sim;N/A
+26/09/2024;Loja Centro;Shampoo;Higiene;4;R$ 9,03;36,12;Não;
+14/08/2024;Loja Sul;Creme Dental;Higiene;7;R$ 10,50;73,50;Sim;
+23/11/2024;Loja Shopping;Manteiga;Frios;5;R$ 20,12;100,60;Sim;Cliente pediu nota
+30/06/2024;Loja Sul;Arroz;Mercearia;6;R$ 9,90;59,40;Sim;
+27/03/2025;Loja Centro;Pilha;Utilidades;2;R$ 67,02;134,04;Não;
+18/04/2024;Loja Sul;Sabonete;Higiene;12;R$ 12,47;149,64;Sim;
+02/02/2025;Loja Centro;Feijão;Mercearia;11;R$ 15,17;166,87;Sim;
+02/04/2024;Loja Sul;Suco;Bebidas;1;R$ 24,77;24,77;Sim;
+17/03/2024;Loja Shopping;Manteiga;Frios;1;R$ 61,91;61,91;Sim;
+16/05/2025;Loja Norte;Lâmpada;Utilidades;10;R$ 51,04;510,40;Sim;-
+22/02/2025;Loja Shopping;Arroz;Mercearia;5;R$ 27,36;136,80;Sim;
+02/04/2024;Loja Shopping;Pilha;Utilidades;11;R$ 64,11;705,21;Sim;
+13/07/2024;Loja Centro;Macarrão;Mercearia;4;R$ 27,38;109,52;Sim;
+05/11/2024;Loja Centro;Presunto;Frios;7;R$ 65,07;455,49;Sim;
+31/01/2024;Loja Centro;Sabão em Pó;Limpeza;1;R$ 17,53;17,53;Sim;
+27/07/2024;Loja Shopping;Biscoito;Padaria;12;R$ 12,92;155,04;Sim;N/A
+29/01/2025;Loja Centro;Esponja;Utilidades;8;R$ 37,00;296,00;Sim;-
+31/01/2025;Loja Centro;Vassoura;Utilidades;9;R$ 31,46;283,14;Sim;
+03/10/2024;Loja Shopping;Banana;Hortifruti;9;R$ 14,25;128,25;Sim;-
+19/03/2024;Quiosque Praia;Água Mineral;Bebidas;10;R$ 20,54;205,40;Sim;
+18/12/2024;Loja Norte;Esponja;Utilidades;1;R$ 71,84;71,84;Sim;
+09/04/2024;Loja Sul;Açúcar;Mercearia;12;R$ 33,84;406,08;Sim;
+09/06/2025;Loja Shopping;Sabonete;Higiene;8;R$ 34,02;272,16;Sim;
+11/06/2024;Loja Centro;Creme Dental;Higiene;8;R$ 25,30;202,40;Não;
+19/01/2024;Loja Sul;Desodorante;Higiene;4;R$ 22,58;90,32;Sim;
+12/11/2024;Loja Sul;Cerveja;Bebidas;9;R$ 20,54;184,86;Sim;
+06/06/2025;Loja Shopping;Cerveja;Bebidas;4;R$ 10,55;42,20;Sim;
+12/06/2024;Loja Shopping;Presunto;Frios;4;R$ 11,52;46,08;Sim;
+15/02/2025;Loja Sul;Torrada;Padaria;11;R$ 18,39;202,29;Sim;Cliente pediu nota
+02/11/2024;Loja Sul;Cerveja;Bebidas;2;R$ 8,85;17,70;Não;
+16/03/2024;Quiosque Praia;Vassoura;Utilidades;12;R$ 13,00;156,00;Sim;
+24/11/2024;Loja Sul;Iogurte;Frios;10;R$ 47,85;478,50;Sim;
+18/08/2024;Quiosque Praia;Desodorante;Higiene;12;R$ 18,58;222,96;Sim;
+01/01/2025;Quiosque Praia;Óleo;Mercearia;1;R$ 21,09;21,09;Sim;
+02/05/2024;Loja Sul;Desodorante;Higiene;3;R$ 28,93;86,79;Sim;
+11/10/2024;Quiosque Praia;Lâmpada;Utilidades;9;R$ 30,56;275,04;Sim;
+03/05/2024;Loja Norte;Feijão;Mercearia;7;R$ 5,57;38,99;Sim;Cliente pediu nota
+18/03/2025;Loja Centro;Manteiga;Frios;2;R$ 35,66;71,32;Não;-
+18/01/2025;Loja Sul;Desodorante;Higiene;3;R$ 32,71;98,13;Sim;
+30/11/2024;Loja Sul;Vassoura;Utilidades;9;R$ 72,84;655,56;Sim;
+18/07/2024;Loja Norte;Creme Dental;Higiene;2;R$ 34,34;68,68;Não;
+15/06/2025;Loja Sul;Banana;Hortifruti;3;R$ 9,96;29,88;Não;
+31/07/2024;Loja Norte;Esponja;Utilidades;3;R$ 81,85;245,55;Não;
+10/04/2025;Loja Shopping;Iogurte;Frios;9;R$ 23,32;209,88;Sim;N/A
+08/09/2024;Loja Norte;Detergente;Limpeza;4;R$ 30,58;122,32;Sim;N/A
+30/05/2025;Loja Shopping;Esponja;Utilidades;3;R$ 74,54;223,62;Não;
+23/06/2024;Loja Norte;Creme Dental;Higiene;8;R$ 39,01;312,08;Não;
+18/02/2025;Loja Shopping;Desodorante;Higiene;1;R$ 45,87;45,87;Sim;
+26/03/2024;Loja Sul;Açúcar;Mercearia;1;R$ 6,00;6,00;Sim;
+17/07/2024;Loja Sul;Água Mineral;Bebidas;4;R$ 8,81;35,24;Sim;
+31/05/2024;Loja Sul;Cerveja;Bebidas;10;R$ 19,60;196,00;Sim;
+31/10/2024;Loja Centro;Maçã;Hortifruti;4;R$ 11,74;46,96;Sim;N/A
+21/06/2024;Loja Shopping;Esponja;Utilidades;1;R$ 18,84;18,84;Sim;-
+18/02/2025;Loja Centro;Energético;Bebidas;1;R$ 9,07;9,07;Sim;
+06/03/2025;Loja Sul;Torrada;Padaria;12;R$ 4,28;51,36;Sim;
+27/09/2024;Loja Shopping;Banana;Hortifruti;7;R$ 8,60;60,20;Sim;
+02/03/2024;Loja Centro;Cerveja;Bebidas;3;R$ 16,27;48,81;Sim;
+04/01/2024;Loja Centro;Presunto;Frios;1;R$ 21,11;21,11;Sim;
+02/06/2025;Loja Shopping;Sabonete;Higiene;4;R$ 12,43;49,72;Sim;
+01/04/2024;Loja Norte;Manteiga;Frios;5;R$ 51,65;258,25;Sim;
+31/03/2024;Loja Centro;Desinfetante;Limpeza;2;R$ 13,10;26,20;Sim;
+23/04/2025;Loja Sul;Bolo;Padaria;5;R$ 13,17;65,85;Sim;
+22/10/2024;Loja Sul;Biscoito;Padaria;1;R$ 13,90;13,90;Sim;
+16/07/2024;Quiosque Praia;Torrada;Padaria;12;R$ 15,02;180,24;Sim;
+28/09/2024;Loja Sul;Shampoo;Higiene;10;R$ 11,72;117,20;Sim;
+15/02/2025;Quiosque Praia;Manteiga;Frios;1;R$ 10,33;10,33;Sim;
+15/01/2024;Loja Centro;Sabonete;Higiene;9;R$ 16,58;149,22;Sim;
+14/02/2024;Quiosque Praia;Esponja;Utilidades;2;R$ 94,74;189,48;Não;Cliente pediu nota
+19/06/2025;Loja Shopping;Feijão;Mercearia;10;R$ 10,54;105,40;Sim;
+07/03/2024;Quiosque Praia;Creme Dental;Higiene;9;R$ 34,18;307,62;Sim;
+10/06/2025;Loja Centro;Shampoo;Higiene;4;R$ 35,76;143,04;Sim;Cliente pediu nota
+05/06/2025;Loja Centro;Shampoo;Higiene;12;R$ 36,77;441,24;Sim;
+15/03/2024;Loja Sul;Macarrão;Mercearia;7;R$ 21,81;152,67;Não;
+01/04/2025;Loja Shopping;Desodorante;Higiene;11;R$ 31,69;348,59;Sim;
+20/04/2024;Quiosque Praia;Desinfetante;Limpeza;3;R$ 16,78;50,34;Não;
+27/12/2024;Loja Norte;Desodorante;Higiene;9;R$ 36,58;329,22;Não;
+02/03/2024;Loja Norte;Cerveja;Bebidas;10;R$ 8,90;89,00;Sim;
+28/01/2024;Loja Centro;Cerveja;Bebidas;8;R$ 11,53;92,24;Sim;
+31/12/2024;Loja Shopping;Sabão em Pó;Limpeza;11;R$ 23,74;261,14;Sim;
+17/06/2024;Quiosque Praia;Bolo;Padaria;3;R$ 1,64;4,92;Não;
+02/04/2024;Loja Centro;Bolo;Padaria;9;R$ 12,74;114,66;Não;
+05/07/2024;Loja Centro;Cebola;Hortifruti;6;R$ 12,78;76,68;Sim;-
+24/09/2024;Loja Shopping;Manteiga;Frios;5;R$ 20,66;103,30;Não;
+13/03/2024;Loja Shopping;Arroz;Mercearia;6;R$ 14,97;89,82;Não;
+07/09/2024;Loja Shopping;Lâmpada;Utilidades;5;R$ 60,51;302,55;Não;N/A
+14/05/2024;Loja Norte;Cerveja;Bebidas;11;R$ 16,96;186,56;Não;
+01/03/2024;Loja Centro;Esponja;Utilidades;3;R$ 101,28;303,84;Sim;
+21/09/2024;Loja Sul;Macarrão;Mercearia;10;R$ 35,38;353,80;Sim;
+03/12/2024;Quiosque Praia;Água Mineral;Bebidas;10;R$ 21,91;219,10;Sim;
+17/02/2024;Loja Norte;Sabão em Pó;Limpeza;10;R$ 14,22;142,20;Sim;
+12/02/2024;Loja Shopping;Cebola;Hortifruti;8;R$ 3,41;27,28;Sim;
+01/02/2024;Loja Shopping;Maçã;Hortifruti;4;R$ 4,71;18,84;Não;
+11/04/2024;Loja Shopping;Presunto;Frios;5;R$ 12,95;64,75;Não;-
+03/09/2024;Loja Sul;Detergente;Limpeza;4;R$ 32,85;131,40;Sim;
+22/05/2025;Loja Shopping;Açúcar;Mercearia;3;R$ 39,59;118,77;Não;
+18/08/2024;Quiosque Praia;Torrada;Padaria;8;R$ 15,99;127,92;Sim;-
+04/12/2024;Loja Centro;Shampoo;Higiene;10;R$ 36,42;364,20;Sim;
+01/05/2025;Loja Norte;Pão Francês;Padaria;1;R$ 13,88;13,88;Sim;N/A
+13/09/2024;Loja Centro;Bolo;Padaria;11;R$ 1,68;18,48;Não;Cliente pediu nota
+20/02/2024;Loja Sul;Amaciante;Limpeza;5;R$ 33,27;166,35;Não;
+10/09/2024;Loja Centro;Batata;Hortifruti;10;R$ 5,10;51,00;Sim;
+06/08/2024;Loja Norte;Desodorante;Higiene;4;R$ 35,55;142,20;Sim;Cliente pediu nota
+15/06/2025;Loja Norte;Açúcar;Mercearia;6;R$ 6,67;40,02;Sim;N/A
+22/03/2024;Loja Centro;Banana;Hortifruti;11;R$ 12,82;141,02;Não;
+25/03/2024;Loja Sul;Desodorante;Higiene;3;R$ 10,08;30,24;Sim;
+01/07/2024;Loja Norte;Amaciante;Limpeza;8;R$ 17,57;140,56;Sim;-
+27/08/2024;Quiosque Praia;Desodorante;Higiene;8;R$ 32,76;262,08;Sim;
+30/03/2025;Loja Norte;Iogurte;Frios;11;R$ 35,36;388,96;Sim;
+08/01/2024;Quiosque Praia;Macarrão;Mercearia;2;R$ 34,23;68,46;Sim;
+27/10/2024;Loja Sul;Batata;Hortifruti;12;R$ 13,45;161,40;Sim;
+27/07/2024;Quiosque Praia;Presunto;Frios;12;R$ 46,70;560,40;Sim;-
+22/08/2024;Loja Shopping;Óleo;Mercearia;3;R$ 5,15;15,45;Sim;
+13/12/2024;Loja Centro;Pilha;Utilidades;9;R$ 55,63;500,67;Sim;Cliente pediu nota
+06/03/2025;Loja Shopping;Queijo;Frios;6;R$ 13,64;81,84;Não;
+25/03/2024;Loja Centro;Manteiga;Frios;9;R$ 29,64;266,76;Sim;
+13/06/2024;Quiosque Praia;Banana;Hortifruti;4;R$ 10,50;42,00;Sim;
+16/02/2025;Loja Centro;Biscoito;Padaria;5;R$ 2,25;11,25;Sim;
+30/08/2024;Loja Norte;Água Mineral;Bebidas;7;R$ 19,71;137,97;Não;
+26/05/2024;Loja Shopping;Batata;Hortifruti;2;R$ 14,81;29,62;Não;-
+20/11/2024;Loja Centro;Café;Mercearia;4;R$ 4,64;18,56;Não;-
+08/03/2024;Loja Shopping;Torrada;Padaria;12;R$ 11,97;143,64;Sim;
+22/04/2025;Quiosque Praia;Amaciante;Limpeza;4;R$ 33,92;135,68;Sim;-
+27/11/2024;Loja Norte;Bolo;Padaria;7;R$ 8,76;61,32;Sim;Cliente pediu nota
+18/06/2025;Loja Norte;Biscoito;Padaria;5;R$ 14,36;71,80;Sim;
+19/01/2025;Quiosque Praia;Refrigerante;Bebidas;9;R$ 9,31;83,79;Sim;
+30/10/2024;Quiosque Praia;Desinfetante;Limpeza;8;R$ 22,41;179,28;Sim;
+01/12/2024;Loja Sul;Energético;Bebidas;6;R$ 17,37;104,22;Sim;
+05/01/2025;Loja Centro;Desinfetante;Limpeza;7;R$ 26,87;188,09;Sim;
+14/09/2024;Loja Centro;Sabão em Pó;Limpeza;11;R$ 32,06;352,66;Sim;
+04/03/2025;Loja Sul;Cerveja;Bebidas;4;R$ 20,30;81,20;Sim;
+10/04/2024;Loja Centro;Sabão em Pó;Limpeza;8;R$ 6,58;52,64;Sim;
+29/02/2024;Loja Sul;Energético;Bebidas;3;R$ 6,44;19,32;Sim;
+11/07/2024;Loja Shopping;Óleo;Mercearia;6;R$ 39,37;236,22;Sim;Cliente pediu nota
+21/04/2025;Loja Centro;Torrada;Padaria;10;R$ 1,63;16,30;Sim;-
+09/03/2025;Loja Centro;Sabonete;Higiene;5;R$ 14,27;71,35;Sim;
+18/02/2025;Quiosque Praia;Sabão em Pó;Limpeza;12;R$ 34,79;417,48;Sim;
+07/04/2024;Loja Norte;Presunto;Frios;6;R$ 54,89;329,34;Sim;
+21/11/2024;Quiosque Praia;Biscoito;Padaria;7;R$ 19,19;134,33;Sim;
+18/11/2024;Loja Shopping;Vassoura;Utilidades;5;R$ 115,35;576,75;Sim;
+31/01/2025;Loja Shopping;Suco;Bebidas;3;R$ 7,74;23,22;Sim;
+12/06/2025;Loja Centro;Água Mineral;Bebidas;5;R$ 20,83;104,15;Não;N/A
+01/06/2024;Quiosque Praia;Biscoito;Padaria;12;R$ 10,93;131,16;Sim;
+24/10/2024;Loja Norte;Queijo;Frios;5;R$ 14,36;71,80;Sim;
+16/01/2024;Loja Centro;Lâmpada;Utilidades;8;R$ 61,58;492,64;Sim;
+19/07/2024;Loja Sul;Desodorante;Higiene;1;R$ 19,91;19,91;Sim;
+16/09/2024;Quiosque Praia;Açúcar;Mercearia;6;R$ 14,91;89,46;Sim;-
+23/03/2025;Loja Shopping;Sabão em Pó;Limpeza;10;R$ 30,73;307,30;Sim;
+15/01/2025;Loja Shopping;Manteiga;Frios;4;R$ 50,81;203,24;Não;-
+27/04/2024;Quiosque Praia;Batata;Hortifruti;2;R$ 3,09;6,18;Sim;
+30/01/2025;Loja Sul;Óleo;Mercearia;3;R$ 33,52;100,56;Sim;
+12/05/2024;Loja Centro;Sabonete;Higiene;11;R$ 38,38;422,18;Sim;

@@ -1,0 +1,182 @@
+"""API do produto. O navegador só fala com esta API."""
+from __future__ import annotations
+
+import csv
+import io
+import os
+import tempfile
+import traceback
+from pathlib import Path
+
+from fastapi import Body, FastAPI, File, HTTPException, UploadFile
+from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
+from fastapi.staticfiles import StaticFiles
+
+from . import pipeline
+from .engine.dashboard import render_kpi, render_visual, slicer_values
+from .engine.reader import CSV_EXT, EXCEL_EXT, MAX_FILE_MB
+
+ROOT = Path(__file__).resolve().parent.parent
+STATIC = ROOT / "static"
+
+app = FastAPI(title="Motor de BI automático (sem IA)", version=pipeline.ENGINE_VERSION)
+app.mount("/static", StaticFiles(directory=STATIC), name="static")
+
+
+@app.get("/")
+def index():
+    return FileResponse(STATIC / "index.html")
+
+
+@app.get("/api/datasets")
+def datasets():
+    return pipeline.list_datasets()
+
+
+@app.post("/api/upload")
+def upload(files: list[UploadFile] = File(...)):
+    """Um arquivo (xlsx, xlsm, xls, ods, csv, tsv) ou vários de uma vez — por exemplo, um CSV por aba
+    exportado do Google Sheets. Todos viram um único modelo e o motor relaciona as tabelas entre si."""
+    if not files:
+        raise HTTPException(400, "Envie ao menos um arquivo.")
+    if len(files) > 20:
+        raise HTTPException(400, "Envie no máximo 20 arquivos de uma vez.")
+    tmps, total = [], 0
+    try:
+        for file in files:
+            name = os.path.basename(file.filename or "planilha.xlsx")
+            ext = Path(name).suffix.lower()
+            if ext not in EXCEL_EXT | CSV_EXT:
+                raise HTTPException(400, f"Formato não suportado: {name}. Use .xlsx, .xlsm, .xls, .ods, .csv ou .tsv.")
+            fd, tmp = tempfile.mkstemp(suffix=ext)
+            tmps.append((tmp, name))
+            with os.fdopen(fd, "wb") as out:
+                while chunk := file.file.read(1024 * 1024):
+                    total += len(chunk)
+                    if total > MAX_FILE_MB * 1024 * 1024:
+                        raise HTTPException(413, f"Arquivos somam mais que {MAX_FILE_MB} MB.")
+                    out.write(chunk)
+        try:
+            did = pipeline.process(tmps)
+        except ValueError as e:
+            raise HTTPException(422, str(e))
+        except Exception as e:
+            traceback.print_exc()
+            raise HTTPException(500, f"Erro ao processar a planilha: {e}")
+        return {"id": did}
+    finally:
+        for tmp, _ in tmps:
+            try:
+                os.remove(tmp)
+            except OSError:
+                pass
+
+
+def _load(did: str, name: str):
+    try:
+        return pipeline.load(did, name)
+    except FileNotFoundError:
+        raise HTTPException(404, "Dataset não encontrado.")
+
+
+@app.get("/api/d/{did}/model")
+def model(did: str):
+    m = _load(did, "model")
+    m.pop("candidates", None)
+    return m
+
+
+@app.get("/api/d/{did}/quality")
+def quality(did: str):
+    return _load(did, "quality")
+
+
+@app.get("/api/d/{did}/spec")
+def spec(did: str):
+    dash = _load(did, "dashboard")
+    model, planner = pipeline.get_planner(did)
+    for s in dash["filters"]["slicers"]:
+        s["values"] = slicer_values(planner, dash["primary"], s["ref"])
+    return {
+        "file_name": model["file_name"],
+        "primary": dash["primary"],
+        "primary_name": planner.tables[dash["primary"]]["name"],
+        "filters": dash["filters"],
+        "facts": [{"id": f, "name": planner.tables[f]["name"]} for f in dash["facts"]],
+        "tables": [{"id": t["id"], "name": t["name"], "type": t["type"]} for t in model["tables"]],
+        "n_visuals": len(dash["visuals"]) + (1 if dash["main"] else 0),
+        "n_more": len(dash["more"]),
+        "checks": dash["checks"],
+        "timings": model.get("timings"),
+    }
+
+
+@app.post("/api/d/{did}/render")
+def render(did: str, body: dict = Body(default={})):
+    dash = _load(did, "dashboard")
+    _, planner = pipeline.get_planner(did)
+    filters = body.get("filters") or {}
+    out = {"kpis": [render_kpi(planner, dash, k, filters) for k in dash["kpis"]]}
+    out["main"] = render_visual(planner, dash, dash["main"], filters) if dash["main"] else None
+    out["visuals"] = [render_visual(planner, dash, v, filters) for v in dash["visuals"]]
+    if body.get("include_more"):
+        out["more"] = [render_visual(planner, dash, v, filters) for v in dash["more"]]
+    return JSONResponse(out)
+
+
+@app.post("/api/d/{did}/detail")
+def detail(did: str, body: dict = Body(default={})):
+    dash = _load(did, "dashboard")
+    _, planner = pipeline.get_planner(did)
+    table = body.get("table") or dash["primary"]
+    if table not in planner.tables:
+        raise HTTPException(404, "Tabela não encontrada.")
+    filters = body.get("filters") if table in dash["facts"] else None
+    return planner.detail(table, filters, body.get("search"), int(body.get("page", 0)), int(body.get("page_size", 50)))
+
+
+def _safe_cell(v):
+    if v is None:
+        return ""
+    s = str(v)
+    if s and s[0] in "=+-@\t\r":
+        return "'" + s   # evita injeção de fórmula ao abrir no Excel
+    return s
+
+
+@app.post("/api/d/{did}/export")
+def export(did: str, body: dict = Body(default={})):
+    dash = _load(did, "dashboard")
+    _, planner = pipeline.get_planner(did)
+    table = body.get("table") or dash["primary"]
+    filters = body.get("filters") if table in dash["facts"] else None
+    header, rows = planner.export_rows(table, filters, body.get("search"))
+    buf = io.StringIO()
+    buf.write("﻿")
+    w = csv.writer(buf, delimiter=";")
+    w.writerow(header)
+    for r in rows:
+        w.writerow([_safe_cell(v) for v in r])
+    name = planner.tables[table]["name"].replace('"', "")
+    return StreamingResponse(iter([buf.getvalue()]), media_type="text/csv; charset=utf-8",
+                             headers={"Content-Disposition": f'attachment; filename="{name}.csv"'})
+
+
+@app.post("/api/d/{did}/relationships/{rid}")
+def relationship(did: str, rid: str, body: dict = Body(default={})):
+    action = body.get("action")
+    if action not in ("confirmar", "rejeitar", "desfazer"):
+        raise HTTPException(400, "Ação inválida.")
+    try:
+        pipeline.set_relationship(did, rid, action)
+    except KeyError:
+        raise HTTPException(404, "Relação não encontrada.")
+    except ValueError as e:
+        raise HTTPException(422, str(e))
+    return {"ok": True}
+
+
+@app.delete("/api/d/{did}")
+def delete(did: str):
+    pipeline.delete_dataset(did)
+    return {"ok": True}

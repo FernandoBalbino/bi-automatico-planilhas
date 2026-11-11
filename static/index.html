@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BI Automático</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='16' width='6' height='13' rx='1.5' fill='%23118DFF'/%3E%3Crect x='13' y='9' width='6' height='20' rx='1.5' fill='%23118DFF'/%3E%3Crect x='23' y='3' width='6' height='26' rx='1.5' fill='%23E66C37'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#/">
+      <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><rect x="3" y="16" width="6" height="13" rx="1.5" fill="#118DFF"/><rect x="13" y="9" width="6" height="20" rx="1.5" fill="#118DFF"/><rect x="23" y="3" width="6" height="26" rx="1.5" fill="#E66C37"/></svg>
+      <span>BI Automático</span>
+    </a>
+    <span class="filename" id="filename"></span>
+    <nav class="tabs" id="tabs" hidden>
+      <a data-tab="relatorio">Relatório</a>
+      <a data-tab="modelo">Modelo</a>
+      <a data-tab="qualidade">Qualidade</a>
+      <a data-tab="dados">Dados</a>
+    </nav>
+    <a class="btn btn-ghost new-btn" href="#/" id="newBtn" hidden>+ Nova planilha</a>
+  </header>
+  <main id="app"></main>
+  <div id="tooltipLayer"></div>
+  <script src="/static/vendor/echarts.min.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>
