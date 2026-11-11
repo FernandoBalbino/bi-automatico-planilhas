@@ -63,6 +63,7 @@ class RawTable:
 
 
 TOTAL_RE = re.compile(r"^\s*(sub\s*-?\s*total|total(\s+geral)?|totais|soma\b|somat[oó]rio|grand\s+total|total\s+general)", re.I)
+TOTAL_WORD_RE = re.compile(r"\b(sub\s*-?\s*total|total(\s+geral)?|totais)\b", re.I)   # "AGRESTE SUBTOTAL"
 TOTAL_COL_RE = re.compile(r"^\s*(total(\s+geral)?|acumulado|soma|m[eé]dia|ytd|consolidado)\s*$", re.I)
 
 
@@ -208,7 +209,9 @@ def _detect_header(block: list[list]):
             upper = None
             if r >= 1:
                 pf, pt, pu = _row_stats(block[r - 1])
-                if pf >= 2 and pt >= 0.8 and (pf < nf or pu < 0.9):
+                # um só valor repetido (título mesclado sobre a tabela) não distingue colunas: é preâmbulo
+                distinct = len({str(v).strip().lower() for v in block[r - 1] if v is not None})
+                if pf >= 2 and pt >= 0.8 and (pf < nf or pu < 0.9) and distinct >= 2:
                     upper = r - 1
             return r, upper
     return None, None
@@ -248,7 +251,7 @@ def _extract(sheet: Sheet, grid, blk) -> tuple[RawTable | None, list[str], bool]
     pre_rows = range(0, upper if upper is not None else h)
     preamble = []
     for r in pre_rows:
-        t = " ".join(str(v).strip() for v in block[r] if v is not None)
+        t = " ".join(dict.fromkeys(str(v).strip() for v in block[r] if v is not None))   # mesclada repete o valor
         if t:
             preamble.append(t)
     data = block[h + 1:]
@@ -263,6 +266,11 @@ def _extract(sheet: Sheet, grid, blk) -> tuple[RawTable | None, list[str], bool]
     }
     if upper is not None:
         lin["transformations"].append("Cabeçalho em 2 linhas combinado (níveis unidos com ›)")
+    inside = [(f"{col_letter(c)}{r + 1}", f) for (r, c), f in sorted(sheet.recalc.items()) if r0 + h < r < r1 and c0 <= c < c1]
+    if inside:
+        failed = [(a, f) for a, f in inside if f]
+        lin["formulas"] = {"recalculated": len(inside) - len(failed), "failed": len(failed),
+                           "examples": [f"{a}: {f}" for a, f in failed[:5]]}
     return RawTable(sheet.name, r0, c0, r1, c1, list(header), names, data, list(range(c0, c1)), lin), [], False
 
 
@@ -279,7 +287,11 @@ def _clean_rows(t: RawTable):
         if [norm_text(v) if v is not None else "" for v in row] == hdr_norm:
             removed.append({"row": rown, "reason": "cabeçalho repetido", "preview": " | ".join(txt[:4])})
             continue
-        if any(TOTAL_RE.match(s) for s in txt[:3]):
+        lab = next((s for s in txt if len(s.strip()) <= 60 and TOTAL_WORD_RE.search(s)), None)
+        rest = [v for v in row if v is not None and v != lab]
+        # subtotal com o rótulo no meio ("AGRESTE SUBTOTAL"): o único texto da linha é o rótulo (repetido se mesclado)
+        sub = lab is not None and not any(isinstance(v, str) for v in rest) and len(rest) <= max(1, len(row) // 2)
+        if sub or any(TOTAL_RE.match(s) for s in txt[:3]):
             removed.append({"row": rown, "reason": "linha de total/subtotal", "preview": " | ".join(str(v) for v in row if v is not None)[:120]})
             continue
         kept.append((rown, row))
@@ -404,6 +416,7 @@ def type_column(cid: str, name: str, raw: list, src_col=None, grain_hint=None) -
         return Column(cid, name, "text", [None] * len(vals), flags=flags, src_col=src_col)
 
     k = Counter()
+    texts = Counter()
     snum, sdate = {}, {}
     leading_zero = digit_strings = long_digits = 0
     for i, v in enumerate(vals):
@@ -434,7 +447,18 @@ def type_column(cid: str, name: str, raw: list, src_col=None, grain_hint=None) -
                 sdate[i] = d
                 continue
             k["text"] += 1
+            texts[s] += 1
     total = len(nonnull)
+    # coluna de datas/números com um marcador repetido ("SEM PREVISÃO", "A DEFINIR"): o marcador é nulo disfarçado
+    marks = {s for s, n in texts.items() if n >= 2 and not any(ch.isdigit() for ch in s)} if len(texts) <= 3 else set()
+    rest = total - sum(texts[s] for s in marks)
+    if marks and rest and max(k["date"] + k["sdate"], k["num"] + k["snum"]) >= 0.9 * rest:
+        for i, v in enumerate(vals):
+            if isinstance(v, str) and v in marks:
+                disguised[v] += 1
+                vals[i] = None
+        flags["disguised_nulls"] = dict(disguised)
+        total = rest
     num_share = (k["num"] + k["snum"]) / total
     date_share = (k["date"] + k["sdate"]) / total
     code_like = (leading_zero > 0 and leading_zero >= 0.01 * max(digit_strings, 1)) or (long_digits >= 0.5 * max(digit_strings, 1) and digit_strings > 0 and k["num"] == 0)
@@ -554,6 +578,7 @@ def _sheet_period(name: str):
 def normalize(sheets: list[Sheet], file_name: str) -> tuple[list[Table], dict]:
     notes = {"sheets": [], "discarded_blocks": [], "unions": []}
     raws: list[RawTable] = []
+    formats = {sh.name: sh.col_formats for sh in sheets}
     for sh in sheets:
         grid = _apply_merges(sh)
         blocks = find_blocks(grid)
@@ -640,16 +665,25 @@ def normalize(sheets: list[Sheet], file_name: str) -> tuple[list[Table], dict]:
     seen = Counter()
     for ti, rt in enumerate(final):
         nm = rt.sheet
+        title = rt.lineage["preamble"][-1] if rt.lineage.get("preamble") else None
         if name_count[nm] > 1:
             seen[nm] += 1
-            title = rt.lineage["preamble"][-1] if rt.lineage.get("preamble") else None
             nm = f"{nm} · {title[:40]}" if title else f"{nm} ({seen[nm]})"
+        elif len(nm) == 31 and title and len(title) <= 80 and nm.split():
+            # o Excel corta o nome da aba em 31 caracteres ("…MANUTENÇÕ"); o título acima da tabela vem inteiro
+            cut = norm_text(nm).split()[-1]
+            if any(w.startswith(cut) and len(w) > len(cut) for w in norm_text(title).split()):
+                nm = re.sub(r"\s+", " ", title).strip()
         cols = []
         pgrain = rt.lineage.get("period_grain")
         for j, n in enumerate(rt.names):
             raw = [r[j] if j < len(r) else None for r in rt.rows]
             gh = pgrain if n == "Período" and (rt.lineage.get("unpivoted") or rt.lineage.get("stacked_period")) else None
-            cols.append(type_column(f"c{j}", n, raw, rt.src_cols[j], gh))
+            col = type_column(f"c{j}", n, raw, rt.src_cols[j], gh)
+            fmt = formats.get(rt.sheet, {}).get(rt.src_cols[j])
+            if fmt and col.dtype in ("int", "float"):
+                col.flags[fmt] = True     # formato da célula no Excel: R$ ou %
+            cols.append(col)
         empty = [c.name for c in cols if all(v is None for v in c.values)]
         cols = [c for c in cols if not all(v is None for v in c.values)]
         for j, c in enumerate(cols):

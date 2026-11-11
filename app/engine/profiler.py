@@ -52,7 +52,7 @@ def profile_column(col: Column, n_rows: int) -> dict:
             lens = Counter(len(str(abs(int(x)))) for x in xs)
             L, c = lens.most_common(1)[0]
             p["fixed_len"] = L if c / nn >= 0.95 else None
-            if distinct == nn and nn >= 5:
+            if distinct >= 0.98 * nn and nn >= 5:   # tolera um ou outro número repetido por engano
                 s = sorted(set(int(x) for x in xs))
                 diffs = [b - a for a, b in zip(s, s[1:])]
                 p["sequential"] = sum(1 for d in diffs if d == 1) / len(diffs) >= 0.9 if diffs else False

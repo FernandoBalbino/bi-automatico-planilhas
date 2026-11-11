@@ -2,11 +2,13 @@
 (PROCV/VLOOKUP/PROCX/XLOOKUP/CORRESP e listas suspensas) das fórmulas."""
 from __future__ import annotations
 
+import ast
 import csv
 import datetime as dt
 import io
 import os
 import re
+from collections import Counter
 from dataclasses import dataclass, field
 
 
@@ -15,6 +17,8 @@ class Sheet:
     name: str
     rows: list[list]                       # grade absoluta a partir de A1
     merges: list[tuple[int, int, int, int]] = field(default_factory=list)  # r0,c0,r1,c1 (inclusivo)
+    col_formats: dict[int, str] = field(default_factory=dict)   # coluna -> "currency" | "percent" (formato do Excel)
+    recalc: dict[tuple[int, int], str] = field(default_factory=dict)  # (r, c) -> fórmula sem valor salvo; "" = recalculada
 
 
 @dataclass
@@ -141,8 +145,91 @@ _LOOKUP = re.compile(
 _RANGE_REF = re.compile(r"^=?(?:'([^']+)'|([A-Za-z0-9_À-ſ\.]+))!\$?([A-Z]{1,3})\$?\d*", re.I)
 
 
-def read_declared(path: str) -> list[Declared]:
-    """Fórmulas de busca e validações de lista são o usuário declarando uma relação."""
+_REF = re.compile(r"(?<![A-Za-z0-9_.])\$?([A-Z]{1,3})\$?([1-9]\d{0,6})(?::\$?([A-Z]{1,3})\$?([1-9]\d{0,6}))?(?![A-Za-z0-9_(])")
+_AST_OK = (ast.Expression, ast.BinOp, ast.UnaryOp, ast.Constant, ast.Call, ast.Name, ast.Load,
+           ast.Add, ast.Sub, ast.Mult, ast.Div, ast.UAdd, ast.USub)
+
+
+def _is_num(v) -> bool:
+    return isinstance(v, (int, float)) and not isinstance(v, bool)
+
+
+def eval_formula(f: str, cell):
+    """Subconjunto seguro do Excel: + - * /, parênteses, referências da mesma aba e SOMA/SUM.
+    cell(r, c) devolve o valor da célula (0-based). Qualquer outra coisa levanta exceção."""
+    expr = f.lstrip("=").strip()
+    one = _REF.fullmatch(expr)
+    if one and not one.group(3):                      # =B151 copia o valor (texto ou número)
+        v = cell(int(one.group(2)) - 1, letter_to_col(one.group(1)))
+        return 0.0 if v is None else v
+
+    def num(r, c):
+        v = cell(r, c)
+        if v is None:
+            return 0.0
+        if _is_num(v):
+            return float(v)
+        raise ValueError("texto usado em conta")
+
+    def rng(r0, c0, r1, c1):
+        r0, r1, c0, c1 = min(r0, r1), max(r0, r1), min(c0, c1), max(c0, c1)
+        if (r1 - r0 + 1) * (c1 - c0 + 1) > 1_000_000:
+            raise ValueError("intervalo grande demais")
+        return [cell(r, c) for r in range(r0, r1 + 1) for c in range(c0, c1 + 1)]
+
+    def total(*args):   # SOMA ignora texto e vazio, como o Excel
+        return sum(sum(float(x) for x in a if _is_num(x)) if isinstance(a, list) else a for a in args)
+
+    def ref(m):
+        r0, c0 = int(m.group(2)) - 1, letter_to_col(m.group(1))
+        if m.group(3):
+            return f"_rng({r0},{c0},{int(m.group(4)) - 1},{letter_to_col(m.group(3))})"
+        return f"_num({r0},{c0})"
+
+    py = re.sub(r"\b(?:SUM|SOMA)\(", "_sum(", _REF.sub(ref, expr), flags=re.I)
+    tree = ast.parse(py, mode="eval")
+    for node in ast.walk(tree):
+        if (not isinstance(node, _AST_OK) or (isinstance(node, ast.Name) and node.id not in ("_sum", "_rng", "_num"))
+                or (isinstance(node, ast.Constant) and not _is_num(node.value))
+                or (isinstance(node, ast.Call) and not isinstance(node.func, ast.Name))):
+            raise ValueError(f"fórmula não suportada: {f}")
+    return eval(compile(tree, "<fórmula>", "eval"), {"__builtins__": {}}, {"_sum": total, "_rng": rng, "_num": num})
+
+
+def _recalc(sh: Sheet):
+    """Arquivo gravado por sistema (ex.: Apache POI) sem o resultado das fórmulas: recalcula o que for simples.
+    Recalculada vira "" em sh.recalc; a que falhar mantém a fórmula ali e a célula fica vazia (e é reportada)."""
+    rows, pending, memo, busy = sh.rows, sh.recalc, {}, set()
+
+    def cell(r, c):
+        if (r, c) in pending:
+            if (r, c) not in memo:
+                if (r, c) in busy:
+                    raise ValueError("referência circular")
+                busy.add((r, c))
+                try:
+                    memo[(r, c)] = eval_formula(pending[(r, c)], cell)
+                finally:
+                    busy.discard((r, c))
+            return memo[(r, c)]
+        return rows[r][c] if r < len(rows) and c < len(rows[r]) else None
+
+    for (r, c) in sorted(pending):     # de cima para baixo: saldos acumulados não estouram a recursão
+        try:
+            v = cell(r, c)
+        except Exception:
+            continue
+        while len(rows) <= r:
+            rows.append([])
+        rows[r].extend([None] * (c + 1 - len(rows[r])))
+        rows[r][c] = _clean(v)
+        pending[(r, c)] = ""
+
+
+def read_declared(path: str, sheets: list[Sheet] | None = None) -> list[Declared]:
+    """Fórmulas de busca e validações de lista são o usuário declarando uma relação.
+    Com `sheets`, a mesma varredura também lê o formato numérico (R$, %) de cada coluna e recalcula
+    fórmulas quando o arquivo não traz o valor delas."""
     ext = os.path.splitext(path)[1].lower()
     if ext not in (".xlsx", ".xlsm"):
         return []
@@ -156,15 +243,30 @@ def read_declared(path: str) -> list[Declared]:
         wb = openpyxl.load_workbook(path, read_only=size_mb > 8, data_only=False)
     except Exception:
         return []
+    grids = {s.name: s for s in sheets or []}
+    has_cache = False
     try:
         for ws in wb.worksheets:
             scanned = 0
+            sh = grids.get(ws.title)
+            fmts: dict[int, Counter] = {}
             for row in ws.iter_rows():
                 for cell in row:
                     v = cell.value
-                    if not isinstance(v, str) or not v.startswith("="):
+                    is_formula = isinstance(v, str) and v.startswith("=")
+                    if sh is not None and (is_formula or _is_num(v)):
+                        nf = getattr(cell, "number_format", None) or ""
+                        kind = "percent" if "%" in nf else "currency" if any(ch in nf for ch in "$€£") else ""
+                        fmts.setdefault(cell.column - 1, Counter())[kind] += 1
+                    if not is_formula:
                         continue
                     scanned += 1
+                    if sh is not None:
+                        r, c = cell.row - 1, cell.column - 1
+                        if (sh.rows[r][c] if r < len(sh.rows) and c < len(sh.rows[r]) else None) is None:
+                            sh.recalc[(r, c)] = v
+                        else:
+                            has_cache = True
                     for m in _LOOKUP.finditer(v):
                         src_col = letter_to_col(m.group(1))
                         tsheet = m.group(2) or m.group(3)
@@ -174,10 +276,15 @@ def read_declared(path: str) -> list[Declared]:
                             found[key].count += 1
                         else:
                             found[key] = Declared(ws.title, src_col, tsheet, tcol, "PROCV")
-                    if scanned > 20000:
+                    if scanned > 20000 and has_cache:   # sem cache é preciso ver todas, senão valores somem
                         break
-                if scanned > 20000:
+                if scanned > 20000 and has_cache:
                     break
+            if sh is not None:
+                for c, cnt in fmts.items():
+                    kind, n = cnt.most_common(1)[0]
+                    if kind and n >= 0.5 * sum(cnt.values()):
+                        sh.col_formats[c] = kind
             dvs = getattr(ws, "data_validations", None)
             if dvs is not None:
                 for dv_ in getattr(dvs, "dataValidation", []) or []:
@@ -198,6 +305,11 @@ def read_declared(path: str) -> list[Declared]:
             wb.close()
         except Exception:
             pass
+    for sh in grids.values():
+        if has_cache:
+            sh.recalc.clear()   # o Excel salvou os resultados: vale o que está no arquivo
+        else:
+            _recalc(sh)
     return list(found.values())
 
 
@@ -247,7 +359,7 @@ def read_file(path: str) -> tuple[list[Sheet], list[Declared]]:
     if ext in EXCEL_EXT:
         sheets = read_excel(path)
         try:
-            declared = read_declared(path)
+            declared = read_declared(path, sheets)
         except Exception:
             declared = []
         return sheets, declared

@@ -21,7 +21,7 @@ ABBREV = {
     "vend": "vendedor", "vdd": "vendedor", "vdr": "vendedor",
     "prod": "produto", "prd": "produto", "produt": "produto",
     "qtd": "quantidade", "qtde": "quantidade", "qt": "quantidade", "quant": "quantidade", "qnt": "quantidade",
-    "n": "numero", "no": "numero", "nº": "numero", "n°": "numero", "num": "numero", "nro": "numero", "nr": "numero",
+    "#": "numero", "n": "numero", "no": "numero", "nº": "numero", "n°": "numero", "num": "numero", "nro": "numero", "nr": "numero",
     "dt": "data", "dta": "data",
     "vl": "valor", "vlr": "valor", "val": "valor", "vr": "valor",
     "liq": "liquido", "brt": "bruto", "bto": "bruto",
@@ -148,7 +148,7 @@ def _singular(w: str) -> str:
         return w[:-2] + "l"
     if w.endswith("ns"):
         return w[:-2] + "m"
-    if w.endswith("s") and not w.endswith("ss"):
+    if w.endswith("s") and not w.endswith(("ss", "us")):   # status, bônus, ônibus já são singulares
         return w[:-1]
     return w
 
@@ -161,8 +161,8 @@ def tokens(name: str) -> tuple[str, ...]:
     s = re.sub(r"([a-z])([A-Z])", r"\1 \2", str(name))
     s = s.replace("º", "º ").replace("°", "° ")
     s = strip_accents(s).lower()
-    s = s.replace("%", " % ")
-    raw = re.findall(r"[a-z0-9º°%]+", s)
+    s = s.replace("%", " % ").replace("#", " # ")
+    raw = re.findall(r"[a-z0-9º°%#]+", s)
     out = []
     for w in raw:
         w2 = ABBREV.get(w, w)

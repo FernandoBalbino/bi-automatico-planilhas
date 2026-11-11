@@ -16,7 +16,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response, StreamingRes
 from fastapi.staticfiles import StaticFiles
 
 from . import pipeline
-from .engine.dashboard import render_kpi, render_visual, slicer_values
+from .engine.dashboard import render_demo, render_kpi, render_visual, slicer_values
 from .engine.reader import CSV_EXT, EXCEL_EXT, MAX_FILE_MB
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -152,6 +152,16 @@ def render(did: str, body: dict = Body(default={})):
     if body.get("include_more"):
         out["more"] = [render_visual(planner, dash, v, filters) for v in dash["more"]]
     return JSONResponse(out)
+
+
+@app.post("/api/d/{did}/demo")
+def demo(did: str, body: dict = Body(default={})):
+    dash = _load(did, "dashboard")
+    if "demo" not in dash:          # dataset enviado antes da tela de demonstração existir
+        pipeline.refresh(did)
+        dash = _load(did, "dashboard")
+    _, planner = pipeline.get_planner(did)
+    return JSONResponse(render_demo(planner, dash, body.get("filters") or {}))
 
 
 @app.post("/api/d/{did}/detail")

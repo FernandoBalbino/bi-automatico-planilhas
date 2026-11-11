@@ -71,6 +71,8 @@ class Planner:
             return f"AVG(f.{m['col']})"
         if k == "count_distinct":
             return f"COUNT(DISTINCT f.{m['col']})"
+        if k in ("max", "min"):
+            return f"{k.upper()}(f.{m['col']})"
         if k == "ratio":
             n, d = m["num"], m["den"]
             both = f"f.{n} IS NOT NULL AND f.{d} IS NOT NULL"
