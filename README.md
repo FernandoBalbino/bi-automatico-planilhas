@@ -44,6 +44,9 @@ CSV no formato brasileiro (`;`, `1.234,56`, `R$`, `dd/mm/aaaa`, Windows-1252) é
 - **Qualidade** — tudo o que foi removido, convertido ou tolerado (linhas de total, nulos disfarçados,
   órfãos, chaves aproximadas, hierarquias com exceção).
 - **Dados** — qualquer tabela normalizada, com busca e exportação.
+- **Demonstração** — painel colorido no estilo Looker Studio: total em destaque, KPIs simples primeiro
+  (totais de cada medida, entidades, status, distintos), barras e roscas, medidas lado a lado
+  (previsto × executado), tabela agrupada e, por último, os cruzamentos.
 
 ## Planilhas de teste
 
@@ -52,6 +55,9 @@ CSV no formato brasileiro (`;`, `1.234,56`, `R$`, `dd/mm/aaaa`, Windows-1252) é
 `Orçamento 2025 (tabela cruzada).xlsx` e `csv_google_sheets/` (a mesma planilha como um CSV por aba).
 
 Teste do motor sem interface: `.venv\Scripts\python.exe -m tests.smoke "samples/Controle Vendas 2025.xlsx"`
+
+Regressões de planilhas reais (subtotais no meio, fórmulas sem resultado salvo, "SEM PREVISÃO" em datas,
+numeração por grupo, demonstração): `.venv\Scripts\python.exe -m tests.regressoes`
 
 ## Estrutura
 

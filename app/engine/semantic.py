@@ -131,6 +131,11 @@ def classify_column(col: Column, prof: dict, table: Table) -> dict:
     if col.dtype == "int":
         if prof.get("sequential"):
             return _sem("identificador", 0.75, ["Inteiros únicos em sequência: identificador"])
+        seq = [v for v in col.values if v is not None]
+        steps = sum(1 for a, b in zip(seq, seq[1:]) if b in (a + 1, 1))
+        inc = sum(1 for a, b in zip(seq, seq[1:]) if b == a + 1)       # coluna só de 1s não é numeração
+        if len(seq) >= 5 and seq[0] <= 1 and steps >= 0.9 * (len(seq) - 1) and inc >= 0.5 * (len(seq) - 1):
+            return _sem("identificador", 0.75, ["Numeração de linhas (1, 2, 3… recomeçando por grupo): nunca somar"])
         fl = prof.get("fixed_len")
         if fl and fl >= 4 and prof.get("min", 0) >= 1000 and prof["uniqueness"] < 0.98 and prof["distinct"] >= 5:
             return _sem("identificador", 0.6, [f"Inteiros de {fl} dígitos repetidos: parecem código"])
@@ -169,6 +174,8 @@ def find_derivations(table: Table, sems: dict) -> list[dict]:
                     s = 0
                     if tx & {"preco", "unitario", "taxa", "media", "tarifa", "custo"}:
                         s += 2
+                    if "percentual" in tx or x.flags.get("percent"):   # "% = pago ÷ obra": o % é a taxa
+                        s += 3
                     if x.dtype == "float":
                         s += 1
                     return s

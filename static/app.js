@@ -20,7 +20,7 @@ function h(tag, attrs = {}, ...kids) {
 }
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-const palette = () => ['--s1', '--s2', '--s3', '--s4', '--s5', '--s6', '--s7', '--s8'].map(css);
+const palette = () => Array.from({ length: 14 }, (_, i) => css(`--s${i + 1}`)).filter(Boolean);   // --s9+ só existem na demonstração
 const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
 
 const nf0 = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 });
@@ -95,8 +95,10 @@ function toggleFilter(ref, label, value) {
   if (!state.dims.has(k)) state.dims.set(k, { ref, label, values: new Set() });
   const f = state.dims.get(k);
   if (f.values.has(value)) f.values.delete(value); else f.values.add(value);
-  refreshReport();
+  refresh();
 }
+const onDemo = () => state.tab === 'demonstracao';
+const refresh = () => (onDemo() ? refreshDemo : refreshReport)();
 
 // ------------------------------------------------------------------ roteamento
 window.addEventListener('hashchange', route);
@@ -130,6 +132,7 @@ function setHeader(file, tab) {
 // ------------------------------------------------------------------ upload
 function viewUpload() {
   state.id = null; state.spec = null;
+  document.documentElement.dataset.view = '';
   setHeader(null);
   document.title = 'BI Automático';
   const input = h('input', { type: 'file', multiple: true, accept: '.xlsx,.xlsm,.xls,.xlsb,.ods,.csv,.tsv,.txt' });
@@ -199,6 +202,7 @@ function resetFilters() {
 async function viewDataset(id, tab) {
   if (state.id !== id) { resetFilters(); state.id = id; state.spec = null; }
   state.tab = tab;
+  document.documentElement.dataset.view = tab === 'demonstracao' ? 'demo' : '';
   try {
     if (!state.spec) state.spec = await api(`/api/d/${id}/spec`);
   } catch (e) {
@@ -210,6 +214,7 @@ async function viewDataset(id, tab) {
   if (tab === 'modelo') return viewModel();
   if (tab === 'qualidade') return viewQuality();
   if (tab === 'dados') return viewData();
+  if (tab === 'demonstracao') return viewDemo();
   return viewReport();
 }
 
@@ -281,7 +286,7 @@ function slicer(s) {
       if (!state.dims.has(k)) state.dims.set(k, { ref: s.ref, label: s.label, values: new Set() });
       const f = state.dims.get(k);
       cb.checked ? f.values.add(v) : f.values.delete(v);
-      label(); refreshReport();
+      label(); refresh();
     });
     menu.append(h('label', {}, cb, h('span', {}, v)));
   }
@@ -302,11 +307,11 @@ function renderChips() {
     for (const v of f.values) {
       any = true;
       el.append(h('span', { class: 'chip' }, `${f.label}: ${v}`,
-        h('button', { 'aria-label': `Remover filtro ${v}`, onclick: () => { f.values.delete(v); refreshReport(); } }, '×')));
+        h('button', { 'aria-label': `Remover filtro ${v}`, onclick: () => { f.values.delete(v); refresh(); } }, '×')));
     }
   }
   if (any || state.period.from || state.period.to) {
-    el.append(h('button', { class: 'btn btn-sm btn-ghost', onclick: () => { state.dims.clear(); state.period = { from: '', to: '' }; viewReport(); } }, 'Limpar filtros'));
+    el.append(h('button', { class: 'btn btn-sm btn-ghost', onclick: () => { state.dims.clear(); state.period = { from: '', to: '' }; (onDemo() ? viewDemo : viewReport)(); } }, 'Limpar filtros'));
   }
   document.querySelectorAll('.slicer').forEach(s => s._sync && s._sync());
 }
@@ -363,7 +368,7 @@ function syncGrid(grid, visuals) {
 function placeCard(container, v, full) {
   let card = container.querySelector(`[data-id="${v.id}"]`);
   if (!card) {
-    card = h('section', { class: 'card' + (full ? ' full' : ''), 'data-id': v.id, 'aria-label': v.title });
+    card = h('section', { class: 'card' + (full || v.wide ? ' full' : ''), 'data-id': v.id, 'aria-label': v.title });
     container.append(card);
   }
   card._v = v;
@@ -414,6 +419,7 @@ function chartHeight(v) {
   const n = (v.data || []).length;
   if (v.type === 'bar') return Math.max(220, Math.min(560, n * 26 + 40));
   if (v.type === 'target') return Math.max(240, Math.min(560, Math.min(n, 15) * 30 + 60));
+  if (v.type === 'multibar') return Math.max(260, Math.min(720, n * (v.series.length * 12 + 14) + 60));
   if (v.type === 'heatmap') {
     const ys = new Set((v.data || []).map(d => d.y)).size;
     return Math.max(260, Math.min(520, ys * 34 + 90));
@@ -424,7 +430,7 @@ function chartHeight(v) {
 function onChartClick(v, p) {
   if (!v.dim) return;
   let value = null;
-  if (v.type === 'bar' || v.type === 'donut' || v.type === 'target') value = p.name;
+  if (v.type === 'bar' || v.type === 'donut' || v.type === 'target' || v.type === 'multibar') value = p.name;
   else if (v.type === 'heatmap') value = p.data?.xName;
   else if (v.type === 'pareto') value = p.data?.name;
   if (value == null || /^Outros \(\d+\)$/.test(value)) return;
@@ -460,13 +466,13 @@ function selectedSet(v) {
 function entityColor(v, cat, idx) {
   if (!state.colorMaps.has(v.id)) state.colorMaps.set(v.id, {});
   const m = state.colorMaps.get(v.id);
-  if (!(cat in m)) { const used = Object.keys(m).length; m[cat] = used < 8 ? palette()[used] : css('--other'); }
+  if (!(cat in m)) { const used = Object.keys(m).length, pal = palette(); m[cat] = used < pal.length ? pal[used] : css('--other'); }
   return m[cat];
 }
 
 function buildOption(v) {
   const o = baseOption();
-  const s1 = css('--s1'), text = css('--text'), muted = css('--muted');
+  const s1 = v.color || css('--s1'), text = css('--text'), muted = css('--muted');
   const kind = v.format;
   const data = v.data || [];
   if (v.type === 'line') {
@@ -494,7 +500,7 @@ function buildOption(v) {
       const d = data[p.dataIndex];
       return `<b style="font-size:13px">${esc(fmtFull(d.v, kind))}</b><br>${key(s1)}${esc(d.x)}${d.n != null ? `<br><span style="color:${muted}">${nf0.format(d.n)} registro(s)${d.n < 5 ? ' — grupo pequeno' : ''}</span>` : ''}`; } };
     o.series = [{ type: 'bar', barMaxWidth: 20, barCategoryGap: '28%',
-      data: data.map(d => ({ value: d.v, itemStyle: { color: d.others ? css('--other') : s1, borderRadius: [0, 4, 4, 0], opacity: sel && !sel.has(d.x) ? 0.3 : 1 } })),
+      data: data.map(d => ({ value: d.v, itemStyle: { color: d.others || d.empty ? css('--other') : s1, borderRadius: [0, 4, 4, 0], opacity: sel && !sel.has(d.x) ? 0.3 : 1 } })),
       label: { show: true, position: 'right', color: css('--text-2'), fontSize: 11, formatter: p => fmt(p.value, kind) },
       emphasis: { itemStyle: { shadowBlur: 0, opacity: 0.85 } }, cursor: 'pointer' }];
     return o;
@@ -508,7 +514,7 @@ function buildOption(v) {
     o.series = [{ type: 'pie', radius: ['50%', '74%'], center: ['34%', '50%'], avoidLabelOverlap: true,
       itemStyle: { borderColor: css('--surface'), borderWidth: 2, borderRadius: 4 },
       label: { show: true, position: 'inside', formatter: p => p.percent >= 8 ? nf0.format(p.percent) + '%' : '', color: '#fff', fontSize: 11, fontWeight: 600 },
-      data: data.map((d, i) => ({ name: d.x, value: d.v, itemStyle: { color: entityColor(v, d.x, i), opacity: sel && !sel.has(d.x) ? 0.3 : 1 } })),
+      data: data.map((d, i) => ({ name: d.x, value: d.v, itemStyle: { color: d.empty ? css('--other') : entityColor(v, d.x, i), opacity: sel && !sel.has(d.x) ? 0.3 : 1 } })),
       cursor: 'pointer' }];
     return o;
   }
@@ -577,6 +583,19 @@ function buildOption(v) {
     ];
     return o;
   }
+  if (v.type === 'multibar') {      // várias medidas lado a lado (ex.: previsto × executado)
+    const sel = selectedSet(v), cols = [s1, css('--s2'), css('--s3')];
+    o.grid.right = 56; o.grid.top = 30;
+    o.legend = { top: 0, left: 0, itemWidth: 14, itemHeight: 8, textStyle: { color: css('--text-2'), fontSize: 12 } };
+    o.yAxis = { type: 'category', inverse: true, data: data.map(d => d.x), ...axisCommon(), splitLine: { show: false }, axisLabel: { ...axisCommon().axisLabel, width: 140, overflow: 'truncate' } };
+    o.xAxis = { type: 'value', ...axisCommon(), axisLabel: { ...axisCommon().axisLabel, formatter: x => fmt(x, kind) } };
+    o.tooltip = { ...o.tooltip, trigger: 'axis', axisPointer: { type: 'shadow', shadowStyle: { color: css('--grid') + '88' } },
+      formatter: ps => `<b style="font-size:13px">${esc(ps[0].name)}</b>` + ps.map(p => `<br>${key(p.color)}${esc(p.seriesName)}: ${esc(fmtFull(p.value, kind))}`).join('') };
+    o.series = v.series.map((name, j) => ({ name, type: 'bar', barMaxWidth: 14, barGap: '20%', cursor: 'pointer',
+      data: data.map(d => ({ value: d.vals[j], itemStyle: { color: d.empty ? css('--other') : cols[j % cols.length], borderRadius: [0, 3, 3, 0], opacity: sel && !sel.has(d.x) ? 0.3 : 1 } })),
+      label: { show: data.length <= 15, position: 'right', color: css('--text-2'), fontSize: 10, formatter: p => fmt(p.value, kind) } }));
+    return o;
+  }
   if (v.type === 'target_time') {
     o.grid.top = 30;
     o.legend = { top: 0, left: 0, itemWidth: 14, itemHeight: 8, textStyle: { color: css('--text-2'), fontSize: 12 },
@@ -603,6 +622,9 @@ function dataTable(v) {
   if (v.type === 'target' || v.type === 'target_time') {
     head = ['', 'Realizado', 'Meta', '% da meta'];
     rows = data.map(d => [d.x, fmtFull(d.real, kind), fmtFull(d.goal, kind), d.pct != null ? nf1.format(d.pct * 100) + '%' : '—']);
+  } else if (v.type === 'multibar') {
+    head = ['', ...v.series];
+    rows = data.map(d => [d.x, ...d.vals.map(x => fmtFull(x, kind))]);
   } else if (v.type === 'heatmap') {
     head = ['', '', v.metric_label];
     rows = data.map(d => [d.x, d.y, fmtFull(d.v, kind)]);
@@ -801,4 +823,102 @@ function viewData() {
     renderRows(table, pager, count, d, st, load);
   }
   load();
+}
+
+// ------------------------------------------------------------------ demonstração
+// KPIs simples primeiro (totais, distintos, maior/menor), depois composição, tabela agrupada e cruzamentos.
+const VIVID = ['#3b82f6', '#f97316', '#a855f7', '#10b981', '#ec4899', '#eab308'];
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+function countUp(el, to, format) {
+  const from = el._v ?? 0;
+  el._v = to;
+  cancelAnimationFrame(el._raf);
+  if (to == null || reduceMotion.matches || from === to) { el.textContent = format(to); return; }
+  const t0 = performance.now();
+  const step = now => {
+    const p = Math.min(1, (now - t0) / 700);
+    el.textContent = format(from + (to - from) * (1 - (1 - p) ** 3));
+    if (p < 1) el._raf = requestAnimationFrame(step);
+  };
+  el._raf = requestAnimationFrame(step);
+}
+
+function viewDemo() {
+  const sp = state.spec;
+  app.replaceChildren(h('div', { id: 'demo', class: 'demo' },
+    h('header', { class: 'demo-hero' },
+      h('div', { class: 'demo-head' },
+        h('p', { class: 'demo-eyebrow' }, 'Demonstração automática'),
+        h('h1', { id: 'demoTitle' }, sp.primary_name),
+        h('div', { class: 'demo-filters' }, sp.filters.slicers.map(slicer), h('div', { class: 'active-filters', id: 'activeFilters' }))),
+      h('div', { class: 'demo-total' }, h('div', { class: 'label', id: 'heroLabel' }, 'Total'), h('div', { class: 'value', id: 'heroValue' }, '—'))),
+    h('div', { class: 'demo-kpis', id: 'demoKpis' }),
+    h('div', { id: 'demoTrend', class: 'demo-trend' }),
+    h('div', { class: 'demo-grid', id: 'demoCharts' }),
+    h('section', { class: 'card demo-table', id: 'demoTable', hidden: true }),
+    h('h2', { class: 'section-title', id: 'complexTitle', hidden: true }, 'Relações e cruzamentos'),
+    h('div', { class: 'grid', id: 'demoComplex' })));
+  refreshDemo();
+}
+
+async function refreshDemo() {
+  const seq = ++state.seq;
+  renderChips();
+  const root = $('#demo');
+  root?.classList.add('loading');
+  let d;
+  try {
+    d = await api(`/api/d/${state.id}/demo`, { json: { filters: filtersPayload() } });
+  } catch (e) {
+    root?.classList.remove('loading');
+    $('#demoKpis')?.replaceChildren(h('div', { class: 'card-error' }, e.message));
+    return;
+  }
+  if (seq !== state.seq || !$('#demo')) return;
+  root.classList.remove('loading');
+  $('#demoTitle').textContent = d.title;
+  $('#heroLabel').textContent = d.hero.label;
+  countUp($('#heroValue'), d.hero.value, v => fmtFull(v, d.hero.format));
+
+  const box = $('#demoKpis');
+  if (box.children.length !== d.kpis.length) {
+    box.replaceChildren(...d.kpis.map((k, i) => h('div', { class: `demo-kpi c${i % 6}`, style: `--i:${i}` },
+      h('div', { class: 'label' }, k.label),
+      h('div', { class: 'value' }, k.format === 'currency' ? h('span', { class: 'unit' }, 'R$') : null, h('span', { class: 'num' }, '—')),
+      k.sub ? h('div', { class: 'sub' }, k.sub) : null)));
+  }
+  d.kpis.forEach((k, i) => {
+    const card = box.children[i];
+    card.title = `${k.label}: ${fmtFull(k.value, k.format)}`;
+    countUp(card.querySelector('.num'), k.value, v => fmt(v, k.format).replace(/^R\$ /, ''));
+  });
+
+  d.charts.forEach((v, i) => { v.color = VIVID[i % VIVID.length]; });
+  if (d.trend) { d.trend.color = VIVID[0]; placeCard($('#demoTrend'), d.trend, true); }
+  syncGrid($('#demoCharts'), d.charts);
+  $('#complexTitle').hidden = !d.complex.length;
+  d.complex.forEach((v, i) => { v.color = VIVID[(i + 2) % VIVID.length]; });
+  syncGrid($('#demoComplex'), d.complex);
+  renderDemoTable(d.table);
+}
+
+function renderDemoTable(t) {
+  const el = $('#demoTable');
+  el.hidden = !t;
+  if (!t) return;
+  const nDims = t.labels.length;
+  const head = [...t.labels, t.qty_label, ...t.sum_labels];
+  const max = Math.max(1, ...t.rows.map(r => r[nDims] || 0));
+  const cell = (x, i) => {
+    if (i < nDims) return h('td', {}, x);
+    if (i === nDims) return h('td', { class: 'num demo-bar', style: `--p:${((x || 0) / max * 100).toFixed(1)}%` }, nf0.format(x || 0));
+    return h('td', { class: 'num' }, fmtFull(x, t.format));
+  };
+  el.replaceChildren(
+    h('div', { class: 'card-head' }, h('h3', { class: 'card-title' }, `Detalhes por ${t.labels.join(', ')}`)),
+    h('p', { class: 'insight' }, `${nf0.format(t.rows.length)} combinações${t.truncated ? ' (as 300 maiores)' : ''}, da maior para a menor quantidade.`),
+    h('div', { class: 'table-scroll demo-scroll' }, h('table', { class: 'dt' },
+      h('thead', {}, h('tr', {}, head.map((x, i) => h('th', { class: i >= nDims ? 'num' : '' }, x)))),
+      h('tbody', {}, t.rows.map(r => h('tr', {}, r.map(cell)))))));
 }

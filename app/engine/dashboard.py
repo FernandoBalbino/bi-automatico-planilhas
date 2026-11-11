@@ -19,6 +19,9 @@ MEASURE = ("medida_aditiva", "medida_semiaditiva", "medida_nao_aditiva")
 GRAIN_LABEL = {"day": "dia", "week": "semana", "month": "mês", "quarter": "trimestre", "year": "ano",
                "label": "período", "year_num": "ano", "month_num": "mês"}
 MAX_MAIN_VISUALS = 10
+EMPTY = ("(vazio)", "(não encontrado)")
+STATUS_HINTS = {"status", "situacao", "fase", "etapa", "andamento"}
+GENERIC_DATE = {"data", "dia", "mes", "ano", "periodo", "competencia", "emissao", "venda", "lancamento", "movimento"}
 
 
 # ------------------------------------------------------------------ utilidades
@@ -89,6 +92,8 @@ def _choose_grain(span_days: int) -> str:
 
 
 def _plural(w: str) -> str:
+    if w.endswith("ão"):
+        return w[:-2] + "ões"
     if w.endswith(("r", "z")):
         return w + "es"
     if w.endswith("ao"):
@@ -231,7 +236,8 @@ class Catalog:
                     numc = next(x for x in cols if x["id"] == d["num"])
                     out.append({"id": f"{f}:ratio:{c['id']}", "fact": f, "kind": "ratio", "num": d["num"], "den": d["den"],
                                 "col": c["id"], "label": f"{c['name']} médio (Σ {numc['name']} ÷ Σ {next(x for x in cols if x['id'] == d['den'])['name']})",
-                                "short": f"{c['name']} médio", "format": _fmt_kind(numc), "additive": False, "weight": 0.65})
+                                "short": f"{c['name']} médio", "additive": False, "weight": 0.65,
+                                "format": "percent" if c.get("flags", {}).get("percent") or "percentual" in tokens(c["name"]) else _fmt_kind(numc)})
                 else:
                     out.append({"id": f"{f}:avg:{c['id']}", "fact": f, "kind": "avg", "col": c["id"], "label": f"Média de {c['name']}",
                                 "format": "percent" if (c.get("flags", {}).get("percent") or c["profile"].get("in_0_1")) else _fmt_kind(c),
@@ -376,7 +382,8 @@ def build_dashboard(model: dict, planner: Planner) -> dict:
                 cv = float(arr.std() / abs(arr.mean())) if arr.mean() else 0.0
                 interest = 0.5 + 0.5 * max(min(1.0, abs(z) / 3), min(1.0, cv))
                 v = {"type": "line", "fact": f, "metric": m["id"], "time": tref,
-                     "title": f"{m.get('short', m['label'])} por {GRAIN_LABEL.get(tc['grain'], 'período')}",
+                     "title": f"{m.get('short', m['label'])} por {GRAIN_LABEL.get(tc['grain'], 'período')}" + (
+                         "" if set(tokens(tc["name"])) & GENERIC_DATE else f" de {tc['name']}"),   # "por dia de PREVISÃO PARA ENTREGA"
                      "score": interest * m["weight"] * fact_w, "dim_key": "time", "reasons": [
                          f"{len(series)} períodos", f"Mann-Kendall z = {z:.2f}".replace(".", ",")]}
                 if m is main_m and f == cat.primary and main_visual is None:
@@ -571,18 +578,20 @@ def build_dashboard(model: dict, planner: Planner) -> dict:
             dim_usage[k] = dim_usage.get(k, 0) + 1
     for d in sorted(cat.dims.get(cat.primary, []), key=lambda d: (-dim_usage.get((d["ref"]["table"], d["ref"]["col"]), 0), -d["weight"])):
         k = (d["ref"]["table"], d["ref"]["col"])
-        if k in seen or not (2 <= d.get("k", 0) <= 50):
+        if k in seen or not (2 <= d.get("k", 0) <= 60):
             continue
         seen.add(k)
         slicers.append({"ref": d["ref"], "label": d["label"]})
-        if len(slicers) >= 4:
+        if len(slicers) >= 6:
             break
     period = None
     if cat.primary in cat.time_cols and cat.time_cols[cat.primary].get("min"):
         tc = cat.time_cols[cat.primary]
         period = {"label": tc["name"], "min": tc["min"][:10], "max": tc["max"][:10]}
     metrics_index = {m["id"]: m for f in cat.facts for m in cat.metrics[f]}
+    demo = _build_demo(cat, planner, selected + rest, main_visual)
     return {
+        "demo": demo,
         "primary": cat.primary,
         "facts": cat.facts,
         "time_cols": cat.time_cols,
@@ -596,6 +605,140 @@ def build_dashboard(model: dict, planner: Planner) -> dict:
         "checks": checks,
         "dims": {f: [{"ref": d["ref"], "label": d["label"]} for d in cat.dims[f]] for f in cat.facts},
     }
+
+
+# ------------------------------------------------------------------ demonstração
+def _plural_name(name: str) -> str:
+    """'MUNICIPIO' -> 'MUNICIPIOS'; 'Região' -> 'Regiões'; 'Forma de pagamento' -> 'Formas de pagamento'."""
+    first, _, rest = name.strip().partition(" ")
+    first = first.rstrip(".:")
+    p = _plural(first.lower())
+    p = p.upper() if first.isupper() else p.capitalize() if first[:1].isupper() else p
+    return f"{p} {rest}".strip()
+
+
+def _build_demo(cat: Catalog, planner: Planner, visuals: list, main_visual) -> dict:
+    """Tela de demonstração: primeiro KPIs simples (totais, distintos, maior/menor), depois composição
+    (barras e roscas), uma tabela agrupada e, por último, os cruzamentos que o recomendador já escolheu."""
+    f = cat.primary
+    t = planner.tables[f]
+    pm = cat.metrics.get(f, [])
+    count = next(m for m in pm if m["kind"] == "count")
+    main = next((m for m in pm if m.get("main") and m["kind"] == "sum"), None)
+    n = t["n_rows"]
+    # coluna-entidade: texto quase único por linha (ex.: ESCOLA) -> "Total de ESCOLAS"
+    ent = max((c for c in t["columns"] if c["dtype"] == "text" and c["role"] in ("atributo", "identificador")
+               and n >= 5 and c["profile"]["distinct"] >= 0.9 * n), key=lambda c: c["profile"]["distinct"], default=None)
+    # com entidade, "quantidade" conta entidades distintas (escolas), não linhas (a mesma escola pode repetir)
+    qty = {"id": f"{f}:demo:cd:{ent['id']}", "fact": f, "kind": "count_distinct", "col": ent["id"], "format": "int",
+           "label": f"Qtd. de {_plural_name(ent['name'])}", "additive": False} if ent else count
+    kpis = [{"label": f"Total de {_plural_name(ent['name'])}" if ent else "Total de registros", "format": "int", "metric": qty}]
+    dims = [d for d in cat.dims.get(f, []) if d.get("k", 0) >= 2]
+    distinct = [{"label": "Total de " + m["label"].removesuffix(" distintos"), "format": "int", "metric": m}
+                for m in pm if m.get("kpi_only")]
+    distinct += [{"label": f"Total de {_plural_name(d['label'])}", "format": "int",
+                  "metric": {"fact": f, "kind": "count_distinct", "col": d["ref"]["col"]}}
+                 for d in sorted(dims, key=lambda d: -d["k"]) if d["ref"]["table"] == f and 3 <= d["k"] <= 500]
+    # ordem: totais simples (entidades, cada medida somável, status) -> distintos -> taxa -> maior/menor/média
+    comp = [m for m in pm if m["kind"] == "sum" and main and m["format"] == main["format"]][:3]   # main vem primeiro
+    kpis += [{"label": m["label"], "sub": "Total", "format": m["format"], "metric": m}
+             for m in pm if m["kind"] == "sum" and m is not main][:2]
+    for d in dims:
+        if 2 <= d["k"] <= 8 and set(tokens(d["label"])) & STATUS_HINTS:
+            top = planner.aggregate(qty, [d["ref"]], order="value", limit=1)[0]
+            if top and top[0][0] not in EMPTY:     # ex.: "EM EXECUÇÃO: 66"
+                kpis.append({"label": str(top[0][0]), "sub": d["label"], "format": "int", "metric": qty,
+                             "where": {"ref": d["ref"], "values": [top[0][0]]}})
+            break
+    kpis += distinct[:2]
+    kpis += [{"label": m.get("short", m["label"]), "sub": m["label"].partition("(")[2].rstrip(")") or None,
+              "format": m["format"], "metric": m} for m in pm if m["kind"] == "ratio"][:1]
+    if main:
+        name = next(c["name"] for c in t["columns"] if c["id"] == main["col"])
+        for kind, label in (("max", "Maior valor"), ("min", "Menor valor"), ("avg", "Média por registro")):
+            kpis.append({"label": label, "sub": name, "format": main["format"], "metric": {"fact": f, "kind": kind, "col": main["col"]}})
+    kpis = kpis[:6]
+
+    by_k = sorted(dims, key=lambda d: (d["k"], -d["weight"]))
+    mids = [d for d in by_k if 3 <= d["k"] <= 16] or [d for d in by_k if d["k"] <= 16]
+    smalls = [d for d in by_k if d["k"] <= 8]
+    bigs = [d for d in by_k if d["k"] > 16]
+    pie = mids[-1] if mids else None          # a dimensão com mais fatias que ainda cabe numa rosca
+    charts, used = [], set()
+    if len(comp) >= 2 and pie:                 # previsto × executado: as medidas lado a lado, largura total
+        charts.append({"id": "demo_cmp", "type": "multibar", "fact": f, "metric": main["id"], "metrics": [m["id"] for m in comp],
+                       "dim": pie["ref"], "title": " × ".join(m["label"] for m in comp) + f" por {pie['label']}",
+                       "wide": True, "top_n": 15})
+
+    def add(typ, m, d, top_n=None):
+        if not m or not d or len([c for c in charts if not c.get("wide")]) >= 6:
+            return
+        key = (typ, m["id"], d["ref"]["table"], d["ref"]["col"])
+        if key in used:
+            return
+        used.add(key)
+        name = "Quantidade" if m["kind"] == "count" else m.get("short", m["label"])
+        charts.append({"id": f"demo{len(charts)}", "type": typ, "fact": f, "metric": m["id"], "dim": d["ref"],
+                       "title": f"{name} por {d['label']}", "top_n": top_n})
+
+    add("bar", main or qty, mids[0] if mids else (bigs[0] if bigs else None), 10)
+    add("donut", qty, pie)
+    add("donut", main, pie)
+    add("bar", qty, smalls[0] if smalls else None)
+    add("bar", main or qty, bigs[0] if bigs else None, 10)
+    add("donut", qty, smalls[1] if len(smalls) > 1 else None)
+
+    tdims = sorted(sorted([d for d in dims if d["k"] <= 200], key=lambda d: -d["k"])[:3], key=lambda d: d["k"])
+    pool = [v for v in visuals if v["type"] in ("heatmap", "pareto", "target", "target_time", "scatter", "hist")]
+    firsts = [v for i, v in enumerate(pool) if v["type"] not in {w["type"] for w in pool[:i]}]   # um de cada tipo antes de repetir
+    return {
+        "title": t["name"],
+        "hero": {"label": f"Total {main['label']}" if main else "Total de registros", "format": (main or count)["format"],
+                 "metric": main or count},
+        "kpis": kpis,
+        "trend": dict(main_visual, id="demo_trend") if main_visual else None,
+        "charts": charts,
+        "table": {"dims": [d["ref"] for d in tdims], "labels": [d["label"] for d in tdims]} if len(tdims) >= 2 else None,
+        "count_metric": qty["id"],
+        "metrics": {qty["id"]: qty} if ent else {},
+        "sum_metrics": [m["id"] for m in comp] or ([main["id"]] if main else []),
+        "complex": (firsts + [v for v in pool if v not in firsts])[:4],
+    }
+
+
+def render_demo(planner: Planner, spec: dict, filters: dict) -> dict:
+    d = spec["demo"]
+    spec = dict(spec, metrics={**spec["metrics"], **d.get("metrics", {})})
+
+    def total(k):
+        fl = filters
+        if k.get("where"):     # KPI de uma categoria (ex.: STATUS = EM EXECUÇÃO) somado aos filtros da tela
+            fl = dict(filters or {}, dims=list((filters or {}).get("dims") or []) + [k["where"]])
+        try:
+            return _f(planner.total(k["metric"], fl))
+        except Exception:   # um KPI que falha não derruba a tela
+            return None
+
+    out = {
+        "title": d["title"],
+        "hero": {"label": d["hero"]["label"], "format": d["hero"]["format"], "value": total(d["hero"])},
+        "kpis": [{"label": k["label"], "sub": k.get("sub"), "format": k["format"], "value": total(k)} for k in d["kpis"]],
+        "trend": render_visual(planner, spec, d["trend"], filters) if d.get("trend") else None,
+        "charts": [dict(render_visual(planner, spec, v, filters), wide=v.get("wide")) for v in d["charts"]],
+        "complex": [render_visual(planner, spec, v, filters) for v in d["complex"]],
+        "table": None,
+    }
+    tb = d.get("table")
+    if tb:
+        qm = spec["metrics"][d["count_metric"]]
+        ms = [spec["metrics"][i] for i in d.get("sum_metrics", [])]
+        rows, _ = planner.aggregate(qm, tb["dims"], filters, limit=300)
+        sums = [{tuple(r[:-1]): r[-1] for r in planner.aggregate(m, tb["dims"], filters)[0]} for m in ms]
+        out["table"] = {"labels": tb["labels"], "qty_label": qm["label"] if d.get("metrics") else "Quantidade",
+                        "sum_labels": [m["label"] for m in ms], "format": ms[0]["format"] if ms else None,
+                        "truncated": len(rows) == 300,
+                        "rows": [[*r[:-1], _f(r[-1])] + [_f(s.get(tuple(r[:-1]))) for s in sums] for r in rows]}
+    return out
 
 
 # ------------------------------------------------------------------ render (com filtros)
@@ -653,6 +796,8 @@ def render_visual(planner: Planner, spec: dict, v: dict, filters: dict) -> dict:
             if err:
                 return dict(out, error="Invariante falhou: " + err)
             data = [{"x": r[0], "v": _f(r[1])} for r in rows]
+            if v["type"] != "pareto":   # sem categoria vai para o fim (em cinza): nunca "lidera" o gráfico
+                data = [d for d in data if d["x"] not in EMPTY] + [dict(d, empty=True) for d in data if d["x"] in EMPTY]
             total = sum(float(d["v"] or 0) for d in data) if m["additive"] else None
             top_n = v.get("top_n")
             if v["type"] == "bar" and top_n and len(data) > top_n:
@@ -689,6 +834,30 @@ def render_visual(planner: Planner, spec: dict, v: dict, filters: dict) -> dict:
             cmap = {r[0]: r[1] for r in counts}
             for d in data:
                 d["n"] = cmap.get(d["x"])
+        elif v["type"] == "multibar":    # várias medidas da mesma unidade lado a lado (previsto × executado)
+            ms = [metrics[i] for i in v["metrics"]]
+            series, ign = [], []
+            for mm in ms:
+                rows, ign = planner.aggregate(mm, [v["dim"]], filters, exclude_ref=v["dim"])
+                err = _parts_check(planner, mm, [r[1] for r in rows], filters, v["dim"])
+                if err:
+                    return dict(out, error="Invariante falhou: " + err)
+                series.append({r[0]: _f(r[1]) for r in rows})
+            keys = list(dict.fromkeys(k for s in series for k in s))      # ordem: maior valor da 1ª medida
+            keys = [k for k in keys if k not in EMPTY] + [k for k in keys if k in EMPTY]
+            top_n = v.get("top_n") or len(keys)
+            if len(keys) > top_n:
+                out["note"] = f"Top {top_n} de {len(keys)}"
+            out["data"] = [{"x": k, "vals": [s.get(k) for s in series], "empty": k in EMPTY} for k in keys[:top_n]]
+            out["series"] = [mm.get("short", mm["label"]) for mm in ms]
+            out["format"] = ms[0]["format"]
+            out["metric_label"] = out["series"][0]
+            out["dim"] = v["dim"]
+            out["ignored"] = ign
+            tots = [sum(float(x or 0) for x in s.values()) for s in series]
+            if tots[0]:
+                out["insight"] = "; ".join(f"{lb}: {fmt_value(tt, out['format'])}" + (f" ({tt / tots[0]:.0%} de {out['series'][0]})" if i else "")
+                                           for i, (lb, tt) in enumerate(zip(out["series"], tots))) + "."
         elif v["type"] == "heatmap":
             rows, ign = planner.aggregate(m, [v["dim"], v["dim2"]], filters, order="key")
             err = _parts_check(planner, m, [r[2] for r in rows], filters, None)

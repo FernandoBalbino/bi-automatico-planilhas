@@ -270,6 +270,11 @@ def open_con(did: str, fresh: bool = False, model: dict | None = None):
         return con
 
 
+def refresh(did: str):
+    """Recalcula dashboard e qualidade de um dataset salvo (ex.: enviado antes de uma versão nova do motor)."""
+    _finish(dataset_dir(did), load(did, "model"))
+
+
 def get_planner(did: str):
     model = load(did, "model")
     return model, Planner(model, open_con(did))
@@ -370,6 +375,15 @@ def build_quality(model: dict, dash: dict) -> dict:
             add("info", tn, "Preâmbulo descartado (guardado como metadado)", " / ".join(lin["preamble"])[:300])
         for tr in lin.get("transformations", []):
             add("info", tn, "Transformação aplicada", tr)
+        fo = lin.get("formulas")
+        if fo and fo["recalculated"]:
+            add("aviso", tn, f"{fmt_num(fo['recalculated'])} fórmula(s) recalculada(s) pelo sistema",
+                "O arquivo foi gravado sem o resultado das fórmulas (comum em planilhas exportadas por sistemas). "
+                "Contas simples (+ − × ÷, referências e SOMA) foram refeitas aqui; sem isso essas células ficariam vazias.")
+        if fo and fo["failed"]:
+            add("erro", tn, f"{fmt_num(fo['failed'])} fórmula(s) sem resultado no arquivo ficaram vazias",
+                "Usam funções que o sistema não recalcula. Abra e salve a planilha no Excel ou Google Sheets e envie de novo.",
+                fo["examples"])
         rem = lin.get("removed_rows", [])
         if rem:
             by = {}
