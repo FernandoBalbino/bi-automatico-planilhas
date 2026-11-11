@@ -14,6 +14,16 @@ pelos **valores** (não pelos nomes) e só então monta os gráficos. O plano co
 .venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
+Por padrão o servidor escuta só em `127.0.0.1`. Para abrir na rede (VPS), defina uma senha — o navegador
+pede usuário `admin` e a senha:
+
+```
+HOST=0.0.0.0 BI_SENHA='uma-senha-forte' ./iniciar.sh 8000
+```
+
+O `iniciar.sh` se recusa a escutar fora de `127.0.0.1` sem `BI_SENHA`. Não há contas por usuário ainda:
+quem tem a senha vê todas as planilhas enviadas.
+
 Requisitos: Python 3.11+. Sem banco, sem Redis, sem Docker, sem API externa. Os dados de cada upload
 ficam em `data/<id>/` (arquivo original, Parquet normalizado e o modelo em JSON).
 

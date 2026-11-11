@@ -1,15 +1,18 @@
 """API do produto. O navegador só fala com esta API."""
 from __future__ import annotations
 
+import base64
 import csv
 import io
 import os
+import secrets
 import tempfile
 import traceback
 from pathlib import Path
+from urllib.parse import quote
 
-from fastapi import Body, FastAPI, File, HTTPException, UploadFile
-from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
+from fastapi import Body, FastAPI, File, HTTPException, Request, UploadFile
+from fastapi.responses import FileResponse, JSONResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
 from . import pipeline
@@ -21,6 +24,33 @@ STATIC = ROOT / "static"
 
 app = FastAPI(title="Motor de BI automático (sem IA)", version=pipeline.ENGINE_VERSION)
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
+
+# Senha opcional: defina BI_SENHA (e opcionalmente BI_USUARIO, padrão "admin") ao expor na rede/VPS.
+# Sem BI_SENHA o sistema só deve escutar em 127.0.0.1 (padrão dos scripts iniciar.*).
+_USER = os.environ.get("BI_USUARIO", "admin")
+_PASS = os.environ.get("BI_SENHA")
+
+
+@app.middleware("http")
+async def basic_auth(request: Request, call_next):
+    if _PASS:
+        ok = False
+        hdr = request.headers.get("authorization", "")
+        if hdr.lower().startswith("basic "):
+            try:
+                user, _, pwd = base64.b64decode(hdr[6:]).decode("utf-8").partition(":")
+                ok = secrets.compare_digest(user, _USER) and secrets.compare_digest(pwd, _PASS)
+            except Exception:
+                ok = False
+        if not ok:
+            return Response("Autenticação necessária", status_code=401,
+                            headers={"WWW-Authenticate": 'Basic realm="BI Automatico", charset="UTF-8"'})
+    return await call_next(request)
+
+
+@app.exception_handler(FileNotFoundError)
+async def not_found(_request: Request, _exc: FileNotFoundError):
+    return JSONResponse({"detail": "Dataset não encontrado."}, status_code=404)
 
 
 @app.get("/")
@@ -149,17 +179,19 @@ def export(did: str, body: dict = Body(default={})):
     dash = _load(did, "dashboard")
     _, planner = pipeline.get_planner(did)
     table = body.get("table") or dash["primary"]
+    if table not in planner.tables:
+        raise HTTPException(404, "Tabela não encontrada.")
     filters = body.get("filters") if table in dash["facts"] else None
     header, rows = planner.export_rows(table, filters, body.get("search"))
     buf = io.StringIO()
     buf.write("﻿")
     w = csv.writer(buf, delimiter=";")
-    w.writerow(header)
+    w.writerow([_safe_cell(x) for x in header])   # nomes de coluna vêm da planilha: também podem ser fórmula
     for r in rows:
         w.writerow([_safe_cell(v) for v in r])
-    name = planner.tables[table]["name"].replace('"', "")
+    name = "".join(ch for ch in planner.tables[table]["name"] if ch.isalnum() or ch in " -_.()") or "dados"
     return StreamingResponse(iter([buf.getvalue()]), media_type="text/csv; charset=utf-8",
-                             headers={"Content-Disposition": f'attachment; filename="{name}.csv"'})
+                             headers={"Content-Disposition": f"attachment; filename*=UTF-8''{quote(name)}.csv"})
 
 
 @app.post("/api/d/{did}/relationships/{rid}")

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import re
 import shutil
 import threading
 import time
@@ -31,6 +32,17 @@ DATA_DIR.mkdir(exist_ok=True)
 
 _cons: dict[str, duckdb.DuckDBPyConnection] = {}
 _lock = threading.Lock()
+_ID_RE = re.compile(r"[a-f0-9]{10}")
+
+
+def dataset_dir(did: str) -> Path:
+    """Único caminho para chegar à pasta de um dataset: id estrito e pasta garantidamente dentro de data/."""
+    if not isinstance(did, str) or not _ID_RE.fullmatch(did):
+        raise FileNotFoundError(did)
+    p = (DATA_DIR / did).resolve()
+    if p.parent != DATA_DIR.resolve():
+        raise FileNotFoundError(did)
+    return p
 
 
 # ------------------------------------------------------------------ helpers
@@ -221,7 +233,9 @@ def _save(path: Path, obj):
 
 
 def load(did: str, name: str):
-    p = DATA_DIR / did / f"{name}.json"
+    if name not in ("model", "dashboard", "quality"):
+        raise FileNotFoundError(name)
+    p = dataset_dir(did) / f"{name}.json"
     if not p.exists():
         raise FileNotFoundError(did)
     with open(p, encoding="utf-8") as f:
@@ -232,13 +246,15 @@ def open_con(did: str, fresh: bool = False, model: dict | None = None):
     with _lock:
         if not fresh and did in _cons:
             return _cons[did]
-        ddir = DATA_DIR / did
+        ddir = dataset_dir(did)
         if model is None:
             model = load(did, "model")
         con = duckdb.connect(":memory:")
         con.execute("SET threads TO 2")
         con.execute("SET memory_limit = '1GB'")
         for t in model["tables"]:
+            if not re.fullmatch(r"t\d+", t["id"]):
+                raise ValueError("id de tabela inválido no modelo")
             path = str((ddir / f"{t['id']}.parquet")).replace("\\", "/").replace("'", "''")
             con.execute(f"CREATE TABLE {t['id']} AS SELECT * FROM read_parquet('{path}')")
         # sandbox: depois de carregar, nada de acesso externo
@@ -294,7 +310,7 @@ def set_relationship(did: str, rid: str, action: str):
     for t in model["tables"]:
         t["type"] = types[t["id"]]
         t["type_label"] = TYPE_LABELS.get(t["type"], t["type"])
-    _finish(DATA_DIR / did, model)
+    _finish(dataset_dir(did), model)
     return model
 
 
@@ -326,11 +342,13 @@ def list_datasets():
 
 
 def delete_dataset(did: str):
+    ddir = dataset_dir(did)          # levanta erro para qualquer id fora do padrão (ex.: "..")
     with _lock:
         con = _cons.pop(did, None)
         if con is not None:
             con.close()
-    shutil.rmtree(DATA_DIR / did, ignore_errors=True)
+    if (ddir / "model.json").exists():
+        shutil.rmtree(ddir, ignore_errors=True)
 
 
 # ------------------------------------------------------------------ relatório de qualidade
