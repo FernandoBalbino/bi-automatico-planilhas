@@ -17,7 +17,9 @@ import numpy as np
 from .reader import Sheet, col_letter
 from .values import (NULL_TOKENS_STRICT, canon, classify_date, classify_number, date_from, number_from,
                      parse_period_label)
-from .vocab import MONTH_LABELS, norm_text, strip_accents, tokens
+from .vocab import MEASURE_ADD, MEASURE_NONADD, MEASURE_SEMI, MONTH_LABELS, norm_text, strip_accents, tokens
+
+MEASURE_NAME = MEASURE_ADD | MEASURE_NONADD | MEASURE_SEMI
 
 
 @dataclass
@@ -160,6 +162,43 @@ def find_blocks(grid: list[list]) -> list[tuple[int, int, int, int]]:
     return out
 
 
+def _cells(grid, r, c0, c1):
+    return [grid[r][c] if c < len(grid[r]) else None for c in range(c0, c1)]
+
+
+def join_header_blocks(grid: list[list], blocks: list[tuple[int, int, int, int]]):
+    """Título + cabeçalho separados dos dados por 1–2 linhas vazias (às vezes uma mescla vazia): o bloco de cima é
+    só o cabeçalho e o de baixo começa direto nos dados. Separados, a 1ª linha de dados viraria cabeçalho.
+    Junta só quando o de baixo tem colunas numéricas, a 1ª linha dele traz número nelas e o cabeçalho traz texto."""
+    blocks = sorted(blocks)
+    out, used = [], set()
+    for i, (ar0, ar1, ac0, ac1) in enumerate(blocks):
+        if i in used:
+            continue
+        joined = None
+        if ar1 - ar0 <= 3:
+            for j in range(i + 1, len(blocks)):
+                br0, br1, bc0, bc1 = blocks[j]
+                if br0 - ar1 > 2:
+                    break
+                if j in used or br0 - ar1 < 1 or abs(bc0 - ac0) > 1 or abs(bc1 - ac1) > 1:
+                    continue
+                c0, c1 = min(ac0, bc0), max(ac1, bc1)
+                hrow = _cells(grid, ar1 - 1, c0, c1)
+                _nf, texty, uniq, runs = _row_stats(hrow)
+                body = [_cells(grid, r, c0, c1) for r in range(br0, br1)]
+                if not (runs >= max(2, math.ceil(0.5 * (c1 - c0))) and texty >= 0.8 and uniq >= 0.9) or len(body) < 3:
+                    break
+                num = [k for k in range(c1 - c0) if len(_num_rows(body[1:], k)) >= max(2, 0.6 * sum(r[k] is not None for r in body[1:]))]
+                if (num and any(_as_num(body[0][k]) is not None for k in num)
+                        and all(_as_num(hrow[k]) is None for k in num)):
+                    joined = (ar0, br1, c0, c1)
+                    used.add(j)
+                break
+        out.append(joined or (ar0, ar1, ac0, ac1))
+    return sorted(out)
+
+
 # ------------------------------------------------------------------ cabeçalho
 def _texty(v) -> bool:
     if v is None:
@@ -268,6 +307,15 @@ def _extract(sheet: Sheet, grid, blk) -> tuple[RawTable | None, list[str], bool]
     }
     if upper is not None:
         lin["transformations"].append("Cabeçalho em 2 linhas combinado (níveis unidos com ›)")
+    # mescla horizontal larga no meio dos dados ("ESCOLAS" de A a H): é rótulo de seção, não registro
+    width = c1 - c0
+    wide = set()
+    for (mr0, mc0, mr1, mc1) in sheet.merges:
+        span = min(mc1, c1 - 1) - max(mc0, c0) + 1
+        if mr0 > r0 + h and mr0 < r1 and span >= max(2, math.ceil(0.5 * width)):
+            wide.update(range(mr0 + 1, mr1 + 2))          # linhas absolutas, 1-based (como first_data_row)
+    if wide:
+        lin["wide_merge_rows"] = sorted(wide)
     inside = [(f"{col_letter(c)}{r + 1}", f) for (r, c), f in sorted(sheet.recalc.items()) if r0 + h < r < r1 and c0 <= c < c1]
     if inside:
         failed = [(a, f) for a, f in inside if f]
@@ -285,15 +333,184 @@ def _as_num(v):
     return number_from(c, "br") if c else None
 
 
+SECTION_COL = "Seção"
+SUM_TOL = 0.005          # total declarado × soma calculada: até 0,5% ainda identifica a linha de total
+CENT = 0.005             # "confere" exige o mesmo valor ao centavo
+
+
+def _label(v) -> str | None:
+    """Texto que não é número (rótulo); None para número, vazio ou outro tipo."""
+    if not isinstance(v, str):
+        return None
+    s = re.sub(r"\s+", " ", v).strip()
+    if not s or classify_number(s) is not None:
+        return None
+    return s
+
+
+def _section_text(s: str) -> bool:
+    return (len(s) <= 80 and bool(re.search(r"[^\W\d_]", s)) and not TOTAL_RE.match(s) and not TOTAL_WORD_RE.search(s)
+            and classify_date(s) is None and s.lower() not in NULL_TOKENS_STRICT)
+
+
+def _find_sections(t: RawTable, first: int) -> dict[int, str]:
+    """Linhas de seção: um único rótulo ocupando a linha ("ESCOLAS", "MANUTENÇÃO", "CONSÓRCIO PDA") acima dos
+    registros daquele grupo. Mesclado na largura da tabela é prova; célula solta (o mesmo arquivo exportado em CSV)
+    só vale se os registros têm várias colunas preenchidas, o rótulo não aparece nos dados e a tabela começa por ele
+    (ou há mais de um). Retorna {índice da linha: rótulo}."""
+    width = len(t.names)
+    if width < 3:
+        return {}
+    wide = set(t.lineage.get("wide_merge_rows", []))
+    hdr = {norm_text(n) for n in t.names if n}
+    cands = {}
+    for i, row in enumerate(t.rows):
+        filled = [(j, v) for j, v in enumerate(row) if v is not None]
+        if not filled or not all(isinstance(v, str) for _, v in filled):
+            continue
+        labs = [_label(v) for _, v in filled]
+        if None in labs or len({x.casefold() for x in labs}) != 1:
+            continue
+        lab = labs[0]
+        if not _section_text(lab) or norm_text(lab) in hdr:
+            continue
+        if len(filled) >= 2 and (first + i) in wide:
+            cands[i] = (lab, True)
+        elif len(filled) == 1 and filled[0][0] <= 1:
+            cands[i] = (lab, False)
+    if not cands:
+        return {}
+    nonempty = [i for i, row in enumerate(t.rows) if any(v is not None for v in row)]
+    others = [i for i in nonempty if i not in cands]
+    if not others:
+        return {}
+    fill = sorted(sum(v is not None for v in t.rows[i]) for i in others)
+    rich = fill[len(fill) // 2] >= max(3, math.ceil(0.5 * width))
+    seen = {str(v).strip().casefold() for i in others for v in t.rows[i] if isinstance(v, str)}
+    starts = nonempty[0] in cands
+    weak_count = Counter(lab.casefold() for lab, strong in cands.values() if not strong)
+    # sequências de rótulos seguidos: até 3 e depois registros = cabeçalho de seção em níveis ("25 ESCOLAS" › "LOTE 01");
+    # mais que isso, ou sem registros depois, é uma lista de valores (uma coluna), não seções
+    run_ok, run = {}, []
+    for k, i in enumerate(nonempty):
+        if i in cands:
+            run.append(i)
+        if run and (i not in cands or k == len(nonempty) - 1):
+            ok = len(run) <= 3 and i not in cands
+            run_ok.update({x: ok for x in run})
+            run = []
+    out = {}
+    for i, (lab, strong) in cands.items():
+        if strong or (rich and run_ok.get(i) and weak_count[lab.casefold()] == 1 and lab.casefold() not in seen
+                      and (starts or len(cands) >= 2)):
+            out[i] = lab
+    return out if len(out) <= len(others) else {}
+
+
+def _num_rows(rows: list, j: int) -> list[float]:
+    return [x for x in (_as_num(r[j]) if j < len(r) else None for r in rows) if x is not None]
+
+
+def _colname(t: RawTable, j: int) -> str:
+    if j < len(t.names) and t.names[j]:
+        return t.names[j]
+    return f"Coluna {col_letter(t.src_cols[j]) if j < len(t.src_cols) and t.src_cols[j] is not None else j + 1}"
+
+
+def _total_filter(t: RawTable, label, kept: list):
+    """"TOTAL FUNDEB" soma só as linhas com FONTE = FUNDEB: acha a coluna onde o qualificador do rótulo é um valor."""
+    if not isinstance(label, str):
+        return None
+    q = re.sub(r"\s+", " ", TOTAL_WORD_RE.sub(" ", label)).strip(" -:–")
+    if not q or not re.search(r"[^\W\d_]", q):
+        return None
+    qn = norm_text(q)
+    for j in range(len(t.names)):
+        hits = [(n, r) for n, r in kept if j < len(r) and isinstance(r[j], str) and norm_text(r[j]) == qn]
+        if hits:
+            return f"{_colname(t, j)} = {q}", hits
+    return None
+
+
+def _checks(t: RawTable, row: list, kept: list, group: list, section, skip=None) -> list[dict]:
+    """Confere cada número de uma linha de total com a soma calculada: das linhas que o rótulo filtra ("TOTAL
+    FUNDEB"), do grupo acima (desde o último rótulo ou total) e de todas as linhas acima. Quando a diferença é
+    exatamente o que está digitado como texto ("R$ 10.280.227,68" em célula de texto), explica: a SOMA do Excel
+    ignora texto. Retorna uma conferência por coluna."""
+    out = []
+    scopes = []
+    filt = _total_filter(t, skip, kept)
+    if filt:
+        scopes.append((filt[1], "filtro", filt[0]))
+    scopes += [([kept[k] for k in group], "grupo", None), (kept, "geral", None)]
+    order = ("ok", "aprox", "texto", "diverge")
+    for j, v in enumerate(row):
+        d = _as_num(v) if v is not None and v != skip else None
+        if d is None:
+            continue
+        name = _colname(t, j)
+        best = None
+        for scope_rows, scope, ftxt in scopes:
+            rows_only = [r for _, r in scope_rows]
+            xs = _num_rows(rows_only, j)
+            if not xs:
+                continue
+            s = sum(xs)
+            diff = abs(d - s)
+            status = "ok" if diff <= CENT + 1e-9 * abs(s) else "aprox" if s and diff <= SUM_TOL * abs(s) else "diverge"
+            kind = "soma"
+            as_text = [(n, r[j]) for n, r in scope_rows if j < len(r) and isinstance(r[j], str) and _as_num(r[j]) is not None]
+            if status == "diverge" and as_text:
+                tsum = sum(_as_num(x) for _, x in as_text)
+                if abs(d - (s - tsum)) <= 0.05 + 1e-7 * abs(s):
+                    status = "texto"
+            if status == "diverge":
+                mean = s / len(xs)
+                if all(0 <= x <= 1 for x in xs) and 0 <= d <= 1 and abs(d - mean) <= 0.005:
+                    status, kind, s = "ok", "média", mean          # "% de execução" no total é a média, não a soma
+                elif float(d).is_integer() and int(d) in (len(xs), len(scope_rows)):
+                    status, kind, s = "ok", "contagem", float(int(d))   # "#" do total = quantidade de linhas
+                elif all(0 <= x <= 1 for x in xs) and 0 <= d <= 1:
+                    continue                                        # taxa não se soma: nada a conferir
+            cand = {"col": name, "declared": d, "computed": round(s, 6), "rows": len(scope_rows), "scope": scope,
+                    "status": status, "kind": kind}
+            if status == "texto":
+                cand["as_text"] = [{"row": n, "value": str(x).strip()} for n, x in as_text[:5]]
+                cand["as_text_sum"] = round(sum(_as_num(x) for _, x in as_text), 6)
+            if ftxt:
+                cand["filter"] = ftxt
+            if scope == "grupo" and len(scope_rows) == len(kept):
+                cand["scope"] = "geral"
+            if scope == "grupo" and section:
+                cand["section"] = section
+            if best is None or order.index(status) < order.index(best["status"]):
+                best = cand
+        if best is not None:
+            out.append(best)
+    return out
+
+
 def _clean_rows(t: RawTable):
-    """Remove linhas vazias, cabeçalhos repetidos e linhas de total; remove colunas vazias."""
+    """Remove linhas vazias, cabeçalhos repetidos, rótulos de seção (viram a coluna Seção) e linhas de total ou
+    subtotal (conferindo o total declarado com a soma calculada); remove colunas vazias."""
     hdr_norm = [norm_text(n) for n in t.names]
     kept, removed = [], t.lineage["removed_rows"]
     first = t.lineage.get("first_data_row") or (t.r0 + 1)
+    sections = _find_sections(t, first)
+    textish = [any(_label(v) for v in row) for i, row in enumerate(t.rows) if i not in sections and any(v is not None for v in row)]
+    texty = bool(textish) and sum(textish) / len(textish) >= 0.6
+    # o 1º grupo às vezes tem o rótulo acima do cabeçalho ("AR CONDICIONADOS - FOMENTO" sob o título)
+    pre = t.lineage.get("preamble", [])
+    lead = pre[-1] if sections and len(pre) >= 2 and len(pre[-1]) <= 60 and ":" not in pre[-1] and _section_text(pre[-1]) else None
+    section, group, sec_of = lead, [], []
     for i, row in enumerate(t.rows):
         if all(v is None for v in row):
             continue
         rown = first + i
+        if i in sections:
+            section, group = sections[i], []
+            removed.append({"row": rown, "reason": "rótulo de seção", "preview": section})
+            continue
         txt = [str(v) for v in row if isinstance(v, str)]
         if [norm_text(v) if v is not None else "" for v in row] == hdr_norm:
             removed.append({"row": rown, "reason": "cabeçalho repetido", "preview": " | ".join(txt[:4])})
@@ -303,9 +520,25 @@ def _clean_rows(t: RawTable):
         # subtotal com o rótulo no meio ("AGRESTE SUBTOTAL"): o único texto da linha é o rótulo (repetido se mesclado)
         sub = lab is not None and not any(isinstance(v, str) for v in rest) and len(rest) <= max(1, len(row) // 2)
         if sub or any(TOTAL_RE.match(s) for s in txt[:3]):
-            removed.append({"row": rown, "reason": "linha de total/subtotal", "preview": " | ".join(str(v) for v in row if v is not None)[:120]})
+            e = {"row": rown, "reason": "linha de total/subtotal", "preview": " | ".join(str(v) for v in row if v is not None)[:120]}
+            chk = _checks(t, row, kept, group, section, skip=lab)
+            if chk:
+                e["checks"] = chk
+            removed.append(e)
+            group = []
             continue
+        if texty and kept and not any(_label(v) for v in row) and all(_as_num(v) is not None for v in row if v is not None):
+            # subtotal sem rótulo: só números, cada um igual à soma do grupo acima (ou de tudo acima)
+            chk = _checks(t, row, kept, group, section)
+            if chk and all(c["status"] != "diverge" for c in chk) and any(c["kind"] == "soma" for c in chk):
+                geral = all(c["scope"] == "geral" for c in chk)
+                removed.append({"row": rown, "reason": "linha igual à soma das anteriores" if geral else "subtotal sem rótulo (soma do grupo acima)",
+                                "preview": " | ".join(str(v) for v in row if v is not None)[:120], "checks": chk})
+                group = []
+                continue
         kept.append((rown, row))
+        sec_of.append(section)
+        group.append(len(kept) - 1)
     # última linha igual à soma das anteriores (sem texto)
     if len(kept) >= 3:
         rown, last = kept[-1]
@@ -315,11 +548,29 @@ def _clean_rows(t: RawTable):
             ok = 0
             for j in nums_idx:
                 s = sum(_as_num(r[j]) or 0.0 for _, r in kept[:-1])
-                if s and abs(s - _as_num(last[j])) <= 0.005 * abs(s):
+                if s and abs(s - _as_num(last[j])) <= SUM_TOL * abs(s):
                     ok += 1
             if nums_idx and ok == len(nums_idx):
-                removed.append({"row": rown, "reason": "linha igual à soma das anteriores", "preview": " | ".join(str(v) for v in last if v is not None)[:120]})
+                e = {"row": rown, "reason": "linha igual à soma das anteriores", "preview": " | ".join(str(v) for v in last if v is not None)[:120]}
+                chk = _checks(t, last, kept[:-1], [], None)
+                if chk:
+                    e["checks"] = chk
+                removed.append(e)
                 kept.pop()
+                sec_of.pop()
+    labels = list(dict.fromkeys(s for s in sec_of if s))
+    if labels:
+        counts = {lb: sum(1 for s in sec_of if s == lb) for lb in labels}
+        t.lineage["sections"] = {"labels": labels, "counts": counts, "column": SECTION_COL if len(labels) >= 2 else None,
+                                 "without": sum(1 for s in sec_of if not s)}
+        if len(labels) >= 2:     # os registros ganham a coluna Seção (a 1ª seção pode ter vindo de cima do cabeçalho)
+            for (_, r), s in zip(kept, sec_of):
+                r.append(s)
+            t.names.append(SECTION_COL)
+            t.header_vals.append(SECTION_COL)
+            t.src_cols.append(None)
+        else:
+            t.lineage["transformations"].append(f"Rótulo de seção \"{labels[0]}\" acima dos registros removido (vale para todos)")
     t.rows = [r for _, r in kept]
     t.lineage["row_numbers"] = [n for n, _ in kept]
     # colunas totalmente vazias (sem nome e sem dado)
@@ -464,6 +715,7 @@ def type_column(cid: str, name: str, raw: list, src_col=None, grain_hint=None) -
     # coluna de datas/números com um marcador repetido ("SEM PREVISÃO", "A DEFINIR"): o marcador é nulo disfarçado
     marks = {s for s, n in texts.items() if n >= 2 and not any(ch.isdigit() for ch in s)} if len(texts) <= 3 else set()
     rest = total - sum(texts[s] for s in marks)
+    marked = False
     if marks and rest and max(k["date"] + k["sdate"], k["num"] + k["snum"]) >= 0.9 * rest:
         for i, v in enumerate(vals):
             if isinstance(v, str) and v in marks:
@@ -471,11 +723,25 @@ def type_column(cid: str, name: str, raw: list, src_col=None, grain_hint=None) -
                 vals[i] = None
         flags["disguised_nulls"] = dict(disguised)
         total = rest
+        marked = True
     num_share = (k["num"] + k["snum"]) / total
     date_share = (k["date"] + k["sdate"]) / total
     code_like = (leading_zero > 0 and leading_zero >= 0.01 * max(digit_strings, 1)) or (long_digits >= 0.5 * max(digit_strings, 1) and digit_strings > 0 and k["num"] == 0)
     if code_like:
         flags["leading_zeros"] = leading_zero
+    nums_n = k["num"] + k["snum"]
+    measure_name = bool(set(tokens(name)) & MEASURE_NAME)
+    # coluna com nome de medida ("VALOR", "QTD") e poucos rótulos sem número no meio ("A CONFIRMAR", "ISENTO"): os
+    # rótulos são nulos disfarçados. Sem isso, 1 texto em 8 linhas faria a coluna inteira virar texto (e o valor, categoria)
+    if (not marked and not code_like and measure_name and 0.6 <= num_share < 0.9 and nums_n >= 3
+            and k["date"] + k["sdate"] == 0 and k["bool"] == 0 and all(not any(ch.isdigit() for ch in s) for s in texts)):
+        for i, v in enumerate(vals):
+            if isinstance(v, str) and v in texts:
+                disguised[v] += 1
+                vals[i] = None
+        flags["disguised_nulls"] = dict(disguised)
+        total = nums_n
+        num_share = 1.0
 
     if date_share >= 0.9 and k["sdate"] + k["date"] > 0:
         day_first = True
@@ -560,6 +826,12 @@ def type_column(cid: str, name: str, raw: list, src_col=None, grain_hint=None) -
 
     if grain_hint == "label":
         flags["period_label"] = True
+    # metade ou mais são valores (R$, decimais) mas sobrou texto: fica texto, marcado para nunca virar categoria
+    amountish = sum(1 for c in snum.values() if c[3] or c[0] in ("br", "us")) + sum(
+        1 for v in vals if isinstance(v, float) and not v.is_integer())
+    if not code_like and nums_n >= 2 and ((measure_name and num_share >= 0.3) or (num_share >= 0.5 and amountish >= 0.5 * nums_n)):
+        flags["numeric_text"] = round(num_share, 2)
+        flags["numeric_examples"] = [s for s, _ in texts.most_common(3)]
     out = []
     for v in vals:
         if v is None:
@@ -619,6 +891,48 @@ def _unify(vals: list, name: str) -> tuple[list, dict]:
     return [mapping.get(v, v) if v else v for v in vals], {v: [c, cnt[v]] for v, c in mapping.items()}
 
 
+# ------------------------------------------------------------------ colunas sem nome e linhas repetidas
+AUTO_COL = re.compile(r"^Coluna [A-Z]{1,3}$")
+# formatos inconfundíveis de documentos do setor público (sem cabeçalho, o formato diz o que a coluna é)
+NAME_PATTERNS = [
+    (re.compile(r"^\d{4}\s?NE\s?\d{3,7}$", re.I), "Nota de empenho"),          # 2025NE05756 (SIAFI/SIAFE)
+    (re.compile(r"^\d{4}\s?OB\s?\d{3,7}$", re.I), "Ordem bancária"),
+    (re.compile(r"^[A-Z]{0,3}:?\s?\d{4,5}\.\d{6,10}/\d{4}(-\d{1,2})?$", re.I), "Processo"),   # E:01800.0000009062/2026, SEI
+]
+
+
+def _name_unnamed(cols: list[Column], lineage: dict):
+    """'Coluna F' (sem cabeçalho na planilha) ganha nome quando o formato dos valores não deixa dúvida."""
+    from .validators import detect_semantic, semantic_label
+    taken = {norm_text(c.name) for c in cols}
+    for c in cols:
+        if not AUTO_COL.match(c.name):
+            continue
+        vals = [canon(v) for v in c.values if v is not None]
+        if len(vals) < 2:
+            continue
+        new = next((nm for rx, nm in NAME_PATTERNS if c.dtype == "text" and all(rx.match(v.strip()) for v in vals)), None)
+        if new is None:
+            sem, rate, _ = detect_semantic(vals, c.dtype in ("int", "float"))
+            new = semantic_label(sem) if sem and rate >= 0.95 else None
+            new = new[:1].upper() + new[1:] if new else None
+        if new and norm_text(new) not in taken:
+            lineage.setdefault("transformations", []).append(f"{c.name} (sem cabeçalho) nomeada pelo formato dos valores: {new}")
+            taken.add(norm_text(new))
+            c.name = new
+
+
+def _duplicates(cols: list[Column], rt: RawTable):
+    """Linhas com todas as colunas iguais: mantidas (podem ser dois lançamentos iguais), mas reportadas."""
+    nums = rt.lineage.get("row_numbers") or []
+    seen: dict = {}
+    for k in range(len(rt.rows)):
+        seen.setdefault(tuple(c.values[k] for c in cols), []).append(nums[k] if k < len(nums) else k + 1)
+    groups = [g for g in seen.values() if len(g) > 1]
+    if groups:
+        rt.lineage["duplicates"] = {"count": sum(len(g) - 1 for g in groups), "examples": [g[:4] for g in groups[:5]]}
+
+
 # ------------------------------------------------------------------ orquestração
 def _sheet_period(name: str):
     p = parse_period_label(name)
@@ -637,7 +951,7 @@ def normalize(sheets: list[Sheet], file_name: str) -> tuple[list[Table], dict]:
     formats = {sh.name: sh.col_formats for sh in sheets}
     for sh in sheets:
         grid = _apply_merges(sh)
-        blocks = find_blocks(grid)
+        blocks = join_header_blocks(grid, find_blocks(grid))
         sheet_tables, loose = [], []
         for blk in blocks:
             rt, texts, headerless = _extract(sh, grid, blk)
@@ -748,6 +1062,9 @@ def normalize(sheets: list[Sheet], file_name: str) -> tuple[list[Table], dict]:
             rt.lineage["transformations"].append("Colunas sem nenhum valor removidas: " + ", ".join(empty))
         if not cols:
             continue
+        _name_unnamed(cols, rt.lineage)
+        if not rt.lineage.get("unpivoted"):
+            _duplicates(cols, rt)
         tables.append(Table(id=f"t{len(tables)}", name=nm, sheet=rt.sheet, range=rt.lineage["range"],
                             columns=cols, n_rows=len(rt.rows), lineage=rt.lineage))
     return tables, notes

@@ -371,6 +371,36 @@ def delete_dataset(did: str):
 
 
 # ------------------------------------------------------------------ relatório de qualidade
+def _br(x) -> str:
+    x = float(x)
+    s = f"{x:,.0f}" if x.is_integer() else f"{x:,.2f}"
+    return s.replace(",", "X").replace(".", ",").replace("X", ".")
+
+
+def _scope_text(c: dict) -> str:
+    if c.get("filter"):
+        return f"com {c['filter']}"
+    if c.get("section"):
+        return f"da seção {c['section']}"
+    return "do grupo acima" if c["scope"] == "grupo" else "acima"
+
+
+def _check_text(c: dict) -> str:
+    """Conferência de um total declarado na planilha com o que o sistema calculou."""
+    if c["status"] == "ok":
+        if c.get("kind") == "contagem":
+            return f"{c['col']} {_br(c['declared'])} = quantidade de linhas ✓"
+        what = "média" if c.get("kind") == "média" else "soma"
+        return f"{c['col']} {_br(c['declared'])} = {what} de {c['rows']} linha(s) {_scope_text(c)} ✓"
+    diff = abs(c["declared"] - c["computed"])
+    if c["status"] == "aprox":
+        return f"{c['col']} {_br(c['declared'])} ≈ soma {_br(c['computed'])} {_scope_text(c)} (diferença {_br(diff)})"
+    if c["status"] == "texto":
+        return (f"{c['col']} declarado {_br(c['declared'])} deixa de fora {len(c['as_text'])} valor(es) digitado(s) como texto; "
+                f"soma completa {_br(c['computed'])} ✗")
+    return f"{c['col']} declarado {_br(c['declared'])} ≠ soma {_br(c['computed'])} {_scope_text(c)} ✗"
+
+
 def build_quality(model: dict, dash: dict) -> dict:
     items = []
 
@@ -385,6 +415,30 @@ def build_quality(model: dict, dash: dict) -> dict:
             continue
         add("info", tn, "Tabela detectada", f"Aba {lin.get('sheet')} · intervalo {lin.get('range')} · {fmt_num(t['n_rows'])} linhas · "
                                              f"{t['type_label']}. {t['grain']['sentence']}.")
+        # totais escritos na planilha que não batem com a soma das linhas: o dashboard usa a soma das linhas
+        for r in lin.get("removed_rows", []):
+            for c in r.get("checks", []):
+                if c["status"] == "texto":
+                    add("aviso", tn, f"Total da planilha ignora valores digitados como texto: {c['col']} (linha {r['row']})",
+                        f"A planilha declara {_br(c['declared'])}, mas a soma das {c['rows']} linha(s) {_scope_text(c)} dá "
+                        f"{_br(c['computed'])}. A diferença ({_br(c['as_text_sum'])}) são valores digitados como texto, que a "
+                        f"fórmula SOMA do Excel ignora. O dashboard soma todos; na planilha, converta essas células em número.",
+                        [f"linha {x['row']}: \"{x['value']}\"" for x in c["as_text"]])
+                elif c["status"] == "diverge":
+                    add("aviso", tn, f"Total declarado diverge da soma: {c['col']} (linha {r['row']})",
+                        f"A planilha declara {_br(c['declared'])}, mas a soma das {c['rows']} linha(s) {_scope_text(c)} dá "
+                        f"{_br(c['computed'])} (diferença de {_br(abs(c['declared'] - c['computed']))}). O dashboard usa a soma "
+                        f"das linhas; confira a fórmula do total na planilha.")
+        sec = lin.get("sections")
+        if sec and sec.get("column"):
+            add("info", tn, f"{len(sec['labels'])} seções viraram a coluna {sec['column']}",
+                "Rótulos que dividiam a tabela em grupos; cada registro guarda a sua seção (filtro e gráficos por seção).",
+                [f"{lb}: {fmt_num(n)} registro(s)" for lb, n in list(sec["counts"].items())[:8]])
+        dup = lin.get("duplicates")
+        if dup:
+            add("aviso", tn, f"{fmt_num(dup['count'])} linha(s) idêntica(s) a outra",
+                "Todas as colunas iguais. Foram mantidas (podem ser dois lançamentos iguais); confira se não é cópia.",
+                [f"linhas {', '.join(map(str, e))}" for e in dup["examples"]])
         if lin.get("preamble"):
             add("info", tn, "Preâmbulo descartado (guardado como metadado)", " / ".join(lin["preamble"])[:300])
         for tr in lin.get("transformations", []):
@@ -405,8 +459,10 @@ def build_quality(model: dict, dash: dict) -> dict:
                 by.setdefault(r["reason"], []).append(r)
             for reason, rs in by.items():
                 add("aviso", tn, f"{len(rs)} linha(s) removida(s): {reason}",
-                    "Se ficassem, todo SUM sairia dobrado." if "total" in reason or "soma" in reason else "",
-                    [f"linha {r['row']}: {r['preview']}" for r in rs[:5]])
+                    "Se ficassem, todo SUM sairia dobrado." if "total" in reason or "soma" in reason else
+                    "O rótulo virou a coluna Seção dos registros abaixo dele." if "seção" in reason else "",
+                    [f"linha {r['row']}: {r['preview']}" + (" — " + "; ".join(_check_text(c) for c in r["checks"][:3]) if r.get("checks") else "")
+                     for r in rs[:5]])
         for c in t["columns"]:
             fl = c.get("flags", {})
             p = c["profile"]
@@ -416,6 +472,10 @@ def build_quality(model: dict, dash: dict) -> dict:
                     "Padrões: " + ", ".join(f'"{k}" ({v})' for k, v in fl["disguised_nulls"].items()))
             if fl.get("invalid"):
                 add("aviso", tn, f"{c['name']}: {fl['invalid']} valor(es) fora do tipo da coluna viraram nulo", "")
+            if fl.get("numeric_text"):
+                add("aviso", tn, f"{c['name']}: {fmt_pct(fl['numeric_text'])} são números, mas a coluna tem textos",
+                    "Ficou como texto: não é somada nem usada como categoria nos gráficos. Corrija os textos na planilha "
+                    "para ela virar medida.", [f'"{s}"' for s in fl.get("numeric_examples", [])])
             if c.get("repeat_key"):
                 kn = next((x["name"] for x in t["columns"] if x["id"] == c["repeat_key"]), c["repeat_key"])
                 add("aviso", tn, f"{c['name']}: valor repetido em cada {kn} — somado uma vez por {kn}",
@@ -426,6 +486,9 @@ def build_quality(model: dict, dash: dict) -> dict:
                     [f'"{v}" → "{k}" ({fmt_num(n)} linha(s))' for v, (k, n) in list(fl["unified"].items())[:6]])
             if p["null_pct"] > 0.2 and p["n"] >= 10:
                 add("aviso", tn, f"{c['name']}: {fmt_pct(p['null_pct'])} vazio", "")
+            elif p["nulls"] and c["role"] in MEASURE_ROLES:
+                add("info", tn, f"{c['name']}: {fmt_num(p['nulls'])} registro(s) sem valor",
+                    "Ficam fora das somas e médias (contam só na quantidade de registros).")
             if fl.get("number_style") == "br":
                 add("info", tn, f"{c['name']}: números no formato brasileiro", "Ponto = milhar, vírgula = decimal.")
             if fl.get("leading_zeros"):

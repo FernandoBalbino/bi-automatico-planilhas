@@ -47,7 +47,14 @@ abas ocultas aparecem sinalizadas.
 - **Modelo** — diagrama das tabelas, relações aceitas/sugeridas/rejeitadas com o cartão de evidência
   ("100% dos 378 valores existem em Cad Prod; Código é único; …"). Sugeridas são confirmadas com 1 clique.
 - **Qualidade** — tudo o que foi removido, convertido ou tolerado (linhas de total, nulos disfarçados,
-  órfãos, chaves aproximadas, hierarquias com exceção).
+  órfãos, chaves aproximadas, hierarquias com exceção). Cada total escrito na planilha é conferido com a soma
+  calculada — do grupo, da seção, ou só das linhas que o rótulo filtra ("TOTAL FUNDEB") — e a divergência é
+  apontada, inclusive quando a causa é um valor digitado como texto, que a SOMA do Excel ignora.
+
+Estruturas que o normalizador entende sem configuração: linhas de **seção** que dividem a tabela ("ESCOLAS",
+"MANUTENÇÃO", mescladas na largura ou célula solta no CSV) viram a coluna `Seção`; **subtotais sem rótulo** (só
+o número da soma do grupo) saem dos dados; cabeçalho separado dos dados por uma linha vazia; coluna sem
+cabeçalho nomeada pelo formato (nota de empenho, processo, CNPJ…).
 - **Dados** — qualquer tabela normalizada, com busca e exportação.
 - **Demonstração** — painel colorido no estilo Looker Studio: total em destaque, KPIs simples primeiro
   (totais de cada medida, entidades, status, distintos), barras e roscas, medidas lado a lado
@@ -62,7 +69,8 @@ abas ocultas aparecem sinalizadas.
 Teste do motor sem interface: `.venv\Scripts\python.exe -m tests.smoke "samples/Controle Vendas 2025.xlsx"`
 
 Regressões de planilhas reais (subtotais no meio, fórmulas sem resultado salvo, "SEM PREVISÃO" em datas,
-numeração por grupo, demonstração): `.venv\Scripts\python.exe -m tests.regressoes`
+numeração por grupo, demonstração, seções mescladas da aba UNEAL em xlsx e csv, subtotais sem rótulo,
+totais filtrados/divergentes): `.venv\Scripts\python.exe -m tests.regressoes`
 
 ## Estrutura
 

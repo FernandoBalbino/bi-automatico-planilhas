@@ -14,6 +14,7 @@ from .vocab import (CONCEPTS, FLAG_PAIRS, ID_HINTS, MEASURE_ADD, MEASURE_NONADD,
                     TIME_HINTS, strip_accents, tokens)
 
 MEASURE_ROLES = ("medida_aditiva", "medida_semiaditiva", "medida_nao_aditiva")
+ORDINAL = re.compile(r"^\s*\d{1,3}\s?[ºª°]\.?\s*$")
 ROLE_LABELS = {
     "identificador": "Identificador",
     "atributo": "Atributo",
@@ -85,6 +86,10 @@ def classify_column(col: Column, prof: dict, table: Table) -> dict:
             return _sem("tempo", 0.85, ["Nome indica mês e valores entre 1 e 12"], time_grain="month_num")
 
     if not is_num:
+        if len(strs) >= 3 and sum(1 for s in strs if ORDINAL.match(s)) >= 0.95 * len(strs):
+            # "1ª", "2ª", "3º": posição numa sequência (a 2ª creche do município), como a coluna "#"
+            return _sem("identificador", 0.8, ["Ordinais (1ª, 2ª, 3ª…): número de sequência, não entidade nem categoria"],
+                        semantic="ordinal", semantic_label="ordinal")
         avg_len = prof.get("avg_len", 0)
         if avg_len > 40 and prof["uniqueness"] > 0.6:
             return _sem("texto_livre", 0.85, [f"Textos longos (média de {avg_len:.0f} caracteres) e quase todos diferentes"])

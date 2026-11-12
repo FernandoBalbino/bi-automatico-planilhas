@@ -350,6 +350,8 @@ class Catalog:
                     continue
                 if tid == f and prof["distinct"] > 0.5 * max(1, fact_rows) and prof["distinct"] > 30:
                     continue
+                if c.get("flags", {}).get("numeric_text"):
+                    continue    # valores (R$, quantidades) que ficaram como texto nunca viram categoria
                 if c["id"] in taken_one_to_one:
                     continue
                 for fd in fds:
@@ -358,6 +360,9 @@ class Catalog:
                 w = 1.0 if tid != f else 0.9
                 if c["role"] == "flag":
                     w = 0.7
+                section = (t.get("lineage") or {}).get("sections", {}).get("column") == c["name"]
+                if section:
+                    w = 1.0     # seções da planilha: o agrupamento que o próprio autor escolheu
                 if (tid, c["id"]) in keys_1 and t.get("synthetic"):
                     w = 1.0
                 ref = {"table": tid, "col": c["id"]}
@@ -368,7 +373,7 @@ class Catalog:
                                               if x["id"] == path[-1]["from_col"])["name"], t["name"])
                     name = _singular_label(ent)
                 out.append({"ref": ref, "name": name, "table_name": t["name"], "weight": w,
-                            "semantic": c.get("semantic"), "role": c["role"]})
+                            "semantic": c.get("semantic"), "role": c["role"], "section": section})
         names = {}
         for d in out:
             names.setdefault(norm_text(d["name"]), []).append(d)
@@ -405,6 +410,25 @@ def _eta_from_groups(rows, idx):
         return 0.0
     ss_b = sum((float(r[idx + 1] or 0) ** 2) / r[idx] for r in rows if r[idx]) - s * s / n
     return max(0.0, min(1.0, ss_b / ss_tot))
+
+
+def _useful_cross(planner: Planner, fact: str, a: dict, b: dict) -> bool:
+    """Um cruzamento só entra quando mostra algo que as duas barras separadas não mostram: as dimensões não se
+    determinam (cada A com um único B é hierarquia, o mapa repetiria a barra) e as combinações se repetem (com
+    cada combinação aparecendo uma vez, o mapa é uma grade de 1)."""
+    q = planner.q(fact)
+    rows = planner.run(f"SELECT {q.group_expr(a['ref'])}, {q.group_expr(b['ref'])}, COUNT(*) FROM {q.from_sql()} GROUP BY 1, 2")
+    cells = [r for r in rows if r[0] not in EMPTY and r[1] not in EMPTY]
+    total = sum(r[2] for r in cells)
+    if sum(r[2] for r in rows) < 12 or not total:
+        return False    # poucos registros: a tabela de detalhe mostra melhor que um mapa
+    for i in (0, 1):    # ≥95% das linhas seguem "cada A com um único B" (ou B quase constante): é a barra de A
+        best: dict = {}
+        for r in cells:
+            best[r[i]] = max(best.get(r[i], 0), r[2])
+        if sum(best.values()) >= 0.95 * total:
+            return False
+    return sum(1 for r in cells if r[2] >= 2) >= 2
 
 
 def build_dashboard(model: dict, planner: Planner) -> dict:
@@ -472,11 +496,14 @@ def build_dashboard(model: dict, planner: Planner) -> dict:
             pen = 1 - min(0.6, 0.5 * small + 0.5 * nullish)
             if top_share > 0.95:
                 pen *= 0.2
+            d["max_count"] = max(counts)
             for m in metrics:
                 st_col = (m.get("status") or {}).get("col") or m.get("by_status")
                 on_status = d["ref"]["table"] == f and d["ref"]["col"] == st_col
                 if (m.get("all_status") and not on_status) or (m.get("status") and on_status):
                     continue    # "todos os status" só no detalhe por status; o efetivo esconderia os excluídos
+                if m["kind"] in ("count", "count_distinct") and max(counts) <= 1:
+                    continue    # cada categoria é uma linha só: contar dá 1 em todas, nada a mostrar
                 if m["kind"] == "count":
                     sep = unevenness(counts)
                 elif m.get("col") in mcols:
@@ -523,6 +550,8 @@ def build_dashboard(model: dict, planner: Planner) -> dict:
                     continue  # hierarquia, não cruzamento
                 if (main_m.get("status") or {}).get("col") in (a["ref"]["col"], b["ref"]["col"]):
                     continue  # efetivo cruzado pelo próprio status esconderia os excluídos
+                if not _useful_cross(planner, f, a, b):
+                    continue
                 cands.append({"type": "heatmap", "fact": f, "metric": main_m["id"], "dim": a["ref"], "dim2": b["ref"],
                               "dim_key": f"{a['ref']['col']}x{b['ref']['col']}",
                               "title": f"{main_m.get('short', main_m['label'])} por {a['label']} e {b['label']}",
@@ -690,6 +719,38 @@ def _plural_name(name: str) -> str:
     return f"{p} {rest}".strip()
 
 
+def m_additive(m: dict) -> bool:
+    return bool(m.get("additive")) and m["kind"] in ("sum", "count")
+
+
+# "1ª Medição - UNEAL…", "4ª União dos Palmares": cada linha é o N-ésimo evento (medição, parcela…) de algo.
+# Sem acento (strip_accents), "º"/"ª" viram "o"/"a": "1o medicao - uneal", "4a uniao dos palmares".
+ORDINAL_RE = re.compile(r"^\s*\d{1,3}\s?(?:o|a|°)(?![a-z])\s*[-.]?\s*([a-z]*)")
+EVENT_WORDS = {"medicao": "Medições", "parcela": "Parcelas", "etapa": "Etapas", "fase": "Fases", "aditivo": "Aditivos",
+               "reajuste": "Reajustes", "pagamento": "Pagamentos", "repasse": "Repasses", "entrega": "Entregas"}
+
+
+def _event_label(values: list, *context: str) -> str | None:
+    """Coluna-entidade cujos valores começam por ordinal ("2ª Medição - X") não conta obras, conta medições.
+    A palavra vem do próprio valor ou, se ele só tiver o ordinal ("4ª União dos Palmares"), do nome da aba."""
+    vals = [strip_accents(str(v)).lower() for v in values if v is not None]
+    if len(vals) < 3:
+        return None
+    ords = [m for m in (ORDINAL_RE.match(v) for v in vals) if m]
+    if len(ords) < 0.6 * len(vals):
+        return None
+    words = [(tokens(m.group(1)) or ("",))[0] for m in ords if m.group(1)]
+    if words:
+        w = max(set(words), key=words.count)
+        if w in EVENT_WORDS and words.count(w) >= 0.5 * len(ords):
+            return EVENT_WORDS[w]
+    for ctx in context:
+        for t in tokens(ctx or ""):
+            if t in EVENT_WORDS:
+                return EVENT_WORDS[t]
+    return None
+
+
 def _build_demo(cat: Catalog, planner: Planner, visuals: list, main_visual) -> dict:
     """Tela de demonstração: primeiro KPIs simples (totais, distintos, maior/menor), depois composição
     (barras e roscas), uma tabela agrupada e, por último, os cruzamentos que o recomendador já escolheu."""
@@ -706,15 +767,24 @@ def _build_demo(cat: Catalog, planner: Planner, visuals: list, main_visual) -> d
     # sem entidade, a linha é o registro: "Total de CONVÊNIOS" quando o nome da tabela é um plural simples
     tname = t["name"].strip()
     rows_label = f"Total de {tname}" if re.fullmatch(r"[^\W\d_]+(?: [^\W\d_]+){0,2}", tname) and tname[-1] in "sS" else "Total de registros"
-    # com entidade, "quantidade" conta entidades distintas (escolas), não linhas (a mesma escola pode repetir)
+    pre = [p for p in (t.get("lineage") or {}).get("preamble", []) if isinstance(p, str)]
+    ent_plural = event = None
+    if ent:   # "1ª Medição - UNEAL", "2ª Medição - UNEAL"…: a linha é uma medição, não uma obra
+        vals = [r[0] for r in planner.run(f"SELECT {ent['id']} FROM {f} WHERE {ent['id']} IS NOT NULL LIMIT 2000")]
+        event = _event_label(vals, t["name"], *pre)
+        ent_plural = event or _plural_name(ent["name"])
+    # com entidade, "quantidade" conta entidades distintas (escolas), não linhas (a mesma escola pode repetir);
+    # com evento (medição), cada linha é um evento: conta linhas, mesmo que duas medições tenham o mesmo texto
     qty = {"id": f"{f}:demo:cd:{ent['id']}", "fact": f, "kind": "count_distinct", "col": ent["id"], "format": "int",
-           "label": f"Qtd. de {_plural_name(ent['name'])}", "additive": False} if ent else count
+           "label": f"Qtd. de {ent_plural}", "additive": False} if ent and not event else \
+        dict(count, id=f"{f}:demo:count", label=f"Qtd. de {ent_plural}") if event else count
     named_id = lambda c: (c["role"] == "identificador" and not AUTO_NAME.match(c["name"]) and not re.search(r"\(\d+\)$", c["name"])
+                          and c.get("semantic") != "ordinal"
                           and any(len(w) > 2 and w.isalpha() for w in set(tokens(c["name"])) - GENERIC - {"id", "codigo", "numero", "referencia"}))
     uid = next((c for c in t["columns"] if named_id(c) and n >= 5 and c["profile"]["distinct"] == n), None)
     if not ent and uid and rows_label == "Total de registros":   # uma linha por item: "Total de Itens"
         rows_label = f"Total de {_entity_plural(uid['name'], t['name'])}"
-    kpis = [{"label": f"Total de {_plural_name(ent['name'])}" if ent else rows_label, "format": "int", "metric": qty}]
+    kpis = [{"label": f"Total de {ent_plural}" if ent else rows_label, "format": "int", "metric": qty}]
     dims = [d for d in cat.dims.get(f, []) if d.get("k", 0) >= 2]
     dims = [d for d in dims if not AUTO_NAME.match(d["label"])] or dims      # "Coluna D" só se não houver outra
     fk = {(r["from_table"], r["from_col"]) for r in planner.active}
@@ -769,7 +839,8 @@ def _build_demo(cat: Catalog, planner: Planner, visuals: list, main_visual) -> d
     mids = [d for d in by_k if 3 <= d["k"] <= 16] or [d for d in by_k if d["k"] <= 16]
     smalls = [d for d in by_k if d["k"] <= 8]
     bigs = [d for d in by_k if d["k"] > 16]
-    pie = mids[-1] if mids else None          # a dimensão com mais fatias que ainda cabe numa rosca
+    grouped = [d for d in mids if d.get("max_count", 2) >= 2]   # fatias com mais de um registro
+    pie = (grouped or mids)[-1] if mids else None     # a dimensão com mais fatias que ainda cabe numa rosca
     charts, used = [], set()
     if len(comp) >= 2 and pie:                 # previsto × executado: as medidas lado a lado, largura total
         charts.append({"id": "demo_cmp", "type": "multibar", "fact": f, "metric": main["id"], "metrics": [m["id"] for m in comp],
@@ -785,15 +856,20 @@ def _build_demo(cat: Catalog, planner: Planner, visuals: list, main_visual) -> d
         on_status = d["ref"]["table"] == f and d["ref"]["col"] == st_col
         if (m.get("all_status") and not on_status) or (m.get("status") and on_status):
             return      # efetivo por status esconderia os excluídos; "todos os status" só no detalhe por status
+        if m["kind"] in ("count", "count_distinct") and d.get("max_count", 2) <= 1:
+            return      # cada categoria é um registro: a contagem daria 1 em todas
         key = (m["id"], d["ref"]["table"], d["ref"]["col"])    # mesma medida × dimensão não repete em barra e rosca
         if key in used:
             return
         used.add(key)
-        name = "Quantidade" if m["kind"] == "count" else m.get("short", m["label"])
+        name = m["label"] if m.get("id") == f"{f}:demo:count" else "Quantidade" if m["kind"] == "count" else m.get("short", m["label"])
         charts.append({"id": f"demo{len(charts)}", "type": typ, "fact": f, "metric": m["id"], "dim": d["ref"],
                        "title": f"{name} por {d['label']}", "top_n": top_n})
 
     add("bar", main or qty, mids[0] if mids else (bigs[0] if bigs else None), 10)
+    sec_d = next((d for d in dims if d.get("section") and 2 <= d["k"] <= 16), None)
+    if sec_d and main:   # o valor por seção (ESCOLAS × MANUTENÇÃO) vem antes das contagens
+        add("donut" if sec_d["k"] <= 6 and m_additive(main) else "bar", main, sec_d, 10)
     add("donut", qty, pie)
     add("donut", main, pie)
     add("bar", qty, smalls[0] if smalls else None)
@@ -803,12 +879,19 @@ def _build_demo(cat: Catalog, planner: Planner, visuals: list, main_visual) -> d
         add("bar", plain, next((d for d in dims if d["ref"] == {"table": f, "col": main["status"]["col"]}), None))
     pct = next((m for m in pm if m["kind"] == "avg" and m["format"] == "percent"), None)
     add("bar", pct, mids[0] if mids else (bigs[0] if bigs else None), 10)     # "% de execução por STATUS"
+    if main:   # sobrou espaço: o valor por cada categoria com grupos (VALOR por Seção, por CONSTRUTORA…)
+        for d in sorted([d for d in dims if 2 <= d["k"] <= 16 and d.get("max_count", 2) >= 2], key=lambda d: (-d["weight"], d["k"])):
+            add("donut" if d["k"] <= 3 and m_additive(main) else "bar", main, d, 10)
 
     tdims = sorted(sorted([d for d in dims if d["k"] <= 200], key=lambda d: -d["k"])[:3], key=lambda d: d["k"])
     pool = [v for v in visuals if v["type"] in ("heatmap", "pareto", "target", "target_time", "scatter", "hist")]
     firsts = [v for i, v in enumerate(pool) if v["type"] not in {w["type"] for w in pool[:i]}]   # um de cada tipo antes de repetir
+    # título escrito acima da tabela é mais completo que o nome da aba ("UNEAL" -> "UNEAL MEDIÇÕES PENDENTES")
+    title = t["name"]
+    if pre and " · " not in title and len(pre[0]) <= 70 and set(tokens(title)) <= set(tokens(pre[0])) and norm_text(pre[0]) != norm_text(title):
+        title = re.sub(r"\s+", " ", pre[0]).strip()
     return {
-        "title": t["name"],
+        "title": title,
         "hero": {"label": f"Total {main.get('short', main['label'])}" if main else rows_label, "note": (main or {}).get("status_note"), "format": (main or count)["format"],
                  "metric": main or count},
         "kpis": kpis,

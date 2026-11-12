@@ -7,12 +7,13 @@ repetido, valores em R$ que são fórmulas gravadas SEM o resultado. O openpyxl 
 sem resultado, então ele reproduz o caso sem precisar dos dados reais.
 """
 import os
+import re
 import tempfile
 
 import openpyxl
 
 from app import pipeline
-from app.engine.dashboard import render_demo
+from app.engine.dashboard import render_demo, render_visual
 from app.engine.normalizer import normalize
 from app.engine.reader import eval_formula, read_file, sheet_choices
 from app.engine.vocab import tokens
@@ -193,6 +194,142 @@ def _varejo(path):
     wb.save(path)
 
 
+UNEAL = [  # #, construtora, processo, obra, valor, nota de empenho (coluna sem cabeçalho), fonte, setor/status
+    (1, "DBN", "E:01800.0000009062/2026", "1º Medição - UNEAL SÃO MIGUEL DOS CAMPOS", 390437.26, "2025NE05756", "TESOURO", "SEDUC SUPCONP."),
+    (2, "DBN", "E:01800.0000015757/2026", "2ª Medição - UNEAL SÃO MIGUEL DOS CAMPOS", 4480338.97, "2025NE05756", "TESOURO", "SEDUC SUPCONP."),
+    (3, "DBN", "E:01800.0000028561/2026", "4ª Medição - UNEAL SÃO MIGUEL DOS CAMPOS", 1440329.30, "2026NE01640 ", "TESOURO", "SEDUC SUPCONP."),
+    (4, "DBN", "E:01800.0000036781/2026", "6ª Medição - UNEAL SÃO MIGUEL DOS CAMPOS", 646354.29, "2026NE01640 ", "TESOURO", "SEDUC SUPCONP."),
+    (5, "DBN", "E:01800.0000040243/2026", "7ª Medição - UNEAL SÃO MIGUEL DOS CAMPOS", 237769.03, "2026NE01640 ", "TESOURO", "GEFO (F/APROVAÇÃO)"),
+]
+UNEAL_MANUT = (None, "LÍDER ENGENHARIA", "E:01800.0000037308/2026", "7ª MEDIÇÃO", " R$ 7.869.790,34", None, "TESOURO", "SEDUC SUPCONP")
+
+
+def _uneal_xlsx(path):
+    """Aba UNEAL (OBRAS SUENG 2026): título mesclado, coluna F sem cabeçalho, linhas de SEÇÃO mescladas de A a H
+    ("ESCOLAS", "MANUTENÇÃO"), TOTAL da 1ª seção mesclado em A:D e um valor digitado como texto "R$ 7.869.790,34"."""
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = "UNEAL"
+    ws["A1"] = "UNEAL MEDIÇÕES PENDENTES"
+    ws.merge_cells("A1:H1")
+    ws.append(["#", "CONSTRUTORA", "PROCESSSO", "OBRA", "VALOR ", None, "FONTE", "SETOR/STATUS"])
+    ws.append(["ESCOLAS"])
+    ws.merge_cells("A3:H3")
+    for r in UNEAL:
+        ws.append(list(r))
+        ws.cell(ws.max_row, 5).number_format = "[$R$]#,##0.00"
+    ws.append(["TOTAL", None, None, None, 7195228.85])
+    ws.merge_cells(f"A{ws.max_row}:D{ws.max_row}")
+    ws.append(["MANUTENÇÃO"])
+    ws.merge_cells(f"A{ws.max_row}:H{ws.max_row}")
+    ws.append(list(UNEAL_MANUT))
+    wb.save(path)
+
+
+def _uneal_csv(path):
+    """A mesma aba exportada em CSV pelo Google Sheets: a seção vira uma célula solta ("ESCOLAS,,,,,,,")."""
+    import csv
+
+    def brl(v):
+        return "R$ " + f"{v:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+    with open(path, "w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh)
+        w.writerow(["UNEAL MEDIÇÕES PENDENTES"] + [""] * 7)
+        w.writerow(["#", "CONSTRUTORA", "PROCESSSO", "OBRA", "VALOR ", "", "FONTE", "SETOR/STATUS"])
+        w.writerow(["ESCOLAS"] + [""] * 7)
+        for r in UNEAL:
+            w.writerow([r[0], r[1], r[2], r[3], brl(r[4]), r[5], r[6], r[7]])
+        w.writerow(["TOTAL", "", "", "", brl(7195228.85), "", "", ""])
+        w.writerow(["MANUTENÇÃO"] + [""] * 7)
+        w.writerow(["" if v is None else v for v in UNEAL_MANUT])
+
+
+def _checa_uneal(path, nome):
+    did = pipeline.process(path, nome)
+    try:
+        m = pipeline.load(did, "model")
+        t = m["tables"][0]
+        assert len(m["tables"]) == 1 and t["n_rows"] == 6, (len(m["tables"]), t["n_rows"])   # 5 escolas + 1 manutenção
+        col = {c["name"]: c for c in t["columns"]}
+        assert col["VALOR"]["dtype"] == "float" and col["VALOR"]["role"] == "medida_aditiva", col["VALOR"]["evidence"]
+        assert col["#"]["role"] == "identificador" and col["PROCESSSO"]["role"] == "identificador", (col["#"], col["PROCESSSO"])
+        assert "Nota de empenho" in col and "Coluna F" not in col, list(col)           # sem cabeçalho, nomeada pelo formato
+        assert "Seção" in col and col["Seção"]["profile"]["distinct"] == 2, list(col)
+        rem = t["lineage"]["removed_rows"]
+        assert [r["reason"] for r in rem] == ["rótulo de seção", "linha de total/subtotal", "rótulo de seção"], rem
+        chk = rem[1]["checks"][0]                                                       # TOTAL declarado = soma da seção
+        assert chk["status"] == "ok" and chk["section"] == "ESCOLAS" and chk["rows"] == 5, chk
+        dash = pipeline.load(did, "dashboard")
+        _, planner = pipeline.get_planner(did)
+        d = render_demo(planner, dash, {})
+        assert abs(d["hero"]["value"] - 15065019.19) < 0.01, d["hero"]                   # 7.195.228,85 + 7.869.790,34
+        assert d["title"] == "UNEAL MEDIÇÕES PENDENTES", d["title"]
+        k = {x["label"]: x["value"] for x in d["kpis"]}
+        assert k["Total de Medições"] == 6, k                                            # cada linha é uma medição, não uma obra
+        sec = {"dims": [{"ref": {"table": "t0", "col": col["Seção"]["id"]}, "values": ["ESCOLAS"]}]}
+        assert abs(render_demo(planner, dash, sec)["hero"]["value"] - 7195228.85) < 0.01   # bate com o TOTAL da planilha
+        charts = d["charts"] + d["complex"] + [render_visual(planner, dash, v, {}) for v in dash["visuals"] + dash["more"]]
+        assert not any(c["type"] == "heatmap" for c in charts), [c["title"] for c in charts]   # 6 registros: sem mapa
+        for c in charts:
+            xs = [p["x"] for p in c.get("data", []) if isinstance(p, dict)]
+            assert not any(isinstance(x, str) and re.fullmatch(r"[\d.,]+", x) for x in xs), c["title"]   # valor nunca é categoria
+            if c.get("metric_label", "").startswith(("Qtd", "Quantidade")):
+                assert max((p["v"] or 0) for p in c["data"]) > 1, c["title"]              # contagem só de 1 não entra
+        assert any("Seção" in c["title"] and "VALOR" in c["title"] for c in d["charts"]), [c["title"] for c in d["charts"]]
+    finally:
+        pipeline.delete_dataset(did)
+
+
+def _tesouro_xlsx(path):
+    """MEDIÇÕES TESOURO: cabeçalho separado dos dados por uma linha vazia mesclada, grupos por construtora com
+    subtotal SEM rótulo (só o número) e total geral no fim; uma lista de rótulos soltos numa tabela ao lado."""
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = "MEDIÇÕES  TESOURO"
+    ws["A1"] = "MEDIÇÕES TESOURO"
+    ws.merge_cells("A1:F1")
+    ws.append(["CONSTRUTORA", "PROCESSSO", "OBRA", "VALOR ", "FONTE", "SETOR/STATUS"])
+    ws.append([])
+    ws.merge_cells("A3:F3")                                 # linha vazia mesclada entre cabeçalho e dados
+    grupos = [("INOVAR", [275909.15, 75808.49]), ("CONSÓRCIO DAS CRECHES", [16841.81, 737793.15, 84779.73]),
+              ("DBN SISTEMAS CONSTRUTIVOS", [829766.11, None, 264865.71])]
+    n = 0
+    for emp, vals in grupos:
+        for v in vals:
+            n += 1
+            ws.append([emp, f"E:01800.00000{n:05d}/2026", f"{n}ª Obra {n}", v, "TESOURO", "SUPCONP"])
+        ws.append([None, None, None, round(sum(x for x in vals if x), 2)])
+        ws.merge_cells(f"A{ws.max_row}:C{ws.max_row}")
+    ws.append([None, None, None, round(sum(x for _, vs in grupos for x in vs if x), 2)])
+    wb.save(path)
+
+
+def _totais_xlsx(path):
+    """EMPENHO / REAJUSTES / ESCOLAS INAUGURADAS: total filtrado ("TOTAL FUNDEB"), total que diverge da soma e
+    total que deixa de fora um valor digitado como texto (a SOMA do Excel ignora texto)."""
+    wb = openpyxl.Workbook()
+    a = wb.active
+    a.title = "EMPENHO"
+    a.append(["#", "OBJETO", "FONTE", "VALOR"])
+    for r in ((1, "ESCOLAS DO CORAÇÃO", "FUNDEB", 9666201.45), (2, "CRECHE CRIA", "FUNDEF", 28631938.41),
+              (3, "CRECHE CRIA", "FUNDEF", 54259119.70)):
+        a.append(list(r))
+    a.append(["TOTAL FUNDEB", None, None, 9666201.45])
+    a.append(["TOTAL FUNDEF", None, None, 82891058.11])
+    a.append(["TOTAL", None, None, 92557259.56])
+    b = wb.create_sheet("REAJUSTES")
+    b.append(["#", "CIDADE", "FONTE", "VALOR"])
+    for i in range(1, 7):
+        b.append([i, f"Cidade {i}", "FUNDEF", 642107.52])
+    b.append(["TOTAL", None, None, round(4 * 642107.52, 2)])         # SOMA com intervalo curto: 4 de 6 parcelas
+    c = wb.create_sheet("INAUGURADAS")
+    c.append(["#", "ESCOLA", "VALOR DO CONTRATO"])
+    for i, v in enumerate((1000.0, 2000.0, "R$  3.000,00", 4000.0), 1):
+        c.append([i, f"Escola {i}", v])
+    c.append(["TOTAL", None, 7000.0])                                # o Excel não somou o "R$ 3.000,00" em texto
+    wb.save(path)
+
+
 def _render(path, only):
     did = pipeline.process(path, "varejo.xlsx", only={(0, a) for a in only})
     m = pipeline.load(did, "model")
@@ -366,6 +503,58 @@ def main():
             kpi = next(render_kpi(planner, dash, kk, {}) for kk in dash["kpis"] if kk["metric"] == "target")
             # 2025 e só Loja/Site (Telefone não tem meta): realizado 180+50+300 = 530 de meta 4500
             assert abs(kpi["value"] - 530 / 4500) < 1e-9 and "Telefone sem meta" in kpi["sub"], kpi
+        finally:
+            pipeline.delete_dataset(did)
+    finally:
+        import shutil
+        shutil.rmtree(tmp, ignore_errors=True)
+
+    # UNEAL: seções mescladas não são registros; o valor é medida, não categoria; o mesmo em xlsx e csv
+    tmp = tempfile.mkdtemp()
+    try:
+        x, c = os.path.join(tmp, "OBRAS SUENG 2026.xlsx"), os.path.join(tmp, "UNEAL.csv")
+        _uneal_xlsx(x)
+        _uneal_csv(c)
+        _checa_uneal(x, "OBRAS SUENG 2026.xlsx")
+        _checa_uneal(c, "UNEAL.csv")
+
+        # cabeçalho separado por linha vazia + subtotais sem rótulo + total geral
+        x = os.path.join(tmp, "tesouro.xlsx")
+        _tesouro_xlsx(x)
+        sheets, _ = read_file(x)
+        tables, _ = normalize(sheets, "tesouro.xlsx")
+        assert len(tables) == 1, [t.name for t in tables]
+        t = tables[0]
+        assert [c.name for c in t.columns] == ["CONSTRUTORA", "PROCESSSO", "OBRA", "VALOR", "FONTE", "SETOR/STATUS"], [c.name for c in t.columns]
+        assert t.n_rows == 8, t.n_rows                                                     # 4 linhas de soma fora
+        assert abs(sum(v for v in t.col("c3").values if v) - 2285764.15) < 0.01
+        reasons = [r["reason"] for r in t.lineage["removed_rows"]]
+        assert reasons.count("subtotal sem rótulo (soma do grupo acima)") == 2 and reasons.count("linha igual à soma das anteriores") == 2, reasons
+
+        # lista de rótulos soltos em sequência é uma coluna, não seções
+        from app.engine.reader import Sheet
+        rows = [["NOME", "TIPO", "VALOR", "STATUS"], ["A", "X", 1.0, "OK"], ["B", "Y", 2.0, "OK"], ["C", "X", 3.0, "OK"]]
+        rows += [["ESCOLA 12 SALAS"], ["ESCOLA 04 SALAS"], ["ESCOLA 06 SALAS"], ["ESCOLA 08 SALAS"], ["ESCOLA 10 SALAS"]]
+        tl, _ = normalize([Sheet("Lista", [r + [None] * (4 - len(r)) for r in rows])], "l.xlsx")
+        assert "Seção" not in [c.name for c in tl[0].columns] and tl[0].n_rows == 8, ([c.name for c in tl[0].columns], tl[0].n_rows)
+
+        # conferência dos totais declarados: filtrado, divergente e com valor em texto
+        x = os.path.join(tmp, "totais.xlsx")
+        _totais_xlsx(x)
+        sheets, _ = read_file(x)
+        tables, _ = normalize(sheets, "totais.xlsx")
+        tb = {t.sheet: t for t in tables}
+        chk = [r["checks"][0] for r in tb["EMPENHO"].lineage["removed_rows"]]
+        assert [c["status"] for c in chk] == ["ok", "ok", "ok"] and chk[0]["filter"] == "FONTE = FUNDEB", chk
+        assert tb["EMPENHO"].n_rows == 3
+        div = tb["REAJUSTES"].lineage["removed_rows"][0]["checks"][0]
+        assert div["status"] == "diverge" and abs(div["computed"] - 6 * 642107.52) < 0.01, div
+        txt = tb["INAUGURADAS"].lineage["removed_rows"][0]["checks"][0]
+        assert txt["status"] == "texto" and txt["as_text"][0]["row"] == 4 and txt["computed"] == 10000.0, txt
+        did = pipeline.process(x, "totais.xlsx", only={(0, "REAJUSTES")})
+        try:
+            titulos = [i["title"] for i in pipeline.load(did, "quality")["items"]]
+            assert any(s.startswith("Total declarado diverge da soma: VALOR") for s in titulos), titulos
         finally:
             pipeline.delete_dataset(did)
     finally:
