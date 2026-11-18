@@ -19,6 +19,11 @@ class Sheet:
     merges: list[tuple[int, int, int, int]] = field(default_factory=list)  # r0,c0,r1,c1 (inclusivo)
     col_formats: dict[int, str] = field(default_factory=dict)   # coluna -> "currency" | "percent" (formato do Excel)
     recalc: dict[tuple[int, int], str] = field(default_factory=dict)  # (r, c) -> fórmula sem valor salvo; "" = recalculada
+    hidden_rows: set[int] = field(default_factory=set)          # 0-based; só .xlsx/.xlsm
+    hidden_cols: set[int] = field(default_factory=set)
+    # (r, c) -> (linha inicial, linha final, só visíveis): a célula é =SOMA(X5:X9) / =SUBTOTAL(9|109; X5:X9) da coluna
+    sum_ranges: dict[tuple[int, int], tuple[int, int, bool]] = field(default_factory=dict)
+    merge_moves: list = field(default_factory=list)   # (linha, col ini, col fim, col escolhida): mescla em linha de dados
 
 
 @dataclass
@@ -145,6 +150,34 @@ _LOOKUP = re.compile(
     re.I,
 )
 _RANGE_REF = re.compile(r"^=?(?:'([^']+)'|([A-Za-z0-9_À-ſ\.]+))!\$?([A-Z]{1,3})\$?\d*", re.I)
+_SUM_RE = re.compile(
+    r"^=\s*(?:(?:SUM|SOMA)\(|SUBTOTAL\(\s*(9|109)\s*[,;])\s*\$?([A-Z]{1,3})\$?(\d+)\s*:\s*\$?([A-Z]{1,3})\$?(\d+)\s*\)\s*$", re.I)
+
+
+def sum_range(formula: str, col: int):
+    """=SOMA(G14:G19) ou =SUBTOTAL(109;G5:G114) na própria coluna -> (linha ini, linha fim, só visíveis), 0-based.
+    Qualquer outra coisa (outra coluna, conta junto, /2) -> None: só vale o que não deixa dúvida."""
+    m = _SUM_RE.match(formula or "")
+    if not m or letter_to_col(m.group(2)) != col or letter_to_col(m.group(4)) != col:
+        return None
+    a, b = int(m.group(3)) - 1, int(m.group(5)) - 1
+    return (min(a, b), max(a, b), m.group(1) == "109")
+
+
+def _hidden(ws) -> tuple[set[int], set[int]]:
+    """Linhas e colunas ocultas (0-based). Modo somente leitura não traz essa informação: devolve vazio."""
+    rows, cols = set(), set()
+    for k, d in (getattr(ws, "row_dimensions", None) or {}).items():
+        if getattr(d, "hidden", False) and isinstance(k, int):
+            rows.add(k - 1)
+    for k, d in (getattr(ws, "column_dimensions", None) or {}).items():
+        if getattr(d, "hidden", False):
+            lo, hi = getattr(d, "min", None), getattr(d, "max", None)
+            if lo and hi and hi - lo < 200:
+                cols.update(range(lo - 1, hi))
+            else:
+                cols.add(letter_to_col(k))
+    return rows, cols
 
 
 _REF = re.compile(r"(?<![A-Za-z0-9_.])\$?([A-Z]{1,3})\$?([1-9]\d{0,6})(?::\$?([A-Z]{1,3})\$?([1-9]\d{0,6}))?(?![A-Za-z0-9_(])")
@@ -254,6 +287,8 @@ def read_declared(path: str, sheets: list[Sheet] | None = None) -> list[Declared
             if sheets is not None and sh is None:
                 continue        # aba que o usuário não escolheu
             fmts: dict[int, Counter] = {}
+            if sh is not None:
+                sh.hidden_rows, sh.hidden_cols = _hidden(ws)
             for row in ws.iter_rows():
                 for cell in row:
                     v = cell.value
@@ -267,6 +302,9 @@ def read_declared(path: str, sheets: list[Sheet] | None = None) -> list[Declared
                     scanned += 1
                     if sh is not None:
                         r, c = cell.row - 1, cell.column - 1
+                        sr = sum_range(v, c)
+                        if sr:
+                            sh.sum_ranges[(r, c)] = sr
                         if (sh.rows[r][c] if r < len(sh.rows) and c < len(sh.rows[r]) else None) is None:
                             sh.recalc[(r, c)] = v
                         else:

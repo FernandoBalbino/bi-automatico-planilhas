@@ -18,7 +18,8 @@ def _key_values(t: Table, cid: str):
 
 def detect_grain(t: Table, profiles: dict, sems: dict) -> dict:
     n = t.n_rows
-    cands = [c for c in t.columns if sems[c.id]["role"] in KEY_ROLES]
+    # numeração das linhas (#) é única por construção: não diz o que a linha representa
+    cands = [c for c in t.columns if sems[c.id]["role"] in KEY_ROLES and not sems[c.id].get("row_number")]
     tol = max(0, int(0.005 * n))
     singles = []
     for c in cands:

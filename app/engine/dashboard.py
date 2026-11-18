@@ -26,6 +26,13 @@ STATUS_HINTS = {"status", "situacao", "fase", "etapa", "andamento"}
 NEG_STATES = ["cancelad", "estornad", "estorno", "recusad", "negad", "reprovad", "rejeitad", "devolvid", "reembolsad",
               "chargeback", "expirad", "invalid", "inadimpl", "desist"]
 PEND_STATES = ["pendent", "analise", "aguard", "processand", "processament", "agendad"]
+# status de etapa (obra, projeto, processo): "aguardando terreno/inauguração" é uma fase, não um valor a confirmar
+LIFECYCLE_STATES = ["andamento", "conclu", "execu", "licita", "paralis", "inaugur", "iniciad", "planejad", "projet",
+                    "constru", "entregue", "implant", "obra", "contratad", "homologad"]
+# ... a não ser que o status também fale de dinheiro ("aguardando pagamento", "pago", "estornado"): aí é transação
+PAYMENT_STATES = ["pag", "fatur", "estorn", "reembols", "aprovad", "recusad", "chargeback", "cobran", "compensad",
+                  "liquidad", "quitad", "boleto", "pix", "cartao", "reembolso"]
+SALES_ORDER = {"pedido", "venda", "cupom", "nota_fiscal", "ticket", "compra"}
 REFUND_HINTS = {"devolucao", "reembolso", "estorno", "estornado", "refund", "troca", "chargeback"}
 REFUND_OK = {"estornad", "estorno", "devolvid", "reembolsad", "chargeback"}   # em devoluções, é o valor efetivo
 AUTO_NAME = re.compile(r"^Coluna [A-Z]{1,3}$")   # coluna sem cabeçalho na planilha
@@ -194,7 +201,10 @@ class Catalog:
                 continue
             vals = [r[0] for r in self.p.run(f"SELECT DISTINCT {c['id']} FROM {f} WHERE {c['id']} IS NOT NULL LIMIT 60")]
             words = {v: strip_accents(str(v).lower()).split() for v in vals}
-            excl = sorted(v for v in vals if any(w.startswith(s) for w in words[v] for s in neg + PEND_STATES))
+            lifecycle = any(w.startswith(s) for v in vals for w in words[v] for s in LIFECYCLE_STATES)
+            money = any(w.startswith(s) for v in vals for w in words[v] for s in PAYMENT_STATES)
+            states = neg if lifecycle and not money else neg + PEND_STATES
+            excl = sorted(v for v in vals if any(w.startswith(s) for w in words[v] for s in states))
             if excl and len(excl) < len(vals):
                 return c["id"], excl
         return None
@@ -291,9 +301,16 @@ class Catalog:
                             "den": d["qty"], "col": d["total"], "label": f"{d['label']} (Σ {numc['name']} ÷ Σ {denc['name']})",
                             "short": d["label"], "format": _fmt_kind(numc), "additive": False, "weight": 0.65})
         if (rev or derived) and order_col:
-            out.append({"id": f"{f}:ticket", "fact": f, "kind": "ticket", "den": order_col["id"], "label": "Ticket médio",
+            # "ticket médio" é valor por pedido/venda; por contrato ou protocolo é "valor médio por contrato"
+            otk = set(tokens(order_col["name"]))
+            sales = bool(otk & SALES_ORDER)
+            ent = next((t.replace("_", " ") for t in tokens(order_col["name"]) if t in ORDER_HINTS), None)
+            vname = (rev["name"] if rev else derived.get("short", "Valor"))
+            out.append({"id": f"{f}:ticket", "fact": f, "kind": "ticket", "den": order_col["id"],
+                        "label": "Ticket médio" if sales or not ent else f"{vname} médio por {ent}",
                         "col": rev["id"] if rev else None, "expr": None if rev else derived["expr"],
-                        "format": _fmt_kind(rev) if rev else "currency", "additive": False, "weight": 0.7})
+                        "format": _fmt_kind(rev) if rev else "currency", "additive": False,
+                        "weight": 0.7 if sales or not ent else 0.5})
         if rev and cost:
             out.append({"id": f"{f}:margin", "fact": f, "kind": "margin", "num": rev["id"], "den": cost["id"], "col": rev["id"],
                         "label": "Margem %", "format": "percent", "additive": False, "weight": 0.75})
@@ -352,6 +369,8 @@ class Catalog:
                     continue
                 if c.get("flags", {}).get("numeric_text"):
                     continue    # valores (R$, quantidades) que ficaram como texto nunca viram categoria
+                if c.get("flags", {}).get("mostly_dates") or c.get("flags", {}).get("aux"):
+                    continue    # datas misturadas com texto não são categoria; coluna criada pelo sistema é só filtro
                 if c["id"] in taken_one_to_one:
                     continue
                 for fd in fds:
@@ -365,6 +384,8 @@ class Catalog:
                     w = 1.0     # seções da planilha: o agrupamento que o próprio autor escolheu
                 if (tid, c["id"]) in keys_1 and t.get("synthetic"):
                     w = 1.0
+                if c.get("flags", {}).get("hidden"):
+                    w *= 0.5    # coluna que o autor escondeu na planilha: vale menos como recorte
                 ref = {"table": tid, "col": c["id"]}
                 name = c["name"]
                 if tid != f and set(tokens(name)) <= GENERIC and path:
@@ -647,6 +668,14 @@ def build_dashboard(model: dict, planner: Planner) -> dict:
             rest.append(best)
         else:
             break
+    if len(cat.facts) > 1:
+        # várias tabelas de fatos: o gráfico que não é da principal diz de qual tabela (aba) veio
+        for v in selected + rest:
+            if v.get("type") in ("target", "target_time") or not v.get("fact") or v["fact"] == cat.primary:
+                continue
+            nm = planner.tables[v["fact"]]["name"]
+            if norm_text(nm) not in norm_text(v["title"]):
+                v["title"] = f"{v['title']} · {nm}"
     for i, v in enumerate(([main_visual] if main_visual else []) + selected + rest):
         v["id"] = f"v{i}"
     # ---------- KPIs
