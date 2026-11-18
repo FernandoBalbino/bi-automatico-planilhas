@@ -1,4 +1,4 @@
-# BI Automático (sem IA)
+# Prisma — BI automático a partir de planilhas (sem IA)
 
 Sobe uma planilha e recebe um dashboard estilo Power BI, sem configuração e sem nenhuma IA:
 o motor encontra as tabelas, entende o papel de cada coluna, descobre as relações entre abas
@@ -60,6 +60,23 @@ cabeçalho nomeada pelo formato (nota de empenho, processo, CNPJ…).
   (totais de cada medida, entidades, status, distintos), barras e roscas, medidas lado a lado
   (previsto × executado), tabela agrupada e, por último, os cruzamentos.
 
+## Interface
+
+- **Página inicial** (`#/`) — solte a planilha em qualquer lugar da página. Arquivo com várias abas abre uma
+  janela para escolher quais entram no painel. O "Como funciona" é uma demonstração do próprio sistema em
+  miniatura que acompanha a rolagem (arrastar, escolher abas, leitura, dashboard e filtro).
+- **Exemplo ao vivo** (`#/exemplo`) — dashboard real gerado a partir de `samples/Controle Vendas 2025.xlsx`;
+  é refeito sozinho quando a planilha ou o código do motor mudam e não aparece em "Continue de onde parou".
+- **Dashboard** (`#/d/<id>/relatorio`) — tema claro, textos grandes e cores da marca.
+
+Identidade: símbolo de escada de células (planilha que vira gráfico), 4 cores — tinta `#0F1115`, papel
+`#F2F1EC`, azul `#2E5BFF` e laranja `#FF6A2C` — e as fontes Geist, Geist Mono e Instrument Serif (só em
+palavras de destaque). A paleta dos gráficos usa tons do azul e do laranja, validados para daltonismo.
+
+Todas as bibliotecas do front ficam em `static/vendor/` com versão fixa, então tudo roda **sem internet**:
+ECharts 5.6, three.js 0.187 (blocos 3D do topo), GSAP 3.15 com ScrollTrigger, SplitText e MotionPathPlugin,
+Lenis 1.3.27 (rolagem suave), ícones Lucide 1.66 e as fontes acima (licença OFL).
+
 ## Planilhas de teste
 
 `samples/` tem arquivos propositalmente sujos (gerados por `samples/gerar_exemplos.py`):
@@ -87,5 +104,11 @@ app/engine/grain.py       granularidade, tipo de tabela, dependências funcionai
 app/engine/relationships.py  motor de relações (4 estágios) + validação cruzada + dimensão sintetizada
 app/engine/planner.py     compilador de consultas DuckDB + invariantes
 app/engine/dashboard.py   recomendador de gráficos e render
-static/                   interface (HTML + JS + ECharts local)
+static/index.html         casca da interface
+static/app.js             dashboard, modelo, qualidade, dados e demonstração
+static/landing.js         página inicial, exemplo ao vivo, envio e efeitos de rolagem
+static/walkthrough.js     "Como funciona": o sistema em miniatura, passo a passo
+static/scene3d.js         blocos 3D do topo (three.js)
+static/style.css          identidade visual e todos os estilos
+static/vendor/            bibliotecas e fontes locais
 ```
