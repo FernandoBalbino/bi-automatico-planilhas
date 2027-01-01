@@ -16,10 +16,11 @@ import numpy as np
 
 from .reader import Sheet, col_letter
 from .values import (NULL_TOKENS_STRICT, canon, classify_date, classify_number, date_from, number_from,
-                     parse_period_label)
-from .vocab import MEASURE_ADD, MEASURE_NONADD, MEASURE_SEMI, MONTH_LABELS, norm_text, strip_accents, tokens
+                     parse_period_label, signature)
+from .vocab import ID_HINTS, MEASURE_ADD, MEASURE_NONADD, MEASURE_SEMI, MONTH_LABELS, norm_text, strip_accents, tokens
 
 MEASURE_NAME = MEASURE_ADD | MEASURE_NONADD | MEASURE_SEMI
+HIDDEN_ROW_COL = "Linha oculta na planilha"
 
 
 @dataclass
@@ -70,7 +71,80 @@ TOTAL_COL_RE = re.compile(r"^\s*(total(\s+geral)?|acumulado|soma|m[eé]dia|ytd|c
 
 
 # ------------------------------------------------------------------ grade e blocos
+def _kind(v) -> str | None:
+    """num | date | text (para comparar o tipo de uma célula com o de uma coluna)."""
+    if v is None:
+        return None
+    if isinstance(v, bool):
+        return "text"
+    if isinstance(v, (int, float)):
+        return "num"
+    if isinstance(v, (dt.date, dt.datetime)):
+        return "date"
+    s = str(v).strip()
+    if not s:
+        return None
+    if classify_number(s):
+        return "num"
+    if classify_date(s):
+        return "date"
+    return "text"
+
+
+_STOP = {"DE", "DA", "DO", "DAS", "DOS", "EM", "COM", "PARA", "POR"}
+
+
+def _words(v) -> set[str]:
+    return {w for w in re.findall(r"[A-Z0-9]+", norm_text(str(v))) if len(w) >= 3 and w not in _STOP}
+
+
+def _is_data_value(v) -> bool:
+    """Número ou data numa linha = linha de dados (ano solto, como 2025 num cabeçalho, não conta)."""
+    k = _kind(v)
+    if k == "num":
+        x = _as_num(v)
+        return not (x is not None and float(x).is_integer() and 1990 <= x <= 2100)
+    return k == "date"
+
+
+def _merge_target(grid, v, r0, r1, c0, c1, hidden: set, cache: dict) -> int:
+    """Mescla de várias colunas numa linha de dados (ex.: o município ocupando B:D): o valor pertence a UMA coluna.
+    Escolhe, entre as colunas visíveis da faixa, a que tem valores do mesmo tipo, o mesmo valor em outra linha ou
+    as mesmas palavras e o mesmo formato ("MACEIÓ (TRAPICHE)" combina com a coluna onde há "MACEIÓ (…)")."""
+    cands = [c for c in range(c0, c1 + 1) if c not in hidden] or list(range(c0, c1 + 1))
+    if len(cands) == 1:
+        return cands[0]
+    vk = _kind(v)
+    vn = norm_text(str(v))
+    vw = _words(v) if vk == "text" else set()
+    vs = signature(vn, collapse=True)
+    best, best_s = cands[0], -1.0
+    for c in cands:
+        if c not in cache:
+            col = [row[c] for row in grid if c < len(row) and row[c] is not None][:5000]
+            kinds = [_kind(x) for x in col]
+            texts = [norm_text(str(x)) for x, k in zip(col, kinds) if k == "text"]
+            words = set()
+            for t in texts[:3000]:
+                words |= _words(t)
+            cache[c] = (Counter(kinds), set(texts), words, Counter(signature(t, collapse=True) for t in texts), len(texts))
+        kinds, texts, words, sigs, ntext = cache[c]
+        n = sum(kinds.values())
+        if not n:
+            s = 0.0
+        else:
+            s = kinds[vk] / n
+            if vk == "text":
+                s += 2.0 * (vn in texts) + (1.5 * len(vw & words) / len(vw) if vw else 0.0)
+                s += 0.5 * sigs[vs] / ntext if ntext else 0.0
+        if s > best_s + 1e-9:
+            best, best_s = c, s
+    return best
+
+
 def _apply_merges(sheet: Sheet) -> list[list]:
+    """Desfaz as mesclas propagando o valor para todas as células (cabeçalho em 2 níveis, título, rótulo de seção).
+    Nas linhas de dados, _unspread desfaz a propagação quando ela copiaria o valor para colunas de outro assunto."""
     rows = sheet.rows
     if not sheet.merges:
         return rows
@@ -87,6 +161,42 @@ def _apply_merges(sheet: Sheet) -> list[list]:
                 if grid[r][c] is None:
                     grid[r][c] = v
     return grid
+
+
+def _unspread(sheet: Sheet, rows: list[list], r_start: int, c0: int, lin: dict, ref_rows: list[list] | None = None):
+    """Mescla de várias colunas numa linha de DADOS (abaixo do cabeçalho) que tem outro conteúdo fora da mescla:
+    o valor é de UMA coluna (o município ocupando B:D), não de todas — espalhado, viraria também construtora e
+    status. Fica na coluna da faixa que combina com ele (ver _merge_target); as outras voltam a ficar vazias.
+    Linha que é só a mescla (rótulo de seção) continua propagada. rows: linhas absolutas r_start…, colunas c0…"""
+    if not rows or not sheet.merges:
+        return
+    width = len(rows[0])
+    hidden = set(getattr(sheet, "hidden_cols", ()) or ())
+    todo = []
+    for (mr0, mc0, mr1, mc1) in sheet.merges:      # 1ª passada: tira as cópias (para não contarem como evidência)
+        a, b = max(mc0, c0), min(mc1, c0 + width - 1)
+        if b <= a or mr1 < r_start or mr0 >= r_start + len(rows):
+            continue
+        v = sheet.rows[mr0][mc0] if mr0 < len(sheet.rows) and mc0 < len(sheet.rows[mr0]) else None
+        if v is None:
+            continue
+        for r in range(max(mr0, r_start), min(mr1, r_start + len(rows) - 1) + 1):
+            row = rows[r - r_start]
+            if not any(x is not None for j, x in enumerate(row) if not (a <= c0 + j <= b)):
+                continue        # a linha é só a mescla: rótulo de seção (ou título), fica como está
+            for c in range(a, b + 1):
+                if row[c - c0] == v:
+                    row[c - c0] = None
+            todo.append((row, r, a, b, v, mc0, mc1))
+    if not todo:
+        return
+    # 2ª passada: cada valor vai para a coluna que combina com ele, olhando as demais linhas da tabela
+    grid = [[None] * c0 + list(x) for x in (ref_rows if ref_rows is not None else rows)]
+    cache: dict = {}
+    for row, r, a, b, v, mc0, mc1 in todo:
+        tgt = _merge_target(grid, v, -1, -1, a, b, hidden, cache)
+        row[tgt - c0] = v
+        lin.setdefault("merge_moves", []).append([r + 1, col_letter(mc0), col_letter(mc1), col_letter(tgt)])
 
 
 def _runs(mask: np.ndarray) -> list[tuple[int, int]]:
@@ -259,6 +369,31 @@ def _detect_header(block: list[list]):
 
 
 # ------------------------------------------------------------------ extração por aba
+def _sheet_lineage(sheet: Sheet, lin: dict, r_from: int, r_to: int, c0: int, c1: int):
+    """Informações da aba para as linhas de dados [r_from, r_to) (0-based) da tabela: mescla larga (rótulo de
+    seção), linhas e colunas ocultas, fórmulas SOMA de cada célula e mesclas reposicionadas. Linhas em 1-based."""
+    width = c1 - c0
+    wide = set(lin.get("wide_merge_rows", []))
+    for (mr0, mc0, mr1, mc1) in sheet.merges:
+        span = min(mc1, c1 - 1) - max(mc0, c0) + 1
+        if r_from <= mr0 < r_to and span >= max(2, math.ceil(0.5 * width)):
+            wide.update(range(mr0 + 1, mr1 + 2))          # linhas absolutas, 1-based (como first_data_row)
+    if wide:
+        lin["wide_merge_rows"] = sorted(wide)
+    hid = [r + 1 for r in getattr(sheet, "hidden_rows", ()) if r_from <= r < r_to]
+    if hid:
+        lin["hidden_rows"] = sorted(set(lin.get("hidden_rows", [])) | set(hid))
+    hc = [c for c in getattr(sheet, "hidden_cols", ()) if c0 <= c < c1]
+    if hc:
+        lin["hidden_cols"] = sorted(set(lin.get("hidden_cols", [])) | set(hc))
+    sr = lin.setdefault("sum_ranges", {})
+    for (r, c), (a, b, vis) in getattr(sheet, "sum_ranges", {}).items():
+        if r_from <= r < r_to and c0 <= c < c1:
+            sr[f"{r + 1}:{c}"] = [a + 1, b + 1, vis]
+    if not sr:
+        lin.pop("sum_ranges")
+
+
 def _extract(sheet: Sheet, grid, blk) -> tuple[RawTable | None, list[str], bool]:
     """Retorna (tabela, textos soltos, sem_cabecalho)."""
     r0, r1, c0, c1 = blk
@@ -273,6 +408,8 @@ def _extract(sheet: Sheet, grid, blk) -> tuple[RawTable | None, list[str], bool]
         names = [f"Coluna {col_letter(c0 + j)}" for j in range(c1 - c0)]
         lin = {"sheet": sheet.name, "range": f"{col_letter(c0)}{r0 + 1}:{col_letter(c1 - 1)}{r1}",
                "header_row": None, "preamble": [], "transformations": [], "removed_rows": []}
+        _sheet_lineage(sheet, lin, r0, r1, c0, c1)
+        _unspread(sheet, block, r0, c0, lin)
         return RawTable(sheet.name, r0, c0, r1, c1, [None] * len(names), names, block, list(range(c0, c1)), lin), [], True
     header = block[h]
     names = []
@@ -307,21 +444,94 @@ def _extract(sheet: Sheet, grid, blk) -> tuple[RawTable | None, list[str], bool]
     }
     if upper is not None:
         lin["transformations"].append("Cabeçalho em 2 linhas combinado (níveis unidos com ›)")
-    # mescla horizontal larga no meio dos dados ("ESCOLAS" de A a H): é rótulo de seção, não registro
-    width = c1 - c0
-    wide = set()
-    for (mr0, mc0, mr1, mc1) in sheet.merges:
-        span = min(mc1, c1 - 1) - max(mc0, c0) + 1
-        if mr0 > r0 + h and mr0 < r1 and span >= max(2, math.ceil(0.5 * width)):
-            wide.update(range(mr0 + 1, mr1 + 2))          # linhas absolutas, 1-based (como first_data_row)
-    if wide:
-        lin["wide_merge_rows"] = sorted(wide)
+    _sheet_lineage(sheet, lin, r0 + h + 1, r1, c0, c1)
+    _unspread(sheet, data, r0 + h + 1, c0, lin)
     inside = [(f"{col_letter(c)}{r + 1}", f) for (r, c), f in sorted(sheet.recalc.items()) if r0 + h < r < r1 and c0 <= c < c1]
     if inside:
         failed = [(a, f) for a, f in inside if f]
         lin["formulas"] = {"recalculated": len(inside) - len(failed), "failed": len(failed),
                            "examples": [f"{a}: {f}" for a, f in failed[:5]]}
     return RawTable(sheet.name, r0, c0, r1, c1, list(header), names, data, list(range(c0, c1)), lin), [], False
+
+
+CONT_GAP = 3    # até 3 linhas vazias entre um grupo e outro ainda são a mesma tabela
+
+
+def _is_label_row(row) -> bool:
+    """Linha que é um rótulo só (seção, título, total sem números), repetido se mesclado."""
+    vals = [v for v in row if v is not None]
+    return bool(vals) and all(_kind(v) == "text" for v in vals) and len({norm_text(str(v)) for v in vals}) == 1
+
+
+def _col_kinds(prev: RawTable) -> list[set | None]:
+    """Tipos que cada coluna aceita (os que aparecem em 20%+ dos registros; coluna mista aceita os dois)."""
+    out = []
+    recs = [r for r in prev.rows if not _is_label_row(r)]
+    for j in range(len(prev.names)):
+        cnt = Counter(_kind(r[j]) for r in recs if j < len(r) and r[j] is not None)
+        tot = sum(cnt.values())
+        out.append({k for k, n in cnt.items() if n >= 0.2 * tot} if tot else None)
+    return out
+
+
+def _continuation(sheet: Sheet, grid, prev: RawTable, blk, rt: RawTable | None, headerless: bool) -> list[list] | None:
+    """Linhas vazias separando os grupos de uma mesma tabela (um lote, uma seção): o bloco de baixo não tem
+    cabeçalho, fica dentro das colunas da tabela de cima e traz valores do mesmo tipo em cada coluna. Devolve as
+    linhas do bloco alinhadas às colunas da tabela de cima (pela posição na planilha), ou None."""
+    r0, r1, c0, c1 = blk
+    if r0 < prev.r1:
+        return None
+    # regra antiga (mantida): bloco sem cabeçalho com as mesmas colunas, a qualquer distância
+    same = (headerless and rt is not None and abs(prev.c0 - c0) <= 1 and abs(prev.c1 - c1) <= 1
+            and len(rt.rows[0]) == len(prev.names))
+    if r0 - prev.r1 > CONT_GAP or c0 < prev.c0 or c1 > prev.c1 or prev.lineage.get("header_row") is None:
+        return rt.rows if same else None
+    rows = [_cells(grid, r, prev.c0, prev.c1) for r in range(r0, r1)]
+    moves: dict = {}
+    _unspread(sheet, rows, r0, prev.c0, moves, ref_rows=prev.rows + rows)
+    kinds = _col_kinds(prev)
+    if rt is not None and not headerless:
+        # o bloco achou um "cabeçalho": só é continuação se esse cabeçalho for, na verdade, um registro (os valores
+        # existem nas mesmas colunas da tabela de cima ou são números/datas)
+        hdr = {sc: v for sc, v in zip(rt.src_cols, rt.header_vals) if v is not None}
+        pnames = {norm_text(n) for n in prev.names if n}
+        if not hdr or sum(norm_text(str(v)) in pnames for v in hdr.values()) >= 0.6 * len(hdr):
+            return None     # cabeçalho repetido: é outra tabela com o mesmo layout
+        seen = {}
+        hits = 0
+        for sc, v in hdr.items():
+            j = sc - prev.c0
+            if j not in seen:
+                seen[j] = {norm_text(str(r[j])) for r in prev.rows if j < len(r) and r[j] is not None}
+            hits += (_kind(v) in ("num", "date") or norm_text(str(v)) in seen[j]
+                     or bool(TOTAL_RE.match(str(v))))       # "TOTAL GERAL" nunca é cabeçalho
+        if hits < 0.5 * len(hdr) or rt.lineage.get("preamble"):
+            return None
+    ok = tot = 0
+    for r in rows:
+        if _is_label_row(r):
+            continue        # rótulo de seção/total entre os grupos: não diz nada sobre o tipo das colunas
+        for j, v in enumerate(r):
+            if v is None or kinds[j] is None:
+                continue
+            tot += 1
+            ok += _kind(v) in kinds[j]
+    if any(_is_label_row(r) for r in rows) and tot == 0:
+        tot = ok = 1        # bloco só de rótulos (seção solta entre grupos): segue a tabela
+    if tot == 0 or ok < 0.7 * tot:
+        return rt.rows if same else None
+    if moves.get("merge_moves"):
+        prev.lineage["merge_moves"] = prev.lineage.get("merge_moves", []) + moves["merge_moves"]
+    return rows
+
+
+def _lone_label(grid, blk) -> bool:
+    """Bloco de uma linha só com um rótulo (repetido se mesclado): rótulo de seção solto entre linhas vazias."""
+    r0, r1, c0, c1 = blk
+    if r1 - r0 != 1:
+        return False
+    vals = {norm_text(str(v)) for v in _cells(grid, r0, c0, c1) if v is not None}
+    return len(vals) == 1 and _kind(next(v for v in _cells(grid, r0, c0, c1) if v is not None)) == "text"
 
 
 def _as_num(v):
@@ -363,9 +573,11 @@ def _find_sections(t: RawTable, first: int) -> dict[int, str]:
         return {}
     wide = set(t.lineage.get("wide_merge_rows", []))
     hdr = {norm_text(n) for n in t.names if n}
+    hid = _hidden_j(t)          # coluna oculta (às vezes preenchida até o fim da aba) não decide a estrutura
+    pos = {j: k for k, j in enumerate(j for j in range(width) if j not in hid)}
     cands = {}
     for i, row in enumerate(t.rows):
-        filled = [(j, v) for j, v in enumerate(row) if v is not None]
+        filled = [(j, v) for j, v in enumerate(row) if v is not None and j not in hid]
         if not filled or not all(isinstance(v, str) for _, v in filled):
             continue
         labs = [_label(v) for _, v in filled]
@@ -374,17 +586,19 @@ def _find_sections(t: RawTable, first: int) -> dict[int, str]:
         lab = labs[0]
         if not _section_text(lab) or norm_text(lab) in hdr:
             continue
+        # o mesmo rótulo em colunas vizinhas é a cópia de uma mescla estreita (B:D): vale como uma célula só
+        glued = len(filled) >= 2 and all(pos.get(b) == pos.get(a, -9) + 1 for (a, _), (b, _) in zip(filled, filled[1:]))
         if len(filled) >= 2 and (first + i) in wide:
             cands[i] = (lab, True)
-        elif len(filled) == 1 and filled[0][0] <= 1:
-            cands[i] = (lab, False)
+        elif (len(filled) == 1 or glued) and pos.get(filled[0][0], 99) <= 1:
+            cands[i] = (lab, (first + i) in wide)
     if not cands:
         return {}
-    nonempty = [i for i, row in enumerate(t.rows) if any(v is not None for v in row)]
+    nonempty = [i for i, row in enumerate(t.rows) if any(v is not None for j, v in enumerate(row) if j not in hid)]
     others = [i for i in nonempty if i not in cands]
     if not others:
         return {}
-    fill = sorted(sum(v is not None for v in t.rows[i]) for i in others)
+    fill = sorted(sum(v is not None for j, v in enumerate(t.rows[i]) if j not in hid) for i in others)
     rich = fill[len(fill) // 2] >= max(3, math.ceil(0.5 * width))
     seen = {str(v).strip().casefold() for i in others for v in t.rows[i] if isinstance(v, str)}
     starts = nonempty[0] in cands
@@ -405,6 +619,11 @@ def _find_sections(t: RawTable, first: int) -> dict[int, str]:
                       and (starts or len(cands) >= 2)):
             out[i] = lab
     return out if len(out) <= len(others) else {}
+
+
+def _hidden_j(t: RawTable) -> set[int]:
+    hc = set(t.lineage.get("hidden_cols", []))
+    return {j for j, sc in enumerate(t.src_cols) if sc is not None and sc in hc} if hc else set()
 
 
 def _num_rows(rows: list, j: int) -> list[float]:
@@ -432,7 +651,7 @@ def _total_filter(t: RawTable, label, kept: list):
     return None
 
 
-def _checks(t: RawTable, row: list, kept: list, group: list, section, skip=None) -> list[dict]:
+def _checks(t: RawTable, row: list, kept: list, group: list, section, skip=None, rown=None) -> list[dict]:
     """Confere cada número de uma linha de total com a soma calculada: das linhas que o rótulo filtra ("TOTAL
     FUNDEB"), do grupo acima (desde o último rótulo ou total) e de todas as linhas acima. Quando a diferença é
     exatamente o que está digitado como texto ("R$ 10.280.227,68" em célula de texto), explica: a SOMA do Excel
@@ -443,6 +662,8 @@ def _checks(t: RawTable, row: list, kept: list, group: list, section, skip=None)
     if filt:
         scopes.append((filt[1], "filtro", filt[0]))
     scopes += [([kept[k] for k in group], "grupo", None), (kept, "geral", None)]
+    ranges = t.lineage.get("sum_ranges") or {}
+    hidden = set(t.lineage.get("hidden_rows", []))
     order = ("ok", "aprox", "texto", "diverge")
     for j, v in enumerate(row):
         d = _as_num(v) if v is not None and v != skip else None
@@ -450,10 +671,26 @@ def _checks(t: RawTable, row: list, kept: list, group: list, section, skip=None)
             continue
         name = _colname(t, j)
         best = None
-        for scope_rows, scope, ftxt in scopes:
+        col_scopes = scopes
+        sc = t.src_cols[j] if j < len(t.src_cols) else None
+        fr = ranges.get(f"{rown}:{sc}") if rown is not None and sc is not None else None
+        if fr:
+            # a própria célula diz o que soma (=SOMA(G14:G19)): esse é o grupo, sem adivinhar
+            a, b, vis = fr
+            frows = [(n, r) for n, r in kept if a <= n <= b and not (vis and n in hidden)]
+            fx = f"{'SUBTOTAL(109; ' if vis else 'SOMA('}{col_letter(sc)}{a}:{col_letter(sc)}{b})"
+            col_scopes = [(frows, "fórmula", fx)]
+        for scope_rows, scope, ftxt in col_scopes:
             rows_only = [r for _, r in scope_rows]
             xs = _num_rows(rows_only, j)
             if not xs:
+                if scope_rows and abs(d) <= CENT:     # grupo sem nenhum valor e total 0: confere
+                    cand = {"col": name, "declared": d, "computed": 0.0, "rows": len(scope_rows), "scope": scope,
+                            "status": "ok", "kind": "soma"}
+                    if scope == "fórmula":
+                        cand["formula"] = ftxt
+                    if best is None or order.index("ok") < order.index(best["status"]):
+                        best = cand
                 continue
             s = sum(xs)
             diff = abs(d - s)
@@ -477,7 +714,9 @@ def _checks(t: RawTable, row: list, kept: list, group: list, section, skip=None)
             if status == "texto":
                 cand["as_text"] = [{"row": n, "value": str(x).strip()} for n, x in as_text[:5]]
                 cand["as_text_sum"] = round(sum(_as_num(x) for _, x in as_text), 6)
-            if ftxt:
+            if ftxt and scope == "fórmula":
+                cand["formula"] = ftxt
+            elif ftxt:
                 cand["filter"] = ftxt
             if scope == "grupo" and len(scope_rows) == len(kept):
                 cand["scope"] = "geral"
@@ -503,10 +742,24 @@ def _clean_rows(t: RawTable):
     pre = t.lineage.get("preamble", [])
     lead = pre[-1] if sections and len(pre) >= 2 and len(pre[-1]) <= 60 and ":" not in pre[-1] and _section_text(pre[-1]) else None
     section, group, sec_of = lead, [], []
+    hid = _hidden_j(t)
+    fills = sorted(n for n in (sum(1 for j, v in enumerate(row) if v is not None and j not in hid)
+                               for i, row in enumerate(t.rows) if i not in sections) if n)
+    rich_rows = bool(fills) and fills[len(fills) // 2] >= 3     # registro típico tem 3+ células preenchidas
+    closed, n_totals = None, 0
     for i, row in enumerate(t.rows):
         if all(v is None for v in row):
             continue
         rown = first + i
+        if closed is not None:
+            # o total geral fecha a tabela: o que vem abaixo é rascunho/conta, não registro
+            removed.append({"row": rown, "reason": "abaixo do total geral (fora da tabela)",
+                            "preview": " | ".join(str(v) for v in row if v is not None)[:120]})
+            continue
+        if hid and all(v is None for j, v in enumerate(row) if j not in hid):
+            removed.append({"row": rown, "reason": "valor só em coluna oculta da planilha",
+                            "preview": " | ".join(str(v) for v in row if v is not None)[:120]})
+            continue
         if i in sections:
             section, group = sections[i], []
             removed.append({"row": rown, "reason": "rótulo de seção", "preview": section})
@@ -521,16 +774,34 @@ def _clean_rows(t: RawTable):
         sub = lab is not None and not any(isinstance(v, str) for v in rest) and len(rest) <= max(1, len(row) // 2)
         if sub or any(TOTAL_RE.match(s) for s in txt[:3]):
             e = {"row": rown, "reason": "linha de total/subtotal", "preview": " | ".join(str(v) for v in row if v is not None)[:120]}
-            chk = _checks(t, row, kept, group, section, skip=lab)
+            chk = _checks(t, row, kept, group, section, skip=lab, rown=rown)
             if chk:
                 e["checks"] = chk
             removed.append(e)
             group = []
+            ltxt = lab or next((s for s in txt[:3] if TOTAL_RE.match(s)), "")
+            explicit = bool(re.fullmatch(r"\s*total\s+geral\s*[:.]?\s*", ltxt, re.I))
+            bare = bool(re.fullmatch(r"\s*(total|totais)\s*[:.]?\s*", ltxt, re.I))
+            if kept and (explicit or (bare and n_totals >= 1 and chk and all(
+                    c["status"] in ("ok", "aprox") and (c["scope"] == "geral" or (c["scope"] == "fórmula" and c["rows"] == len(kept)))
+                    for c in chk))):
+                closed = rown
+            n_totals += 1
             continue
-        if texty and kept and not any(_label(v) for v in row) and all(_as_num(v) is not None for v in row if v is not None):
+        vrow = [None if j in hid else v for j, v in enumerate(row)] if hid else row   # o que aparece na planilha
+        vis = [v for v in vrow if v is not None]
+        if texty and kept and len(vis) == 1 and _as_num(vis[0]) is not None and rich_rows:
+            # um número sozinho, sem nenhum rótulo, numa tabela em que os registros têm identificação: é uma conta
+            # solta (rascunho, conferência) e não um registro; somado, inflaria o total
+            if not (_checks(t, row, kept, group, section, rown=rown) or [{"status": "diverge"}])[0]["status"] in ("ok", "aprox"):
+                removed.append({"row": rown, "reason": "número solto sem identificação (conta fora da tabela)",
+                                "preview": " | ".join(str(v) for v in vis)[:120]})
+                continue
+        if texty and kept and not any(_label(v) for v in vrow) and all(_as_num(v) is not None for v in vrow if v is not None):
             # subtotal sem rótulo: só números, cada um igual à soma do grupo acima (ou de tudo acima)
-            chk = _checks(t, row, kept, group, section)
-            if chk and all(c["status"] != "diverge" for c in chk) and any(c["kind"] == "soma" for c in chk):
+            chk = _checks(t, row, kept, group, section, rown=rown)
+            if chk and all(c["status"] != "diverge" for c in chk) and any(
+                    c["kind"] == "soma" and abs(c["computed"]) > CENT for c in chk):
                 geral = all(c["scope"] == "geral" for c in chk)
                 removed.append({"row": rown, "reason": "linha igual à soma das anteriores" if geral else "subtotal sem rótulo (soma do grupo acima)",
                                 "preview": " | ".join(str(v) for v in row if v is not None)[:120], "checks": chk})
@@ -539,6 +810,21 @@ def _clean_rows(t: RawTable):
         kept.append((rown, row))
         sec_of.append(section)
         group.append(len(kept) - 1)
+    # fim da tabela com o mesmo valor sozinho, repetido linha após linha (fórmula ou valor arrastado até o fim da aba):
+    # não são registros
+    run = []
+    for k in range(len(kept) - 1, -1, -1):
+        vis = [(j, v) for j, v in enumerate(kept[k][1]) if v is not None and j not in hid]
+        if len(vis) != 1 or (run and (vis[0][0] != run[0][1] or norm_text(str(vis[0][1])) != run[0][2])):
+            break
+        run.append((k, vis[0][0], norm_text(str(vis[0][1]))))
+    if len(run) >= 3 and len(run) < len(kept):
+        for k, _, _ in run:
+            rown, row = kept[k]
+            removed.append({"row": rown, "reason": "mesmo valor sozinho repetido no fim da tabela (preenchimento residual)",
+                            "preview": " | ".join(str(v) for v in row if v is not None)[:120]})
+            del kept[k]
+            del sec_of[k]
     # última linha igual à soma das anteriores (sem texto)
     if len(kept) >= 3:
         rown, last = kept[-1]
@@ -552,7 +838,7 @@ def _clean_rows(t: RawTable):
                     ok += 1
             if nums_idx and ok == len(nums_idx):
                 e = {"row": rown, "reason": "linha igual à soma das anteriores", "preview": " | ".join(str(v) for v in last if v is not None)[:120]}
-                chk = _checks(t, last, kept[:-1], [], None)
+                chk = _checks(t, last, kept[:-1], [], None, rown=rown)
                 if chk:
                     e["checks"] = chk
                 removed.append(e)
@@ -571,6 +857,16 @@ def _clean_rows(t: RawTable):
             t.src_cols.append(None)
         else:
             t.lineage["transformations"].append(f"Rótulo de seção \"{labels[0]}\" acima dos registros removido (vale para todos)")
+    # registros em linhas ocultas: entram nos números (a planilha só os escondeu), marcados para poder filtrar
+    hidden_rows = set(t.lineage.get("hidden_rows", []))
+    n_hidden = sum(1 for n, _ in kept if n in hidden_rows)
+    if n_hidden and n_hidden < len(kept):
+        for n, r in kept:
+            r.append("Sim" if n in hidden_rows else "Não")
+        t.names.append(HIDDEN_ROW_COL)
+        t.header_vals.append(HIDDEN_ROW_COL)
+        t.src_cols.append(None)
+        t.lineage["hidden_records"] = {"count": n_hidden, "rows": [n for n, _ in kept if n in hidden_rows][:20]}
     t.rows = [r for _, r in kept]
     t.lineage["row_numbers"] = [n for n, _ in kept]
     # colunas totalmente vazias (sem nome e sem dado)
@@ -658,6 +954,50 @@ def _maybe_unpivot(t: RawTable, file_name: str):
 
 
 # ------------------------------------------------------------------ tipagem
+_CODE_TEXT = re.compile(r"^\D{0,10}\d{1,5}\s*/\s*(\d{2}|\d{4})$")
+CODE_NAMES = ID_HINTS | {"processo", "numero", "termo", "convenio", "edital", "pregao", "licitacao", "ata", "empenho",
+                         "oficio", "portaria", "decreto", "lei", "resolucao", "nota"}
+
+
+def _date_of(v):
+    """Data guardada pela planilha: datetime/date ou número de série do Excel (1990–2050)."""
+    if isinstance(v, dt.datetime):
+        return v
+    if isinstance(v, dt.date):
+        return dt.datetime(v.year, v.month, v.day)
+    if isinstance(v, (int, float)) and not isinstance(v, bool) and float(v).is_integer() and 32874 <= v <= 54789:
+        return dt.datetime(1899, 12, 30) + dt.timedelta(days=int(v))
+    return None
+
+
+TIME_NAMES = {"data", "dt", "mes", "ano", "periodo", "competencia", "vencimento", "emissao", "prazo", "inicio", "fim"}
+
+
+def _code_column(name: str, vals: list) -> bool:
+    """Coluna de código (Nº do contrato, processo) com códigos no formato 14/2025: o formato parece mês/ano, mas não
+    é data. Nome com data/mês/competência continua podendo ser data."""
+    tk = set(tokens(name))
+    if not tk & CODE_NAMES or tk & TIME_NAMES:
+        return False
+    return sum(1 for v in vals if isinstance(v, str) and _CODE_TEXT.match(v.strip())) >= 2
+
+
+def _codes_from_dates(name: str, vals: list) -> int:
+    """'06/2024' digitado numa coluna de número de contrato vira data no Excel/Sheets (1º/06/2024). Se a coluna é de
+    código e já tem códigos no formato 14/2025, a data no dia 1 volta a ser o código '06/2024'. Altera vals."""
+    if not _code_column(name, vals):
+        return 0
+    n = 0
+    for i, v in enumerate(vals):
+        if isinstance(v, str):
+            continue
+        d = _date_of(v)
+        if d is not None and d.day == 1 and not (d.hour or d.minute):
+            vals[i] = f"{d.month:02d}/{d.year}"
+            n += 1
+    return n
+
+
 def type_column(cid: str, name: str, raw: list, src_col=None, grain_hint=None) -> Column:
     disguised = Counter()
     vals = []
@@ -671,8 +1011,12 @@ def type_column(cid: str, name: str, raw: list, src_col=None, grain_hint=None) -
             vals.append(s)
         else:
             vals.append(v)
+    codes = _codes_from_dates(name, vals)
+    code_col = codes > 0 or _code_column(name, vals)
     nonnull = [v for v in vals if v is not None]
     flags: dict = {}
+    if codes:
+        flags["dates_as_codes"] = codes
     if disguised:
         flags["disguised_nulls"] = dict(disguised)
     if not nonnull:
@@ -743,6 +1087,8 @@ def type_column(cid: str, name: str, raw: list, src_col=None, grain_hint=None) -
         total = nums_n
         num_share = 1.0
 
+    if code_col:    # coluna de código: "14/2025" (ou o "06/2024" recuperado) não é data nem número
+        date_share = num_share = 0.0
     if date_share >= 0.9 and k["sdate"] + k["date"] > 0:
         day_first = True
         a_gt = b_gt = False
@@ -832,6 +1178,10 @@ def type_column(cid: str, name: str, raw: list, src_col=None, grain_hint=None) -
     if not code_like and nums_n >= 2 and ((measure_name and num_share >= 0.3) or (num_share >= 0.5 and amountish >= 0.5 * nums_n)):
         flags["numeric_text"] = round(num_share, 2)
         flags["numeric_examples"] = [s for s, _ in texts.most_common(3)]
+    if date_share >= 0.5 and texts:
+        # metade ou mais são datas, o resto é texto ("1ª QUINZENA DE SETEMBRO"): não é categoria nem dá para datar
+        flags["mostly_dates"] = round(date_share, 2)
+        flags["date_examples"] = [s for s, _ in texts.most_common(3)]
     out = []
     for v in vals:
         if v is None:
@@ -933,6 +1283,22 @@ def _duplicates(cols: list[Column], rt: RawTable):
         rt.lineage["duplicates"] = {"count": sum(len(g) - 1 for g in groups), "examples": [g[:4] for g in groups[:5]]}
 
 
+def _percent_domain(col: Column):
+    """Coluna de percentual (formato % ou nome com %) com quase tudo entre −100% e 150% e alguns valores fora
+    (297.864,97 digitado no lugar do %): os de fora viram vazio e são reportados, em vez de distorcer a média."""
+    if col.dtype != "float":
+        return
+    if not (col.flags.get("percent") or "%" in col.name or "percentual" in tokens(col.name)):
+        return
+    xs = [x for x in col.values if x is not None]
+    ok = [x for x in xs if -1.0 <= x <= 1.5]
+    if not xs or len(ok) == len(xs) or len(ok) < 0.8 * len(xs):
+        return
+    bad = [x for x in xs if not (-1.0 <= x <= 1.5)]
+    col.values = [x if x is None or -1.0 <= x <= 1.5 else None for x in col.values]
+    col.flags["out_of_range"] = {"count": len(bad), "examples": [round(b, 2) for b in bad[:3]]}
+
+
 # ------------------------------------------------------------------ orquestração
 def _sheet_period(name: str):
     p = parse_period_label(name)
@@ -953,21 +1319,33 @@ def normalize(sheets: list[Sheet], file_name: str) -> tuple[list[Table], dict]:
         grid = _apply_merges(sh)
         blocks = join_header_blocks(grid, find_blocks(grid))
         sheet_tables, loose = [], []
-        for blk in blocks:
+        for blk in sorted(blocks, key=lambda b: (b[0], b[2])):     # ordem de leitura: de cima para baixo, da esquerda
+            if sheet_tables:
+                p = sheet_tables[-1]
+                if p.r0 <= blk[0] and blk[1] <= p.r1 and p.c0 <= blk[2] and blk[3] <= p.c1:
+                    continue    # pedaço já lido junto com a continuação (coluna preenchida só em algumas linhas)
             rt, texts, headerless = _extract(sh, grid, blk)
+            prev = sheet_tables[-1] if sheet_tables else None
+            rows = None
+            if prev is not None:
+                if rt is None and _lone_label(grid, blk):
+                    r0, r1, c0, c1 = blk
+                    if prev.r1 <= r0 <= prev.r1 + CONT_GAP and prev.c0 <= c0 and c1 <= prev.c1:
+                        rows = [_cells(grid, r0, prev.c0, prev.c1)]
+                elif rt is not None:
+                    rows = _continuation(sh, grid, prev, blk, rt, headerless)
+            if rows is not None:
+                r0, r1 = blk[0], blk[1]
+                prev.rows.extend([[None] * len(prev.names) for _ in range(r0 - prev.r1)])  # linhas vazias (removidas depois)
+                prev.rows.extend(rows)
+                prev.r1 = r1
+                prev.lineage["range"] = f"{col_letter(prev.c0)}{prev.r0 + 1}:{col_letter(prev.c1 - 1)}{prev.r1}"
+                prev.lineage.setdefault("continued_at", []).append(r0 + 1)
+                _sheet_lineage(sh, prev.lineage, r0, r1, prev.c0, prev.c1)
+                continue
             if rt is None:
                 loose.extend(texts)
                 continue
-            if headerless and sheet_tables:
-                prev = sheet_tables[-1]
-                if abs(prev.c0 - rt.c0) <= 1 and abs(prev.c1 - rt.c1) <= 1 and len(rt.rows[0]) == len(prev.names):
-                    gap_first = rt.r0 + 1
-                    prev.rows.extend([[None] * len(prev.names)] * (rt.r0 - prev.r1))  # linhas vazias (removidas depois)
-                    prev.rows.extend(rt.rows)
-                    prev.r1 = rt.r1
-                    prev.lineage["range"] = f"{col_letter(prev.c0)}{prev.r0 + 1}:{col_letter(prev.c1 - 1)}{prev.r1}"
-                    prev.lineage["transformations"].append(f"Linha(s) vazia(s) no meio da tabela ignorada(s) (dados continuam na linha {gap_first})")
-                    continue
             if headerless:
                 rt.lineage["transformations"].append("Sem cabeçalho reconhecível: colunas nomeadas pela letra")
             if loose:
@@ -976,6 +1354,13 @@ def normalize(sheets: list[Sheet], file_name: str) -> tuple[list[Table], dict]:
             sheet_tables.append(rt)
         if loose:
             notes["discarded_blocks"].append({"sheet": sh.name, "texts": loose[:10]})
+        for rt in sheet_tables:
+            at = rt.lineage.pop("continued_at", None)
+            if at:
+                more = f" (e mais {len(at) - 6})" if len(at) > 6 else ""
+                rt.lineage["transformations"].append(
+                    f"Linha(s) vazia(s) no meio da tabela ignorada(s): {len(at)} trecho(s) abaixo do cabeçalho lidos como a "
+                    f"mesma tabela (dados continuam na(s) linha(s) {', '.join(map(str, at[:6]))}{more})")
         for rt in sheet_tables:
             _clean_rows(rt)
         sheet_tables = [t for t in sheet_tables if t.rows]
@@ -987,8 +1372,18 @@ def normalize(sheets: list[Sheet], file_name: str) -> tuple[list[Table], dict]:
     # abas com o mesmo layout -> empilhar
     groups: dict[tuple, list[RawTable]] = {}
     for rt in raws:
-        key = tuple(norm_text(n) for n in rt.names)
+        # a coluna "Linha oculta na planilha" é criada pelo sistema: não muda o layout da aba
+        key = tuple(norm_text(n) for n in rt.names if n != HIDDEN_ROW_COL)
         groups.setdefault(key, []).append(rt)
+    for members in groups.values():
+        if len(members) >= 2 and any(HIDDEN_ROW_COL in m.names for m in members):
+            for m in members:
+                if HIDDEN_ROW_COL not in m.names:
+                    for r in m.rows:
+                        r.append("Não")
+                    m.names.append(HIDDEN_ROW_COL)
+                    m.header_vals.append(HIDDEN_ROW_COL)
+                    m.src_cols.append(None)
     final: list[RawTable] = []
     used = set()
     for key, members in groups.items():
@@ -1053,6 +1448,11 @@ def normalize(sheets: list[Sheet], file_name: str) -> tuple[list[Table], dict]:
             fmt = formats.get(rt.sheet, {}).get(rt.src_cols[j])
             if fmt and col.dtype in ("int", "float"):
                 col.flags[fmt] = True     # formato da célula no Excel: R$ ou %
+            if rt.src_cols[j] is not None and rt.src_cols[j] in set(rt.lineage.get("hidden_cols", [])):
+                col.flags["hidden"] = True
+            if n == HIDDEN_ROW_COL and rt.src_cols[j] is None:
+                col.flags["aux"] = True    # coluna criada pelo sistema: filtro, não análise
+            _percent_domain(col)
             cols.append(col)
         empty = [c.name for c in cols if all(v is None for v in c.values)]
         cols = [c for c in cols if not all(v is None for v in c.values)]

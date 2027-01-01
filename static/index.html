@@ -1,31 +1,61 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-view="landing">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>BI Automático</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='16' width='6' height='13' rx='1.5' fill='%23118DFF'/%3E%3Crect x='13' y='9' width='6' height='20' rx='1.5' fill='%23118DFF'/%3E%3Crect x='23' y='3' width='6' height='26' rx='1.5' fill='%23E66C37'/%3E%3C/svg%3E">
+  <title>Prisma · sua planilha vira dashboard</title>
+  <meta name="description" content="Solte uma planilha e receba um dashboard pronto, no estilo Power BI. Sem IA, sem configurar, rodando no seu computador.">
+  <meta name="theme-color" content="#F2F1EC">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-2 -2 36 36'%3E%3Crect x='0' y='24' width='8' height='8' rx='1.6' fill='%230F1115'/%3E%3Crect x='12' y='12' width='8' height='8' rx='1.6' fill='%230F1115'/%3E%3Crect x='12' y='24' width='8' height='8' rx='1.6' fill='%230F1115'/%3E%3Crect x='24' y='0' width='8' height='8' rx='1.6' fill='%232E5BFF'/%3E%3Crect x='24' y='12' width='8' height='8' rx='1.6' fill='%230F1115'/%3E%3Crect x='24' y='24' width='8' height='8' rx='1.6' fill='%230F1115'/%3E%3C/svg%3E">
+  <link rel="preload" href="/static/vendor/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/static/vendor/fonts/geist-mono.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-  <header class="topbar">
-    <a class="brand" href="#/">
-      <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><rect x="3" y="16" width="6" height="13" rx="1.5" fill="#118DFF"/><rect x="13" y="9" width="6" height="20" rx="1.5" fill="#118DFF"/><rect x="23" y="3" width="6" height="26" rx="1.5" fill="#E66C37"/></svg>
-      <span>BI Automático</span>
+  <a class="skip" href="#app">Pular para o conteúdo</a>
+  <header class="topbar" id="topbar">
+    <a class="brand" href="#/" aria-label="Prisma, página inicial">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect x="0" y="24" width="8" height="8" rx="1.6"/><rect x="12" y="12" width="8" height="8" rx="1.6"/><rect x="12" y="24" width="8" height="8" rx="1.6"/><rect class="lg-a" x="24" y="0" width="8" height="8" rx="1.6"/><rect x="24" y="12" width="8" height="8" rx="1.6"/><rect x="24" y="24" width="8" height="8" rx="1.6"/></svg>
+      <span>prisma</span>
     </a>
+    <nav class="site-nav" id="siteNav" aria-label="Seções">
+      <button type="button" data-goto="como">Como funciona</button>
+      <button type="button" data-goto="recursos">Recursos</button>
+      <a href="#/exemplo">Exemplo ao vivo</a>
+    </nav>
     <span class="filename" id="filename"></span>
-    <nav class="tabs" id="tabs" hidden>
+    <nav class="tabs" id="tabs" hidden aria-label="Telas do painel">
       <a data-tab="relatorio">Relatório</a>
       <a data-tab="modelo">Modelo</a>
       <a data-tab="qualidade">Qualidade</a>
       <a data-tab="dados">Dados</a>
       <a data-tab="demonstracao">Demonstração</a>
     </nav>
-    <a class="btn btn-ghost new-btn" href="#/" id="newBtn" hidden>+ Nova planilha</a>
+    <div class="top-actions">
+      <a class="btn btn-outline" id="exampleBtn" href="#/exemplo">Ver exemplo</a>
+      <button class="btn btn-blue" type="button" id="newBtn">Soltar planilha</button>
+    </div>
   </header>
-  <main id="app"></main>
+  <main id="app" tabindex="-1"></main>
+  <div class="drop-overlay" id="dropOverlay" aria-hidden="true">
+    <div class="drop-overlay-box">
+      <div class="drop-overlay-icon"></div>
+      <strong>Pode soltar</strong>
+      <span>O Prisma monta o dashboard em segundos</span>
+    </div>
+  </div>
+  <input type="file" id="globalFile" multiple accept=".xlsx,.xlsm,.xls,.xlsb,.ods,.csv,.tsv,.txt" hidden>
   <div id="tooltipLayer"></div>
   <script src="/static/vendor/echarts.min.js"></script>
+  <script src="/static/vendor/gsap.min.js"></script>
+  <script src="/static/vendor/ScrollTrigger.min.js"></script>
+  <script src="/static/vendor/SplitText.min.js"></script>
+  <script src="/static/vendor/MotionPathPlugin.min.js"></script>
+  <script src="/static/vendor/lenis.min.js"></script>
+  <script src="/static/vendor/icons.js"></script>
+  <script src="/static/walkthrough.js"></script>
+  <script src="/static/landing.js"></script>
   <script src="/static/app.js"></script>
+  <script type="module" src="/static/scene3d.js"></script>
 </body>
 </html>

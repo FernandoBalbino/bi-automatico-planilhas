@@ -96,7 +96,7 @@ def _convenios_xlsx(path):
     ws = wb.active
     ws.title = "CONVÊNIOS"
     ws["A1"] = "CONVÊNIOS"
-    ws.merge_cells("A1:I1")
+    ws.merge_cells("A1:J1")
     ws.append(["#", "MUNICIPIO", "OBJETO", None, "VALOR TOTAL CONCEDENTE", "VALOR PAGO", "STATUS", "% EXECUÇÃO", "PRAZO"])
     ws.merge_cells("C2:D2")
     for i, (mun, obj, proc, conc, pago, st, pct) in enumerate(CONVENIOS, 1):
@@ -330,6 +330,129 @@ def _totais_xlsx(path):
     wb.save(path)
 
 
+def _grupos_xlsx(path):
+    """Planilha "visual" feita à mão (dados inventados): grupos separados por linha vazia, rótulos de grupo,
+    subtotais com =SOMA do grupo, nome mesclado em linha de dados (B:D e B:F), coluna oculta preenchida até o fim
+    da aba, linha oculta com registro, código de contrato que o Sheets transformou em data, % digitado errado,
+    prazo misturando data e texto, conta solta abaixo da tabela e coluna "#"."""
+    import datetime as dt
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = "OBRAS"
+    ws["A1"] = "RESUMO OBRAS"
+    ws.merge_cells("A1:J1")
+    ws.append(["#", "OBJETO", "MUNICÍPIO", "EMPRESA", "Nº CONTRATO", "STATUS", "VALOR", "% EXECUTADO", "PRAZO", "VALOR MEDIDO"])
+    d = dt.date
+    ws.append([None, None, "PROGRAMA A"])
+    ws.append([None, None, "GRUPO 1"])
+    ws.append([1, None, "ALFA", "EMP X", "10/2025", "EM ANDAMENTO", 100.0, 0.5, d(2026, 3, 1), 50.0])
+    ws.append([2, None, None, None, d(2024, 6, 1), "CONCLUÍDA", 200.0, 1.0, "1ª QUINZENA DE MAIO", 200.0])
+    ws.merge_cells("B6:D6")
+    ws["B6"] = "BETA (CENTRO)"
+    ws.append([3, None, "GAMA", "EMP X", "11/2025", "AGUARDANDO TERRENO", 300.0, 7.5, d(2026, 4, 10), 0.0])
+    ws.append([None, None, "TOTAL GRUPO 1", None, None, None, "=SUM(G5:G7)"])
+    ws.append([])
+    ws.append([None, None, "GRUPO 2"])
+    ws.append([4, None, "DELTA", "EMP Y", "12/2025", "EM ANDAMENTO", 400.0, 0.25, d(2026, 5, 2), 100.0])
+    ws.append([5, None, None, None, None, None, None, 0.9, d(2026, 6, 1), 10.0])
+    ws.merge_cells("B12:F12")
+    ws["B12"] = "EPSILON (NORTE)"
+    ws.append([6, None, "ZETA", "EMP Y", d(2025, 3, 1), "CONCLUÍDA", 500.0, 1.0, "2ª QUINZENA DE JUNHO", 500.0])
+    ws.append([None, None, "TOTAL GRUPO 2", None, None, None, "=SUM(G11:G13)"])
+    ws.append([])
+    ws.append([None, None, "TOTAL GERAL", None, None, None, "=SUM(G5:G7)+SUM(G11:G13)"])
+    for r in range(17, 41):
+        ws.cell(r, 2, "ESCOLA")                 # coluna oculta arrastada até o fim da aba
+    ws["G20"] = 99999                           # conta solta abaixo da tabela
+    ws.column_dimensions["B"].hidden = True
+    ws.row_dimensions[13].hidden = True
+    for r in range(5, 14):
+        ws.cell(r, 8).number_format = "0.00%"
+    # status de pagamento: aqui "aguardando" é valor a confirmar (fica fora do efetivo)
+    w2 = wb.create_sheet("PAGAMENTOS")
+    w2.append(["CLIENTE", "STATUS", "VALOR"])
+    for i, st in enumerate(["Pago", "Pago", "Aguardando pagamento", "Cancelado", "Pago", "Aguardando pagamento"]):
+        w2.append([f"Cliente {i % 3}", st, 100.0 * (i + 1)])
+    # contrato repetido: valor médio por contrato (não "ticket médio", que é de venda)
+    w3 = wb.create_sheet("CONTRATOS")
+    w3.append(["Nº CONTRATO", "MUNICÍPIO", "VALOR"])
+    for i, (ct, mu) in enumerate([("01/2025", "A"), ("01/2025", "B"), ("02/2025", "A"), ("03/2025", "C"), ("03/2025", "B"), ("04/2025", "A")]):
+        w3.append([ct, mu, 10.0 * (i + 1)])
+    wb.save(path)
+
+
+def _checa_grupos(path):
+    sheets, _ = read_file(path, {"OBRAS"})
+    tables, _ = normalize(sheets, "grupos.xlsx")
+    assert len(tables) == 1, [(t.name, t.range) for t in tables]       # os grupos são uma tabela só
+    t = tables[0]
+    col = {c.name: c for c in t.columns}
+    assert col["MUNICÍPIO"].values == ["ALFA", "BETA (CENTRO)", "GAMA", "DELTA", "EPSILON (NORTE)", "ZETA"], col["MUNICÍPIO"].values
+    assert col["EMPRESA"].values == ["EMP X", None, "EMP X", "EMP Y", None, "EMP Y"], col["EMPRESA"].values   # mescla não espalha
+    assert col["STATUS"].values[4] is None, col["STATUS"].values
+    assert col["Nº CONTRATO"].dtype == "text" and col["Nº CONTRATO"].flags.get("dates_as_codes") == 2, col["Nº CONTRATO"].flags
+    assert col["Nº CONTRATO"].values == ["10/2025", "06/2024", "11/2025", "12/2025", None, "03/2025"], col["Nº CONTRATO"].values
+    assert col["% EXECUTADO"].values[2] is None and col["% EXECUTADO"].flags["out_of_range"]["count"] == 1, col["% EXECUTADO"].flags
+    assert col["PRAZO"].flags.get("mostly_dates"), col["PRAZO"].flags
+    assert abs(sum(v for v in col["VALOR"].values if v) - 1500.0) < 1e-9, col["VALOR"].values       # sem a conta solta
+    assert col["Linha oculta na planilha"].values == ["Não"] * 5 + ["Sim"], col["Linha oculta na planilha"].values
+    assert "OBJETO" not in col, col.keys()    # oculta só com o nome mesclado e o valor arrastado: sobra vazia e sai
+    reasons = [r["reason"] for r in t.lineage["removed_rows"]]
+    assert reasons.count("abaixo do total geral (fora da tabela)") >= 20, reasons    # TOTAL GERAL fecha a tabela
+    assert any(r["row"] == 20 for r in t.lineage["removed_rows"]), reasons           # conta solta não é registro
+
+    # sem total geral: número sozinho, sem rótulo, abaixo dos registros = conta solta; linha só em coluna oculta sai
+    from app.engine.reader import Sheet
+    rows = [["CIDADE", "EMPRESA", "STATUS", "VALOR"], ["A", "X", "OK", 10.0], ["B", "Y", "OK", 20.0],
+            ["C", "X", "OK", 30.0], [None, None, None, 5000.0], ["D", "Y", "OK", 40.0]]
+    tl, _ = normalize([Sheet("Solto", rows)], "s.xlsx")
+    assert tl[0].n_rows == 4 and abs(sum(tl[0].col("c3").values) - 100.0) < 1e-9, tl[0].col("c3").values
+    assert [r["reason"] for r in tl[0].lineage["removed_rows"]] == ["número solto sem identificação (conta fora da tabela)"]
+    rows = [["CIDADE", "EMPRESA", "STATUS", "VALOR", "AUX"], ["A", "X", "OK", 10.0, None], ["B", "Y", "OK", 20.0, None],
+            ["C", "X", "OK", 30.0, None], [None, None, None, None, "lixo"], ["D", "Y", "OK", 40.0, None]]
+    sh = Sheet("Oculta", rows)
+    sh.hidden_cols = {4}
+    tl, _ = normalize([sh], "o.xlsx")
+    assert tl[0].n_rows == 4 and [r["reason"] for r in tl[0].lineage["removed_rows"]] == ["valor só em coluna oculta da planilha"]
+    # "TOTAL" depois de subtotais e igual à soma de tudo também fecha a tabela; um "TOTAL" de grupo não
+    rows = [["FONTE", "OBJETO", "VALOR"], ["F1", "a", 1.0], ["F2", "b", 2.0], ["TOTAL F1", None, 1.0], ["TOTAL F2", None, 2.0],
+            ["TOTAL", None, 3.0], [None, None, None], [None, None, 7.0], [None, None, 8.0], ["FALTA", None, 99.0]]
+    tl, _ = normalize([Sheet("Fecha", rows)], "f.xlsx")
+    assert tl[0].n_rows == 2 and "abaixo do total geral (fora da tabela)" in [r["reason"] for r in tl[0].lineage["removed_rows"]], tl[0].lineage["removed_rows"]
+    sub = [c for r in t.lineage["removed_rows"] for c in r.get("checks", []) if r["preview"].startswith("TOTAL GRUPO")]
+    assert [c["status"] for c in sub] == ["ok", "ok"] and all(c.get("formula") for c in sub), sub   # grupo = intervalo da SOMA
+    secs = " | ".join(v or "" for v in col["Seção"].values)
+    assert secs.count("GRUPO 1") == 3 and secs.count("GRUPO 2") == 3, secs
+
+    did = pipeline.process(path, "grupos.xlsx", only={(0, "OBRAS"), (0, "PAGAMENTOS"), (0, "CONTRATOS")})
+    try:
+        m = pipeline.load(did, "model")
+        dash = pipeline.load(did, "dashboard")
+        tb = {x["name"]: x for x in m["tables"]}
+        obras = tb["RESUMO OBRAS"] if "RESUMO OBRAS" in tb else next(x for x in m["tables"] if x["sheet"] == "OBRAS")
+        hashc = next(c for c in obras["columns"] if c["name"] == "#")
+        assert hashc.get("row_number"), hashc                                   # numeração não é chave
+        assert not any((r["from_table"], r["from_col"]) == (obras["id"], hashc["id"])
+                       or (r["to_table"], r["to_col"]) == (obras["id"], hashc["id"]) for r in m["relationships"])
+        mids = list(dash["metrics"])
+        assert obras["id"] in dash["facts"], (obras["type"], dash["facts"])
+        assert not any(k.startswith(obras["id"] + ":") and k.endswith(":eff") for k in mids), mids   # etapa de obra
+        pag = next(x for x in m["tables"] if x["sheet"] == "PAGAMENTOS")
+        assert any(k.startswith(pag["id"] + ":") and k.endswith(":eff") for k in mids), mids         # pagamento
+        con = next(x for x in m["tables"] if x["sheet"] == "CONTRATOS")
+        tk = [v for k, v in dash["metrics"].items() if k.startswith(con["id"] + ":") and v["kind"] == "ticket"]
+        assert next(c for c in con["columns"] if c["name"] == "Nº CONTRATO")["dtype"] == "text"   # 01/2025 é código
+        assert tk and tk[0]["label"] == "VALOR médio por contrato", tk
+        _, planner = pipeline.get_planner(did)
+        for v in dash["visuals"]:                                               # gráfico de outra tabela diz qual é
+            if v.get("fact") and v["fact"] != dash["primary"] and v["type"] not in ("target", "target_time"):
+                assert "·" in v["title"], v["title"]
+        q = [i["title"] for i in pipeline.load(did, "quality")["items"]]
+        assert any("linhas ocultas" in s for s in q) and any("voltaram a ser código" in s for s in q), q
+    finally:
+        pipeline.delete_dataset(did)
+
+
 def _render(path, only):
     did = pipeline.process(path, "varejo.xlsx", only={(0, a) for a in only})
     m = pipeline.load(did, "model")
@@ -557,6 +680,11 @@ def main():
             assert any(s.startswith("Total declarado diverge da soma: VALOR") for s in titulos), titulos
         finally:
             pipeline.delete_dataset(did)
+
+        # planilha "visual": grupos, mesclas em linha de dados, coluna/linha ocultas, códigos virados data…
+        x = os.path.join(tmp, "grupos.xlsx")
+        _grupos_xlsx(x)
+        _checa_grupos(x)
     finally:
         import shutil
         shutil.rmtree(tmp, ignore_errors=True)

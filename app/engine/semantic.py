@@ -40,6 +40,27 @@ def _sem(role, conf, ev, **kw):
     return d
 
 
+_ROWNUM_NAME = re.compile(r"^(#|n|no|n[o.]?\s?de\s?ordem|num|item|itens|ordem|seq|sequencia|linha|contador|cont)$")
+
+
+def _row_number(col: Column, prof: dict) -> bool:
+    """"#", "Nº", "Item", "Ordem" com 1, 2, 3… (às vezes recomeçando a cada grupo): é a numeração das linhas.
+    Sem cabeçalho ("Coluna A"), só quando os valores são exatamente 1, 2, 3… na ordem."""
+    if col.dtype != "int":
+        return False
+    xs = [v for v in col.values if v is not None]
+    if len(xs) < 3 or min(xs) < 0 or max(xs) > len(col.values) + 5:
+        return False
+    raw = strip_accents(col.name).lower().replace("º", "o").replace("°", "o").strip(" .:")
+    raw = re.sub(r"\s+", " ", raw)
+    if re.fullmatch(r"coluna [a-z]{1,3}", raw):
+        return xs == list(range(1, len(xs) + 1))
+    if not _ROWNUM_NAME.match(raw):
+        return False
+    steps = sum(1 for a, b in zip(xs, xs[1:]) if b == a + 1 or b in (0, 1))
+    return steps >= 0.8 * (len(xs) - 1)
+
+
 def classify_column(col: Column, prof: dict, table: Table) -> dict:
     tk = set(tokens(col.name))
     nn = prof["n"] - prof["nulls"]
@@ -57,6 +78,9 @@ def classify_column(col: Column, prof: dict, table: Table) -> dict:
         return _sem("tempo", 0.8, ["Rótulos de período (sem ano) vindos de cabeçalho"], time_grain="label")
     if nn == 0:
         return _sem("atributo", 0.3, ["Coluna sem valores"])
+    if _row_number(col, prof):
+        return _sem("identificador", 0.9, ["Numeração das linhas (#, item, ordem): não é chave, medida nem categoria"],
+                    row_number=True)
 
     strs = [canon(v) for v in col.values if v is not None]
     sem, rate, srole = detect_semantic(strs, is_num)

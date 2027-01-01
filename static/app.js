@@ -1,5 +1,5 @@
 'use strict';
-/* BI Automático — frontend simples (sem framework). Só fala com a API. */
+/* Prisma — frontend sem framework. Só fala com a API. */
 
 // ------------------------------------------------------------------ utilidades
 const $ = (s, el = document) => el.querySelector(s);
@@ -106,13 +106,42 @@ window.addEventListener('hashchange', route);
 document.addEventListener('click', e => {
   document.querySelectorAll('.slicer.open').forEach(s => { if (!s.contains(e.target)) s.classList.remove('open'); });
 });
-route();
 
+let lastPage = null;
 function route() {
+  destroyFx();
+  document.documentElement.classList.remove('leaving');
+  const page = location.hash.replace(/^(#\/d\/[a-f0-9]+).*/, '$1');
+  if (page !== lastPage) { lastPage = page; window.scrollTo(0, 0); }
   const m = location.hash.match(/^#\/d\/([a-f0-9]+)(?:\/(\w+))?/);
   disposeCharts();
-  if (!m) return viewUpload();
+  if (/^#\/exemplo/.test(location.hash)) return viewPreview();
+  if (!m) return viewLanding();
   viewDataset(m[1], m[2] || 'relatorio');
+}
+
+// soltar arquivo em qualquer lugar da página abre a análise
+function initGlobalUi() {
+  const overlay = $('#dropOverlay');
+  overlay.querySelector('.drop-overlay-icon').append(iconEl('cloud-upload'));
+  let depth = 0;
+  const hasFiles = e => [...(e.dataTransfer?.types || [])].includes('Files');
+  window.addEventListener('dragenter', e => { if (!hasFiles(e)) return; e.preventDefault(); depth++; overlay.classList.add('on'); });
+  window.addEventListener('dragover', e => { if (!hasFiles(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; });
+  window.addEventListener('dragleave', e => { if (!hasFiles(e)) return; depth = Math.max(0, depth - 1); if (!depth) overlay.classList.remove('on'); });
+  window.addEventListener('drop', e => {
+    if (!hasFiles(e)) return;
+    e.preventDefault(); depth = 0; overlay.classList.remove('on');
+    startUpload(e.dataTransfer.files);
+  });
+  const input = $('#globalFile');
+  input.addEventListener('change', () => { const f = [...input.files]; input.value = ''; startUpload(f); });
+  $('#newBtn').addEventListener('click', pickFiles);
+  document.querySelectorAll('#siteNav [data-goto]').forEach(b => b.addEventListener('click', () => scrollToEl(document.getElementById(b.dataset.goto), -10)));
+  const bar = $('#topbar');
+  const onScroll = () => bar.classList.toggle('scrolled', window.scrollY > 8);
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
 }
 
 function disposeCharts() {
@@ -121,81 +150,22 @@ function disposeCharts() {
 }
 
 function setHeader(file, tab) {
-  $('#filename').textContent = file || '';
+  const view = document.documentElement.dataset.view;
+  $('#filename').replaceChildren(...(file ? [iconEl('file-spreadsheet'), h('span', {}, file)] : []));
+  $('#filename').title = file || '';
   $('#tabs').hidden = !file;
-  $('#newBtn').hidden = !file;
+  $('#siteNav').hidden = !!file || view === 'preview';
+  $('#exampleBtn').hidden = !!file || view === 'preview';
+  $('#newBtn').replaceChildren(iconEl(file ? 'plus' : 'cloud-upload'), h('span', {}, file ? 'Nova planilha' : 'Soltar planilha'));
   document.querySelectorAll('#tabs a').forEach(a => {
     a.classList.toggle('active', a.dataset.tab === tab);
     a.href = `#/d/${state.id}/${a.dataset.tab}`;
   });
 }
 
-// ------------------------------------------------------------------ upload
-function viewUpload() {
-  state.id = null; state.spec = null;
-  document.documentElement.dataset.view = '';
-  setHeader(null);
-  document.title = 'BI Automático';
-  const input = h('input', { type: 'file', multiple: true, accept: '.xlsx,.xlsm,.xls,.xlsb,.ods,.csv,.tsv,.txt' });
-  const prog = h('div', { class: 'progress' }, h('div', { class: 'spinner' }), h('span', {}, 'Analisando a planilha…'));
-  const err = h('div', { class: 'error-box', role: 'alert' });
-  const picker = h('div', { class: 'sheet-picker-wrap' });
-  const drop = h('label', { class: 'drop', tabindex: 0 },
-    input,
-    h('div', { class: 'big' }, 'Solte a planilha aqui ou clique para escolher'),
-    h('div', { class: 'small' }, 'Pode enviar vários arquivos juntos (ex.: um CSV por aba exportado do Google Sheets) — o sistema relaciona as tabelas entre si.'),
-    h('div', { class: 'formats' }, ['.xlsx', '.xlsm', '.xls', '.ods', '.csv', '.tsv'].map(f => h('span', { class: 'chip' }, f))),
-  );
-  const go = async (files, sheets) => {
-    if (!files.length) return;
-    err.classList.remove('on');
-    picker.replaceChildren();
-    prog.classList.add('on');
-    prog.querySelector('span').textContent = files.length > 1 ? `Analisando ${files.length} arquivos…` : `Analisando ${files[0].name}…`;
-    const fd = new FormData();
-    for (const f of files) fd.append('files', f);
-    if (sheets) fd.append('sheets', JSON.stringify(sheets));
-    try {
-      const r = await api('/api/upload', { method: 'POST', body: fd });
-      if (r.choose) { sheetPicker(picker, r.choose, sel => go(files, sel)); return; }   // várias abas: o usuário escolhe
-      resetFilters();
-      location.hash = `#/d/${r.id}/relatorio`;
-    } catch (e) {
-      err.textContent = e.message;
-      err.classList.add('on');
-    } finally {
-      prog.classList.remove('on');
-    }
-  };
-  input.addEventListener('change', () => go([...input.files]));
-  drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
-  drop.addEventListener('dragleave', () => drop.classList.remove('over'));
-  drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('over'); go([...e.dataTransfer.files]); });
-  drop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.click(); } });
-
-  const recent = h('div', { class: 'recent-list' });
-  app.replaceChildren(h('div', { class: 'upload-wrap' },
-    h('h1', {}, 'Dashboard automático a partir de planilhas'),
-    h('p', { class: 'lead' }, 'Sem configuração e sem IA: o motor lê as abas, entende cada coluna, descobre as relações pelos valores e monta o relatório.'),
-    drop, prog, err, picker,
-    h('div', { class: 'recent' }, h('h2', {}, 'Planilhas enviadas'), recent)));
-  api('/api/datasets').then(list => {
-    if (!list.length) { recent.append(h('div', { class: 'note' }, 'Nenhuma ainda.')); return; }
-    for (const d of list) {
-      const row = h('div', { class: 'recent-item' },
-        h('a', { href: `#/d/${d.id}/relatorio`, onclick: resetFilters }, d.file_name),
-        h('span', { class: 'meta' }, `${d.tables} tabela(s) · ${d.relationships} relação(ões) · ${new Date(d.created).toLocaleString('pt-BR')}`),
-        h('button', { class: 'icon-btn', title: 'Excluir', 'aria-label': 'Excluir', onclick: async () => {
-          if (!confirm(`Excluir "${d.file_name}"?`)) return;
-          await api(`/api/d/${d.id}`, { method: 'DELETE' }); row.remove();
-        } }, '✕'));
-      recent.append(row);
-    }
-  }).catch(() => {});
-}
-
+// ------------------------------------------------------------------ escolha de abas
 // Excel com várias abas (o Google Sheets baixa todas): o usuário escolhe quais viram o dashboard
-function sheetPicker(el, choices, onPick) {
+function sheetPicker(el, choices, onPick, onCancel) {
   const boxes = choices.map(c => {
     const cb = h('input', { type: 'checkbox' });
     cb.checked = c.default;
@@ -215,16 +185,16 @@ function sheetPicker(el, choices, onPick) {
   el.replaceChildren(h('section', { class: 'sheet-picker', 'aria-labelledby': 'pickTitle' },
     h('h2', { id: 'pickTitle' }, `${files.size > 1 ? 'Os arquivos têm' : 'Este arquivo tem'} ${n} abas com dados. Qual vai para o dashboard?`),
     h('p', { class: 'small' }, 'Marque mais de uma só se as abas se completam (ex.: vendas + cadastro de produtos): o motor relaciona as tabelas entre si.'),
-    h('div', { class: 'sheet-list' }, choices.map((c, i) => h('label', { class: 'sheet-opt' }, boxes[i],
+    h('div', { class: 'sheet-list', 'data-lenis-prevent': '' }, choices.map((c, i) => h('label', { class: 'sheet-opt' }, boxes[i],
       h('span', { class: 'sheet-body' },
         h('strong', {}, c.label),
         h('span', { class: 'meta' }, [c.rows != null ? `${nf0.format(c.rows)} linhas · ${c.cols} colunas` : 'arquivo CSV',
           files.size > 1 ? c.file_name : null, c.hidden ? 'aba oculta' : null].filter(Boolean).join(' · ')),
         c.columns.length ? h('span', { class: 'cols' }, c.columns.join(' · ')) : null)))),
     h('div', { class: 'sheet-actions' }, go,
-      h('button', { class: 'btn btn-ghost', type: 'button', onclick: () => el.replaceChildren() }, 'Cancelar'))));
+      h('button', { class: 'btn btn-ghost', type: 'button', onclick: () => (onCancel ? onCancel() : el.replaceChildren()) }, 'Cancelar'))));
   sync();
-  el.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'start' });
+  if (!onCancel) scrollToEl(el, -120);
   go.focus({ preventScroll: true });
 }
 
@@ -235,13 +205,14 @@ function resetFilters() {
   state.detail = { search: '', page: 0 };
   state.dataTab = { table: null, search: '', page: 0 };
   state.showMore = false;
+  state.visColors = new Map();
 }
 
 // ------------------------------------------------------------------ dataset
 async function viewDataset(id, tab) {
   if (state.id !== id) { resetFilters(); state.id = id; state.spec = null; }
   state.tab = tab;
-  document.documentElement.dataset.view = tab === 'demonstracao' ? 'demo' : '';
+  document.documentElement.dataset.view = tab === 'demonstracao' ? 'demo' : 'app';
   try {
     if (!state.spec) state.spec = await api(`/api/d/${id}/spec`);
   } catch (e) {
@@ -249,7 +220,7 @@ async function viewDataset(id, tab) {
     return;
   }
   setHeader(state.spec.file_name, tab);
-  document.title = `${state.spec.file_name} · BI Automático`;
+  document.title = `${state.spec.file_name} · ${BRAND}`;
   if (tab === 'modelo') return viewModel();
   if (tab === 'qualidade') return viewQuality();
   if (tab === 'dados') return viewData();
@@ -258,9 +229,9 @@ async function viewDataset(id, tab) {
 }
 
 // ------------------------------------------------------------------ relatório
-function viewReport() {
+function viewReport(container = app, opts = {}) {
   const sp = state.spec;
-  const bar = h('div', { class: 'filterbar' });
+  const bar = h('div', { class: 'filterbar' }, h('span', { class: 'filterbar-ic', 'aria-hidden': 'true' }, iconEl('funnel')));
   const per = sp.filters.period;
   if (per) {
     const from = h('input', { type: 'date', value: state.period.from, min: per.min, max: per.max, 'aria-label': 'De' });
@@ -292,18 +263,31 @@ function viewReport() {
   bar.append(chips);
 
   const kpis = h('div', { class: 'kpis', id: 'kpis' });
-  const mainWrap = h('div', { id: 'mainVisual', style: 'margin-bottom:12px' });
+  const mainWrap = h('div', { id: 'mainVisual', class: 'main-visual' });
   const grid = h('div', { class: 'grid', id: 'visuals' });
   const moreGrid = h('div', { class: 'grid', id: 'moreVisuals' });
   const moreLabel = () => state.showMore ? 'Ocultar análises extras' : `Mais análises (${sp.n_more})`;
   const moreBtn = sp.n_more ? h('button', { class: 'btn', onclick: e => { state.showMore = !state.showMore; e.currentTarget.textContent = moreLabel(); refreshReport(); } },
     moreLabel()) : null;
   const ignored = h('div', { class: 'note', id: 'ignoredNote' });
+  const annot = (n, t, d) => opts.annotate ? h('div', { class: 'annot' }, h('span', { class: 'annot-n' }, n), h('div', {}, h('strong', {}, t), h('span', {}, d))) : null;
+  const head = opts.annotate ? null : h('div', { class: 'report-head' },
+    h('div', { class: 'report-head-text' },
+      h('p', { class: 'eyebrow' }, 'Dashboard automático'),
+      h('h1', { class: 'report-title' }, sp.primary_name),
+      h('p', { class: 'report-meta' }, [sp.file_name, `${sp.tables.length} tabela(s)`, `${sp.n_visuals} visual(is)`,
+        sp.timings ? `gerado em ${nf1.format(sp.timings.total)} s` : null].filter(Boolean).join(' · '))),
+    h('a', { class: 'btn btn-outline', href: `#/d/${state.id}/qualidade` }, iconEl('list-checks'), 'Como a planilha foi lida'));
 
-  app.replaceChildren(h('div', { id: 'report' },
-    bar, kpis, mainWrap, grid, ignored,
+  container.replaceChildren(h('div', { id: 'report', class: 'report' },
+    head, bar,
+    annot(1, 'KPIs calculados sozinhos', 'Somas, contagens e médias certas para cada coluna, com comparação entre períodos.'),
+    kpis,
+    annot(2, 'Clique para filtrar', 'Clique numa barra ou fatia: todos os gráficos e KPIs se ajustam ao mesmo tempo.'),
+    mainWrap, grid, ignored,
     moreBtn ? h('div', { class: 'section-title' }, moreBtn) : null,
     moreGrid,
+    annot(3, 'Detalhe com busca', 'Procure em todas as colunas e exporte em CSV já com os filtros aplicados.'),
     detailSection()));
   refreshReport();
 }
@@ -373,7 +357,7 @@ async function refreshReport() {
   renderKpis(data.kpis);
   const ign = new Set();
   const all = [data.main, ...data.visuals, ...(data.more || [])].filter(Boolean);
-  all.forEach(v => (v.ignored || []).forEach(x => ign.add(x)));
+  all.forEach(v => { (v.ignored || []).forEach(x => ign.add(x)); if (!v.color) v.color = visualColor(v.id); });
   $('#ignoredNote').textContent = ign.size ? `Alguns gráficos não são afetados por filtros sem relação com eles: ${[...ign].join(', ')}.` : '';
   if (data.main) placeCard($('#mainVisual'), data.main, true);
   syncGrid($('#visuals'), data.visuals);
@@ -381,21 +365,37 @@ async function refreshReport() {
   loadDetail();
 }
 
+const KPI_ICON = { currency: 'chart-column', percent: 'gauge', int: 'list-checks', number: 'calculator' };
+function visualColor(id) {
+  if (!state.visColors) state.visColors = new Map();
+  const pal = palette().slice(0, 8);
+  if (!state.visColors.has(id)) state.visColors.set(id, pal[state.visColors.size % pal.length]);
+  return state.visColors.get(id);
+}
+
 function renderKpis(kpis) {
   const el = $('#kpis');
-  el.replaceChildren(...kpis.map(k => {
-    if (k.error) return h('div', { class: 'kpi' }, h('div', { class: 'label' }, k.label), h('div', { class: 'sub' }, 'Não calculado'));
+  const prev = el._vals || {};
+  el.classList.toggle('first', !el._vals);
+  const vals = {};
+  el.replaceChildren(...kpis.map((k, i) => {
+    const top = h('div', { class: 'kpi-top' }, h('span', { class: 'kpi-ic' }, iconEl(KPI_ICON[k.format] || 'calculator')), h('span', { class: 'label' }, k.label));
+    if (k.error) return h('div', { class: `kpi k${i % 6}`, style: `--i:${i}` }, top, h('div', { class: 'sub' }, 'Não calculado'));
     let sub = null;
     if (k.sub) sub = h('div', { class: 'sub' }, k.sub);
     else if (k.period) {
       const d = k.delta;
-      sub = h('div', { class: 'sub' }, `${k.period}: ${fmt(k.period_value, k.format)} `,
+      sub = h('div', { class: 'sub' },
         d != null ? h('span', { class: 'delta ' + (d >= 0 ? 'up' : 'down') }, `${d >= 0 ? '▲' : '▼'} ${nf1.format(Math.abs(d) * 100)}%`) : null,
-        d != null ? ` vs ${k.prev_label}` : null);
+        h('span', {}, `${k.period}: ${fmt(k.period_value, k.format)}${d != null ? ` vs ${k.prev_label}` : ''}`));
     }
-    return h('div', { class: 'kpi', title: fmtFull(k.value, k.format) },
-      h('div', { class: 'label' }, k.label), h('div', { class: 'value' }, fmt(k.value, k.format)), sub);
+    const num = h('div', { class: 'value' });
+    num._v = prev[k.label] ?? 0;
+    countUp(num, k.value, v => fmt(v, k.format));
+    vals[k.label] = k.value;
+    return h('div', { class: `kpi k${i % 6}`, style: `--i:${i}`, title: fmtFull(k.value, k.format) }, top, num, sub);
   }));
+  el._vals = vals;
 }
 
 function syncGrid(grid, visuals) {
@@ -407,7 +407,7 @@ function syncGrid(grid, visuals) {
 function placeCard(container, v, full) {
   let card = container.querySelector(`[data-id="${v.id}"]`);
   if (!card) {
-    card = h('section', { class: 'card' + (full || v.wide ? ' full' : ''), 'data-id': v.id, 'aria-label': v.title });
+    card = h('section', { class: 'card' + (full || v.wide ? ' full' : ''), 'data-id': v.id, 'aria-label': v.title, style: `--i:${container.children.length}` });
     container.append(card);
   }
   card._v = v;
@@ -456,14 +456,14 @@ function drawCard(card) {
 
 function chartHeight(v) {
   const n = (v.data || []).length;
-  if (v.type === 'bar') return Math.max(220, Math.min(560, n * 26 + 40));
-  if (v.type === 'target') return Math.max(240, Math.min(560, Math.min(n, 15) * 30 + 60));
+  if (v.type === 'bar') return Math.max(240, Math.min(620, n * 32 + 44));
+  if (v.type === 'target') return Math.max(260, Math.min(620, Math.min(n, 15) * 34 + 64));
   if (v.type === 'multibar') return Math.max(260, Math.min(720, n * (v.series.length * 12 + 14) + 60));
   if (v.type === 'heatmap') {
     const ys = new Set((v.data || []).map(d => d.y)).size;
     return Math.max(260, Math.min(520, ys * 34 + 90));
   }
-  return 300;
+  return 320;
 }
 
 function onChartClick(v, p) {
@@ -480,12 +480,14 @@ function onChartClick(v, p) {
 // ------------------------------------------------------------------ opções ECharts (tema Power BI)
 function baseOption() {
   return {
-    textStyle: { fontFamily: '"Segoe UI", system-ui, sans-serif', color: css('--text-2') },
-    animationDuration: 300,
-    grid: { left: 8, right: 24, top: 16, bottom: 8, containLabel: true },
+    textStyle: { fontFamily: '"Geist", "Segoe UI", system-ui, sans-serif', color: css('--text-2'), fontSize: 13 },
+    animationDuration: reduceMotion.matches ? 0 : 750, animationEasing: 'cubicOut',
+    animationDurationUpdate: reduceMotion.matches ? 0 : 450, animationEasingUpdate: 'cubicOut',
+    grid: { left: 8, right: 28, top: 16, bottom: 8, containLabel: true },
     tooltip: {
-      backgroundColor: css('--surface'), borderColor: css('--border'), borderWidth: 1, padding: [8, 10],
-      textStyle: { color: css('--text'), fontSize: 12 }, extraCssText: 'box-shadow:0 4px 14px rgba(0,0,0,.15);border-radius:4px;',
+      backgroundColor: css('--surface'), borderColor: css('--border'), borderWidth: 1, padding: [10, 14],
+      textStyle: { color: css('--text'), fontSize: 13, fontFamily: '"Geist", system-ui, sans-serif' },
+      extraCssText: 'box-shadow:0 12px 32px -12px rgba(15,17,21,.35);border-radius:10px;',
       confine: true,
     },
   };
@@ -493,7 +495,7 @@ function baseOption() {
 const axisCommon = () => ({
   axisLine: { lineStyle: { color: css('--border') } },
   axisTick: { show: false },
-  axisLabel: { color: css('--text-2'), fontSize: 11 },
+  axisLabel: { color: css('--text-2'), fontSize: 12.5, hideOverlap: true },
   splitLine: { lineStyle: { color: css('--grid') } },
 });
 const key = c => `<span style="display:inline-block;width:12px;height:2px;background:${c};vertical-align:middle;margin-right:6px"></span>`;
@@ -518,13 +520,13 @@ function buildOption(v) {
     const ys = data.map(d => d.v);
     let maxI = 0; ys.forEach((y, i) => { if ((y ?? -Infinity) > (ys[maxI] ?? -Infinity)) maxI = i; });
     const labelled = new Set([maxI, ys.length - 1]);
-    o.grid.top = 28;
+    o.grid.top = 28; o.grid.right = 52;
     o.xAxis = { type: 'category', data: data.map(d => d.x), boundaryGap: false, ...axisCommon(), splitLine: { show: false } };
     o.yAxis = { type: 'value', ...axisCommon(), axisLine: { show: false }, axisLabel: { ...axisCommon().axisLabel, formatter: x => fmt(x, kind) } };
     o.tooltip = { ...o.tooltip, trigger: 'axis', axisPointer: { type: 'line', lineStyle: { color: muted, width: 1 } },
       formatter: ps => { const p = ps[0]; return `<b style="font-size:13px">${esc(fmtFull(p.value, kind))}</b><br>${key(s1)}${esc(v.metric_label)} · ${esc(p.name)}`; } };
-    o.series = [{ type: 'line', data: ys.map((y, i) => ({ value: y, label: { show: labelled.has(i) && ys.length > 1, position: 'top', formatter: p => fmt(p.value, kind), color: text, fontSize: 11 } })),
-      color: s1, lineStyle: { width: 2 }, symbol: 'circle', symbolSize: 8, showSymbol: data.length <= 24,
+    o.series = [{ type: 'line', data: ys.map((y, i) => ({ value: y, label: { show: labelled.has(i) && ys.length > 1, position: 'top', formatter: p => fmt(p.value, kind), color: text, fontSize: 12.5, fontWeight: 600 } })),
+      color: s1, lineStyle: { width: 2.5 }, symbol: 'circle', symbolSize: 9, showSymbol: data.length <= 24, smooth: 0.25,
       itemStyle: { borderColor: css('--surface'), borderWidth: 2 },
       areaStyle: { color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: s1 + '30' }, { offset: 1, color: s1 + '00' }]) } }];
     return o;
@@ -538,9 +540,9 @@ function buildOption(v) {
     o.tooltip = { ...o.tooltip, trigger: 'item', formatter: p => {
       const d = data[p.dataIndex];
       return `<b style="font-size:13px">${esc(fmtFull(d.v, kind))}</b><br>${key(s1)}${esc(d.x)}${d.n != null ? `<br><span style="color:${muted}">${nf0.format(d.n)} registro(s)${d.n < 5 ? ' — grupo pequeno' : ''}</span>` : ''}`; } };
-    o.series = [{ type: 'bar', barMaxWidth: 20, barCategoryGap: '28%',
-      data: data.map(d => ({ value: d.v, itemStyle: { color: d.others || d.empty ? css('--other') : s1, borderRadius: [0, 4, 4, 0], opacity: sel && !sel.has(d.x) ? 0.3 : 1 } })),
-      label: { show: true, position: 'right', color: css('--text-2'), fontSize: 11, formatter: p => fmt(p.value, kind) },
+    o.series = [{ type: 'bar', barMaxWidth: 24, barCategoryGap: '30%',
+      data: data.map(d => ({ value: d.v, itemStyle: { color: d.others || d.empty ? css('--other') : s1, borderRadius: [0, 6, 6, 0], opacity: sel && !sel.has(d.x) ? 0.3 : 1 } })),
+      label: { show: true, position: 'right', color: css('--text'), fontSize: 12.5, fontWeight: 600, formatter: p => fmt(p.value, kind) },
       emphasis: { itemStyle: { shadowBlur: 0, opacity: 0.85 } }, cursor: 'pointer' }];
     return o;
   }
@@ -548,11 +550,11 @@ function buildOption(v) {
     const sel = selectedSet(v);
     const total = data.reduce((a, d) => a + (d.v || 0), 0) || 1;
     o.legend = { orient: 'vertical', right: 8, top: 'middle', icon: 'rect', itemWidth: 10, itemHeight: 10,
-      textStyle: { color: css('--text-2'), fontSize: 12 }, formatter: n => { const d = data.find(x => x.x === n); return `${n}  ${nf1.format((d?.v || 0) / total * 100)}%`; } };
+      textStyle: { color: css('--text-2'), fontSize: 13 }, formatter: n => { const d = data.find(x => x.x === n); return `${n}  ${nf1.format((d?.v || 0) / total * 100)}%`; } };
     o.tooltip = { ...o.tooltip, trigger: 'item', formatter: p => `<b style="font-size:13px">${esc(fmtFull(p.value, kind))}</b> (${nf1.format(p.percent)}%)<br>${key(p.color)}${esc(p.name)}` };
     o.series = [{ type: 'pie', radius: ['50%', '74%'], center: ['34%', '50%'], avoidLabelOverlap: true,
       itemStyle: { borderColor: css('--surface'), borderWidth: 2, borderRadius: 4 },
-      label: { show: true, position: 'inside', formatter: p => p.percent >= 8 ? nf0.format(p.percent) + '%' : '', color: '#fff', fontSize: 11, fontWeight: 600 },
+      label: { show: true, position: 'inside', formatter: p => p.percent >= 8 ? nf0.format(p.percent) + '%' : '', color: '#fff', fontSize: 12.5, fontWeight: 700 },
       data: data.map((d, i) => ({ name: d.x, value: d.v, itemStyle: { color: d.empty ? css('--other') : entityColor(v, d.x, i), opacity: sel && !sel.has(d.x) ? 0.3 : 1 } })),
       cursor: 'pointer' }];
     return o;
@@ -578,7 +580,7 @@ function buildOption(v) {
     o.xAxis = { type: 'category', data: data.map(d => d.x), ...axisCommon(), splitLine: { show: false }, axisLabel: { ...axisCommon().axisLabel, hideOverlap: true, formatter: x => x.split(' – ')[0] } };
     o.yAxis = { type: 'value', ...axisCommon(), axisLine: { show: false }, minInterval: 1 };
     o.tooltip = { ...o.tooltip, trigger: 'item', formatter: p => `<b style="font-size:13px">${nf0.format(p.value)} registro(s)</b><br>${key(s1)}${esc(p.name)}` };
-    o.series = [{ type: 'bar', data: data.map(d => d.v), color: s1, barCategoryGap: '6%', itemStyle: { borderRadius: [4, 4, 0, 0] } }];
+    o.series = [{ type: 'bar', data: data.map(d => d.v), color: s1, barCategoryGap: '8%', itemStyle: { borderRadius: [6, 6, 0, 0] } }];
     return o;
   }
   if (v.type === 'scatter') {
@@ -616,9 +618,9 @@ function buildOption(v) {
       const d = rows[ps[0].dataIndex];
       return `<b style="font-size:13px">${d.pct != null ? nf0.format(d.pct * 100) + '% da meta' : 'sem meta'}</b><br>${esc(d.x)}<br>${key(s1)}Realizado: ${esc(fmtFull(d.real, kind))}<br>${key(text)}Meta: ${esc(fmtFull(d.goal, kind))}`; } };
     o.series = [
-      { name: 'Realizado', type: 'bar', barMaxWidth: 18, data: rows.map(d => ({ value: d.real, itemStyle: { color: s1, borderRadius: [0, 4, 4, 0], opacity: sel && !sel.has(d.x) ? 0.3 : 1 } })),
+      { name: 'Realizado', type: 'bar', color: s1, barMaxWidth: 20, data: rows.map(d => ({ value: d.real, itemStyle: { color: s1, borderRadius: [0, 4, 4, 0], opacity: sel && !sel.has(d.x) ? 0.3 : 1 } })),
         label: { show: true, position: 'right', color: css('--text-2'), fontSize: 11, formatter: p => { const d = rows[p.dataIndex]; return d.pct != null ? nf0.format(d.pct * 100) + '%' : ''; } }, cursor: 'pointer' },
-      { name: 'Meta', type: 'scatter', symbol: 'rect', symbolSize: [3, 22], data: rows.map(d => d.goal), itemStyle: { color: text }, z: 5 },
+      { name: 'Meta', type: 'scatter', color: text, symbol: 'rect', symbolSize: [3, 22], data: rows.map(d => d.goal), itemStyle: { color: text }, z: 5 },
     ];
     return o;
   }
@@ -630,7 +632,7 @@ function buildOption(v) {
     o.xAxis = { type: 'value', ...axisCommon(), axisLabel: { ...axisCommon().axisLabel, formatter: x => fmt(x, kind) } };
     o.tooltip = { ...o.tooltip, trigger: 'axis', axisPointer: { type: 'shadow', shadowStyle: { color: css('--grid') + '88' } },
       formatter: ps => `<b style="font-size:13px">${esc(ps[0].name)}</b>` + ps.map(p => `<br>${key(p.color)}${esc(p.seriesName)}: ${esc(fmtFull(p.value, kind))}`).join('') };
-    o.series = v.series.map((name, j) => ({ name, type: 'bar', barMaxWidth: 14, barGap: '20%', cursor: 'pointer',
+    o.series = v.series.map((name, j) => ({ name, type: 'bar', color: cols[j % cols.length], barMaxWidth: 16, barGap: '20%', cursor: 'pointer',
       data: data.map(d => ({ value: d.vals[j], itemStyle: { color: d.empty ? css('--other') : cols[j % cols.length], borderRadius: [0, 3, 3, 0], opacity: sel && !sel.has(d.x) ? 0.3 : 1 } })),
       label: { show: data.length <= 15, position: 'right', color: css('--text-2'), fontSize: 10, formatter: p => fmt(p.value, kind) } }));
     return o;
@@ -646,7 +648,7 @@ function buildOption(v) {
       const d = data[ps[0].dataIndex];
       return `<b style="font-size:13px">${d.pct != null ? nf0.format(d.pct * 100) + '% da meta' : '—'}</b><br>${esc(d.x)}<br>${key(s1)}Realizado: ${esc(fmtFull(d.real, kind))}<br>${key(s2)}Meta: ${esc(fmtFull(d.goal, kind))}`; } };
     o.series = [
-      { name: 'Realizado', type: 'bar', barMaxWidth: 28, data: data.map(d => d.real), itemStyle: { color: s1, borderRadius: [4, 4, 0, 0] } },
+      { name: 'Realizado', type: 'bar', color: s1, barMaxWidth: 30, data: data.map(d => d.real), itemStyle: { color: s1, borderRadius: [6, 6, 0, 0] } },
       { name: 'Meta', type: 'line', data: data.map(d => d.goal), color: s2, lineStyle: { width: 2 }, symbol: 'circle', symbolSize: 8, itemStyle: { borderColor: css('--surface'), borderWidth: 2 } },
     ];
     return o;
@@ -866,7 +868,7 @@ function viewData() {
 
 // ------------------------------------------------------------------ demonstração
 // KPIs simples primeiro (totais, distintos, maior/menor), depois composição, tabela agrupada e cruzamentos.
-const VIVID = ['#3b82f6', '#f97316', '#a855f7', '#10b981', '#ec4899', '#eab308'];
+const VIVID = ['#2E5BFF', '#FF6A2C', '#6F8BFF', '#B4440C', '#2341C7', '#F28950'];
 
 function countUp(el, to, format) {
   const from = el._v ?? 0;
@@ -962,3 +964,7 @@ function renderDemoTable(t) {
       h('thead', {}, h('tr', {}, head.map((x, i) => h('th', { class: i >= nDims ? 'num' : '' }, x)))),
       h('tbody', {}, t.rows.map(r => h('tr', {}, r.map(cell)))))));
 }
+
+// ------------------------------------------------------------------ início
+initGlobalUi();
+route();

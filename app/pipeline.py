@@ -347,7 +347,7 @@ def list_datasets():
     out = []
     for d in sorted(DATA_DIR.iterdir(), key=lambda p: p.stat().st_mtime, reverse=True):
         mp = d / "model.json"
-        if not mp.exists():
+        if not mp.exists() or (d / EXAMPLE_MARK).exists():   # o exemplo da vitrine não entra na lista
             continue
         try:
             with open(mp, encoding="utf-8") as f:
@@ -358,6 +358,37 @@ def list_datasets():
         except Exception:
             continue
     return out[:30]
+
+
+EXAMPLE_MARK = "exemplo.json"
+_example_lock = threading.Lock()
+
+
+def example_dataset(src: Path) -> str:
+    """Dataset da página de exemplo, gerado a partir de uma planilha fictícia de samples/.
+    É refeito quando a planilha ou o código do motor mudam; só existe um por vez."""
+    engine_dir = Path(__file__).resolve().parent / "engine"
+    stamp = {"engine": ENGINE_VERSION, "source": src.name, "mtime": int(src.stat().st_mtime),
+             "code": int(max(f.stat().st_mtime for f in engine_dir.glob("*.py")))}
+    with _example_lock:
+        keep = None
+        for d in DATA_DIR.iterdir():
+            mark = d / EXAMPLE_MARK
+            if not mark.exists():
+                continue
+            try:
+                ok = json.loads(mark.read_text(encoding="utf-8")) == stamp and (d / "model.json").exists()
+            except (OSError, ValueError):
+                ok = False
+            if ok and keep is None:
+                keep = d.name
+            else:
+                delete_dataset(d.name)
+        if keep:
+            return keep
+        did = process(str(src), src.name)
+        (dataset_dir(did) / EXAMPLE_MARK).write_text(json.dumps(stamp), encoding="utf-8")
+        return did
 
 
 def delete_dataset(did: str):
@@ -378,6 +409,8 @@ def _br(x) -> str:
 
 
 def _scope_text(c: dict) -> str:
+    if c.get("formula"):
+        return f"do intervalo da fórmula ={c['formula']}"
     if c.get("filter"):
         return f"com {c['filter']}"
     if c.get("section"):
@@ -439,6 +472,16 @@ def build_quality(model: dict, dash: dict) -> dict:
             add("aviso", tn, f"{fmt_num(dup['count'])} linha(s) idêntica(s) a outra",
                 "Todas as colunas iguais. Foram mantidas (podem ser dois lançamentos iguais); confira se não é cópia.",
                 [f"linhas {', '.join(map(str, e))}" for e in dup["examples"]])
+        hr = lin.get("hidden_records")
+        if hr:
+            add("aviso", tn, f"{fmt_num(hr['count'])} registro(s) estão em linhas ocultas na planilha",
+                "Entram nos números (a planilha só os escondeu, não os apagou). A coluna \"Linha oculta na planilha\" "
+                "permite filtrá-los.", [f"linha {n}" for n in hr["rows"][:5]])
+        mv = lin.get("merge_moves")
+        if mv:
+            add("info", tn, f"{len(mv)} célula(s) mesclada(s) em linha de dados ficaram numa só coluna",
+                "Espalhar o valor pela mescla copiaria o texto para colunas de outro assunto; ele ficou na coluna da "
+                "mescla que combina com ele.", [f"linha {r}: mescla {a}:{b} → coluna {k}" for r, a, b, k in mv[:5]])
         if lin.get("preamble"):
             add("info", tn, "Preâmbulo descartado (guardado como metadado)", " / ".join(lin["preamble"])[:300])
         for tr in lin.get("transformations", []):
@@ -476,6 +519,23 @@ def build_quality(model: dict, dash: dict) -> dict:
                 add("aviso", tn, f"{c['name']}: {fmt_pct(fl['numeric_text'])} são números, mas a coluna tem textos",
                     "Ficou como texto: não é somada nem usada como categoria nos gráficos. Corrija os textos na planilha "
                     "para ela virar medida.", [f'"{s}"' for s in fl.get("numeric_examples", [])])
+            if fl.get("dates_as_codes"):
+                add("info", tn, f"{c['name']}: {fl['dates_as_codes']} código(s) que o Excel/Sheets transformou em data voltaram a ser código",
+                    'Ex.: "06/2024" digitado vira a data 01/06/2024; numa coluna de código ele volta a ser 06/2024.')
+            if fl.get("mostly_dates"):
+                add("aviso", tn, f"{c['name']}: mistura datas e textos",
+                    f"{fmt_pct(fl['mostly_dates'])} dos valores são datas e o resto é texto. A coluna fica como texto e não vira "
+                    "categoria nos gráficos; para usá-la como data, escreva todas como data.",
+                    [f'"{s}"' for s in fl.get("date_examples", [])])
+            if fl.get("out_of_range"):
+                oor = fl["out_of_range"]
+                add("aviso", tn, f"{c['name']}: {oor['count']} valor(es) fora da faixa de percentual viraram vazio",
+                    "Coluna de %: valores acima de 150% ou abaixo de −100% parecem digitados no lugar errado e distorceriam a média.",
+                    [_br(x) for x in oor["examples"]])
+            if fl.get("hidden"):
+                add("info", tn, f"{c['name']}: coluna oculta na planilha", "Entra nos dados, com prioridade menor nos gráficos.")
+            if c.get("row_number"):
+                add("info", tn, f"{c['name']}: numeração das linhas", "Não é usada como chave de relação, medida nem categoria.")
             if c.get("repeat_key"):
                 kn = next((x["name"] for x in t["columns"] if x["id"] == c["repeat_key"]), c["repeat_key"])
                 add("aviso", tn, f"{c['name']}: valor repetido em cada {kn} — somado uma vez por {kn}",

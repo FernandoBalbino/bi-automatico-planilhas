@@ -168,7 +168,7 @@ def find_relationships(tables: list[Table], profiles: dict, sems: dict, ptypes: 
     for t in tables:
         for c in t.columns:
             s, p = sems[t.id][c.id], profiles[t.id][c.id]
-            if s["role"] in ("identificador", "atributo") and p["distinct"] >= 2:
+            if s["role"] in ("identificador", "atributo") and p["distinct"] >= 2 and not s.get("row_number"):
                 n_side.append((t, c))
                 if p["uniqueness"] >= 0.98 and p["null_pct"] <= 0.05:
                     one_side.append((t, c))

@@ -23,7 +23,7 @@ from .engine.reader import CSV_EXT, EXCEL_EXT, MAX_FILE_MB, sheet_choices
 ROOT = Path(__file__).resolve().parent.parent
 STATIC = ROOT / "static"
 
-app = FastAPI(title="Motor de BI automático (sem IA)", version=pipeline.ENGINE_VERSION)
+app = FastAPI(title="Prisma — motor de BI automático (sem IA)", version=pipeline.ENGINE_VERSION)
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
 # Senha opcional: defina BI_SENHA (e opcionalmente BI_USUARIO, padrão "admin") ao expor na rede/VPS.
@@ -45,7 +45,7 @@ async def basic_auth(request: Request, call_next):
                 ok = False
         if not ok:
             return Response("Autenticação necessária", status_code=401,
-                            headers={"WWW-Authenticate": 'Basic realm="BI Automatico", charset="UTF-8"'})
+                            headers={"WWW-Authenticate": 'Basic realm="Prisma", charset="UTF-8"'})
     return await call_next(request)
 
 
@@ -70,6 +70,22 @@ def index():
 @app.get("/api/datasets")
 def datasets():
     return pipeline.list_datasets()
+
+
+EXAMPLE_SRC = ROOT / "samples" / "Controle Vendas 2025.xlsx"
+
+
+@app.post("/api/exemplo")
+def exemplo():
+    """Painel de exemplo (planilha fictícia de vendas) para a página de vitrine."""
+    if not EXAMPLE_SRC.exists():
+        raise HTTPException(404, "Planilha de exemplo não encontrada em samples/.")
+    did = pipeline.example_dataset(EXAMPLE_SRC)
+    m = pipeline.load(did, "model")
+    return {"id": did, "tables": len(m["tables"]),
+            "relationships": sum(1 for r in m["relationships"] if r["status"] == "aceita"),
+            "rows": sum(t.get("n_rows", 0) for t in m["tables"]),
+            "seconds": (m.get("timings") or {}).get("total")}
 
 
 @app.post("/api/upload")
